@@ -10,20 +10,28 @@
 **/*.pyc
 **/*.pyo
 
-# Non-Web Folders (APK Offline, Flutter Mobile, Raw Manuals, Binaries, Archives)
+# Non-Web Folders (APK Offline, Flutter Mobile, Raw Manuals, Binaries, Archives, Proposals)
 android_offline/
 bin/
 frontend/
+google_flow_assets/
 manual repair suzuki vitara/
 manual repair toyota/
+output_proposal_unesa/
+output_studi_kasus/
 project_bengkel_masa_depan_siap_pakai/
+projects/
+scripts/
+backend/tools/
 **/local_ewd_cache/
 backend/local_ewd_cache/
 
 # Large / Unused Files
 *.apk
+*.bib
 *.docx
 *.pptx
+*.xlsx
 *.md
 *.bat
 *.vbs

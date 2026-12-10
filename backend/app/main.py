@@ -141,7 +141,7 @@ app = FastAPI(
         "Toyota Avanza/Xenia, Fortuner, Innova, Hilux/HiAce, Yaris/Vios, Corolla/Camry/Alphard), "
         "serta Katalog Modern Diesel Common-Rail, Turbo, VVT, Hybrid & EV."
     ),
-    version="2.2.0",
+    version="2.3.1",
     lifespan=lifespan,
 )
 
@@ -166,6 +166,8 @@ app.include_router(admin_guard_router)
 STATIC_DIR = Path(__file__).parent / "static"
 if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+    if (STATIC_DIR / "img").exists():
+        app.mount("/img", StaticFiles(directory=str(STATIC_DIR / "img")), name="img")
 
 
 @app.get("/", include_in_schema=False)
@@ -210,7 +212,7 @@ async def health_check() -> dict:
     return {
         "status": "healthy",
         "service": "AGOS SMART DIAGNOSTIK by Agos Corporation",
-        "version": "2.2.0",
+        "version": "2.3.1",
         "jb420_catalog_loaded": catalog_path.exists(),
         "active_manuals_count": len(packs),
         "total_mapped_dtcs": total_dtcs,

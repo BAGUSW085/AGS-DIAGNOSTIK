@@ -40,3 +40,23 @@ python scripts/validate_dtc_data.py
 
 - Skrip ini juga terdaftar sebagai gerbang otomatis di CI/CD build APK (`.github/workflows/build_apk_offline.yml`).
 - Jika data manual OEM untuk suatu kode DTC baru belum tersedia atau belum terverifikasi secara fisik, **WAJIB** tandai `verification_status: "UNVERIFIED"` dan tampilkan peringatan di UI — **jangan pernah mengisi data tebakan**.
+
+---
+
+## 5. SCOPE GUARDRAIL & ANTI-SCOPE-CREEP (FOKUS INTI PRODUK)
+
+Fokus utama **AGOS Smart Diagnostik** adalah membantu mekanik **memahami wiring diagram & kode DTC** serta **mendiagnosa kerusakan kendaraan secara cepat** (100% *offline-first* di lapangan). Setiap asisten AI **WAJIB mengingatkan dan menahan pengguna** sebelum mengeksekusi ide/pembaruan yang keluar dari batas berikut:
+
+- **Di Dalam Batas (*IN-SCOPE* — Prioritas Utama):**
+  1. **Wiring & Pinout OEM:** Diagram wiring HD, Wiring Viewer alur sinyal berantai, Simulator Soket *Data-Driven* (SSoT), serta peta sekring/relay (*fuse box*) yang terkait langsung dengan jalur kelistrikan.
+  2. **Kode DTC & Spesifikasi Sensor:** Arti DTC Bahasa Indonesia, SOP pengecekan kelistrikan maupun mekanis (mis. `P0171`), standar ukur multitester/sensor, dan pencarian cepat Multi-DTC.
+  3. **Kecepatan & Kemudahan Diagnosa Lapangan:** *Weighted CBR* (memori kasus historis bengkel + sinkronisasi Excel lokal), kenyamanan UI di area bengkel (100% Offline, *Senior Zoom*, *Light Mode*), serta integrasi pembacaan DTC/Live Data (mis. Bluetooth OBD-II) untuk mempercepat input diagnosa.
+  4. **Penunjang Rilis Komersial Ringan:** Proteksi lisensi (*Device ID Lock*, *Soft Lock*, *Grace Period*, *OTA Update*) yang tidak mengganggu operasional harian offline maupun prinsip BYOD.
+
+- **Melewati Batas (*OUT-OF-SCOPE* — Wajib Diingatkan & Ditolak/Dipisah):**
+  1. **Administrasi & Transaksi Bengkel:** POS Kasir, perhitungan PPN 11%, cetak nota/invoice, manajemen stok gudang/sparepart, pembukuan omzet, atau laporan keuangan bengkel.
+  2. **Ekosistem Non-Diagnostik:** CRM pelanggan, booking antrean servis, forum/chat sosial antar-bengkel, atau marketplace jual-beli suku cadang.
+  3. **Ketergantungan Cloud Berat:** Fitur yang memaksa koneksi internet stabil untuk membuka diagnosa/wiring inti di kolong mobil.
+  4. **Pelanggaran Zero-Hallucination:** Penambahan data pinout/wiring/tegangan sensor tanpa sumber manual OEM yang terverifikasi (melanggar Pasal 1–4).
+
+- **Protokol Pengingat AI:** Apabila pengguna mengusulkan fitur *out-of-scope*, asisten AI wajib berhenti sejenak, menyebutkan alasan pelanggaran batas Pasal 5, dan menawarkan opsi: *(a) tetap fokus pada inti diagnosa/wiring/DTC*, atau *(b) memisahkan ide tersebut ke proyek terpisah*.
