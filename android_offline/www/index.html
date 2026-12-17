@@ -33,35 +33,35 @@
   <!-- TOP APPBAR & DESKTOP NAVIGATION HEADER (WORKSHOP DIAGNOSTIC INSTRUMENT · 3 PILAR) -->
   <header class="bg-[#111827] border-b border-slate-700 sticky top-0 z-50">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-      <!-- ROW 1: BRAND LOGO + TITLE + ACTION CLUSTER -->
-      <div class="agos-header-row h-14 sm:h-16 flex items-center justify-between gap-2">
-        <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
-          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-md overflow-hidden border border-slate-700 bg-[#080c13] flex items-center justify-center shrink-0">
-            <img src="icon-192.png" alt="Logo AGOS Smart Diagnostik" width="40" height="40" fetchpriority="high" class="w-full h-full object-cover">
+      <!-- ROW 1: BRAND LOGO + TITLE + ACTION CLUSTER (BERSIH & TANPA TERPOTONG) -->
+      <div class="agos-header-row h-14 sm:h-15 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-md overflow-hidden border border-slate-700 bg-[#080c13] flex items-center justify-center shrink-0">
+            <img src="icon-192.png" alt="Logo AGOS Smart Diagnostik" width="36" height="36" fetchpriority="high" class="w-full h-full object-cover">
           </div>
           <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5">
               <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">AGOS DIAGNOSTIK</h1>
-              <span class="hidden xs:inline text-xs px-1.5 py-0.5 rounded bg-[#080c13] text-amber-300 border border-slate-700 font-mono font-bold shrink-0">SEC 1A · v2.3.1 · JB420</span>
+              <span class="hidden xs:inline text-xs px-1.5 py-0.5 rounded bg-[#080c13] text-amber-300 border border-slate-700 font-mono font-bold shrink-0">SEC 1A · v2.3.1</span>
             </div>
-            <p class="text-xs text-slate-400 truncate hidden md:block">Industrial Bench &amp; Manual OEM 3-Pilar · Suzuki Grand Vitara JB420 (2.0L J20A) &amp; Weighted CBR</p>
+            <p class="text-xs text-slate-400 truncate hidden lg:block">Bench &amp; Manual OEM 3-Pilar · Grand Vitara JB420 (J20A) &amp; Weighted CBR</p>
           </div>
         </div>
 
-        <!-- ACTION CLUSTER: SAKELAR INDUSTRIAL GELAP / MANUAL OEM TERANG + A+ + ORIENTASI + STATUS -->
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- ACTION CLUSTER: SAKELAR INDUSTRIAL GELAP / MANUAL OEM + A+ + ORIENTASI + STATUS -->
+        <div class="flex items-center gap-1.5 shrink-0">
           <button type="button" id="btn-toggle-theme" onclick="toggleWorkshopTheme()" class="flex items-center gap-1.5 text-xs font-semibold text-slate-200 bg-[#080c13] hover:bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-md shrink-0 active:scale-95 transition whitespace-nowrap" title="Pindah antara Industrial Dark Tool (Kolong Mobil) dan OEM Service Manual (Kertas Terang)" aria-label="Ganti antara Industrial Gelap dan Manual OEM Terang">
             <i id="icon-theme-mode" class="fa-solid fa-book-open text-amber-400" aria-hidden="true"></i>
             <span id="label-theme-mode" class="hidden sm:inline">Manual OEM</span>
           </button>
           <button type="button" id="btn-toggle-senior-text" onclick="toggleSeniorTextMode()" class="flex items-center gap-1 text-xs font-bold text-amber-300 bg-amber-950/70 hover:bg-amber-900/80 border border-amber-500/60 px-2.5 py-1.5 rounded-md shrink-0 active:scale-95 transition whitespace-nowrap" title="Perbesar ukuran teks untuk kemudahan baca mekanik senior" aria-label="Perbesar ukuran teks">
             <i class="fa-solid fa-magnifying-glass-plus text-amber-400" aria-hidden="true"></i>
-            <span id="label-senior-text">A+</span><span class="hidden sm:inline"> Teks Besar</span>
+            <span id="label-senior-text">A+</span><span class="hidden md:inline"> Teks</span>
           </button>
           <button type="button" id="btn-toggle-orientation" onclick="toggleAppOrientation()" class="flex items-center gap-1.5 text-xs font-semibold text-cyan-300 bg-[#080c13] hover:bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-md shrink-0 active:scale-95 transition whitespace-nowrap" title="Putar layar Horizontal atau Vertikal" aria-label="Putar orientasi layar"><i class="fa-solid fa-mobile-screen-button rotate-90 text-cyan-300" id="icon-orientation" aria-hidden="true"></i><span id="label-orientation" class="hidden sm:inline">Horizontal</span></button>
-          <div class="hidden sm:flex items-center space-x-1.5 text-xs font-mono text-emerald-300 bg-[#080c13] border border-slate-700 px-2.5 py-1.5 rounded-md shrink-0" role="status" aria-live="polite">
+          <div class="hidden md:flex items-center gap-1.5 text-xs font-mono text-emerald-300 bg-[#080c13] border border-slate-700 px-2.5 py-1.5 rounded-md shrink-0 max-w-[260px]" role="status" aria-live="polite">
             <span class="w-2 h-2 rounded-sm bg-emerald-400 shrink-0" aria-hidden="true"></span>
-            <span id="server-status-text" class="font-medium">Engine Siap</span>
+            <span id="server-status-text" class="font-medium truncate">Engine Siap</span>
           </div>
         </div>
       </div>
@@ -180,10 +180,10 @@
             <p class="leading-relaxed">Sistem mencocokkan keluhan dengan Basis Pengetahuan Bengkel (34 Kasus Terverifikasi &amp; Impor Excel): <strong>Merek (10%)</strong>, <strong>Model (15%)</strong>, <strong>Kedekatan Tahun (10%)</strong>, <strong>Kedekatan Kilometer (15%)</strong>, <strong>Keluhan &amp; Gejala (25%)</strong>, dan <strong>Kode DTC (25%)</strong>, disertai redistribusi bobot otomatis bila DTC/KM kosong + bonus +2% untuk kasus terverifikasi Kepala Bengkel.</p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-            <div class="sm:col-span-4">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="sm:col-span-3">
               <label for="input-brand" class="block text-xs font-medium text-slate-300 mb-1">Merk Mobil</label>
-              <input type="text" id="input-brand" list="dl-brands" oninput="updateContextualDatalists(); scheduleVehicleResolution();" placeholder="Suzuki, Toyota, BMW, Wuling..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-brand-500 transition">
+              <input type="text" id="input-brand" list="dl-brands" oninput="updateContextualDatalists(); scheduleVehicleResolution();" placeholder="Suzuki, Toyota..." class="w-full bg-slate-900 border border-slate-700 rounded-md px-3 py-2 text-sm text-white focus:border-brand-400 transition">
               <datalist id="dl-brands">
                 <option value="Suzuki">
                 <option value="Toyota">
@@ -216,7 +216,7 @@
             </div>
             <div class="sm:col-span-4">
               <label for="input-model" class="block text-xs font-medium text-slate-300 mb-1">Model &amp; Varian</label>
-              <input type="text" id="input-model" list="dl-models" oninput="updateContextualDatalists(); scheduleVehicleResolution();" placeholder="Innova, Reborn, Ertiga, Almaz, 320i..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:border-brand-500 transition">
+              <input type="text" id="input-model" list="dl-models" oninput="updateContextualDatalists(); scheduleVehicleResolution();" placeholder="Innova, Reborn, Ertiga, Almaz, 320i..." class="w-full bg-slate-900 border border-slate-700 rounded-md px-3 py-2 text-sm text-white focus:border-brand-500 transition">
               <datalist id="dl-models">
                 <option value="Grand Vitara">
                 <option value="Ertiga">
@@ -245,19 +245,19 @@
                 <option value="BYD Atto 3">
               </datalist>
             </div>
-            <div class="grid grid-cols-2 gap-2 sm:col-span-4">
-              <div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:col-span-5 items-end">
+              <div class="sm:col-span-2">
                 <label for="input-year" class="block text-xs font-medium text-slate-300 mb-1">Tahun <span class="text-rose-400 font-bold">*</span></label>
-                <input type="number" id="input-year" required min="1990" max="2027" oninput="updateContextualDatalists(); scheduleVehicleResolution();" placeholder="Wajib (2018)" class="w-full bg-slate-900 border border-amber-500/50 rounded-lg px-2.5 py-2 text-sm text-amber-300 font-mono font-semibold focus:border-brand-500 transition">
+                <input type="number" id="input-year" required min="1990" max="2027" oninput="updateContextualDatalists(); scheduleVehicleResolution();" placeholder="2008" class="w-full bg-slate-900 border border-amber-500/60 rounded-md px-2.5 py-2 text-sm text-amber-300 font-mono font-semibold focus:border-brand-400 transition">
               </div>
-              <div>
+              <div class="sm:col-span-3">
                 <div class="flex items-center justify-between gap-1 mb-1">
-                  <label for="input-engine" class="block text-xs font-medium text-slate-300 truncate">Kode Mesin</label>
-                  <button type="button" onclick="openEnginePickerModal()" title="Buka Kamus Kode Mesin Asia, Eropa & China" class="text-xs font-bold text-cyan-300 hover:text-white bg-cyan-950/80 hover:bg-brand-700 border border-cyan-500/40 px-2 py-1 rounded flex items-center gap-1 transition shrink-0">
+                  <label for="input-engine" class="block text-xs font-medium text-slate-300 whitespace-nowrap">Kode Mesin</label>
+                  <button type="button" onclick="openEnginePickerModal()" title="Buka Kamus Kode Mesin Asia, Eropa & China" class="text-xs font-bold text-cyan-300 hover:text-white bg-[#080c13] hover:bg-slate-800 border border-slate-700 px-2 py-0.5 rounded flex items-center gap-1 transition shrink-0">
                     <i class="fa-solid fa-magnifying-glass text-xs" aria-hidden="true"></i> Cari
                   </button>
                 </div>
-                <input type="text" id="input-engine" list="dl-engines" oninput="scheduleVehicleResolution()" placeholder="1TR-FE / 2GD / K15B" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-sm text-white font-mono focus:border-brand-500 transition">
+                <input type="text" id="input-engine" list="dl-engines" oninput="scheduleVehicleResolution()" placeholder="J20A / 1TR / 2GD" class="w-full bg-slate-900 border border-slate-700 rounded-md px-2.5 py-2 text-sm text-white font-mono focus:border-brand-400 transition">
                 <datalist id="dl-engines">
                   <option value="1TR-FE">1TR-FE (alias 1TR-VE) · Toyota Innova / Reborn 2.0 Bensin</option>
                   <option value="1TR-VE">1TR-VE (alias 1TR-FE) · Toyota Innova 2.0 Bensin</option>
@@ -540,22 +540,28 @@
       <!-- BANNER STATUS LOADING / VALIDASI / ERROR DENGAN COBA LAGI (R-27) -->
       <div id="diag-status-banner" role="alert" aria-live="polite" class="hidden rounded-lg border px-4 py-3 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3"></div>
 
-      <!-- HASIL DIAGNOSA (RESULT CONTAINER) -->
-      <div id="result-container" class="space-y-5 hidden">
+      <!-- HASIL DIAGNOSA (RESULT CONTAINER - INDUSTRIAL BENCH & MANUAL OEM) -->
+      <div id="result-container" class="space-y-4 hidden">
 
-        <!-- KARTU TOP HEADLINE HASIL DIAGNOSA -->
-        <div class="bg-[#111827] border border-slate-700 border-l-4 border-l-brand-600 rounded-lg p-4 sm:p-5 relative">
-          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div class="space-y-1.5">
-              <div class="flex flex-wrap items-center gap-2">
-                <span id="res-badge-category" class="px-2.5 py-0.5 rounded text-xs font-bold bg-emerald-950 text-emerald-300 border border-emerald-700">
-                  Sangat Mirip
-                </span>
-                <span class="text-xs font-mono text-slate-300" id="res-case-id">Kasus K001</span>
-                <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700" id="res-system-tag">Sistem Udara</span>
-                <span class="text-xs px-2 py-0.5 rounded bg-[#080c13] text-cyan-300 border border-slate-700 font-mono hidden" id="res-km-tag"><i class="fa-solid fa-gauge-simple-high mr-1" aria-hidden="true"></i>0 km</span>
-              </div>
-              <h3 class="text-xl sm:text-2xl font-extrabold text-white" id="res-diagnosis-title">
+        <!-- KARTU TOP HEADLINE HASIL DIAGNOSA (EDITORIAL INDEX + LED METER) -->
+        <div class="agos-result-headline bg-[#111827] border border-slate-700 border-l-4 border-l-brand-600 rounded-lg overflow-hidden">
+          <div class="px-4 py-2 bg-[#080c13] border-b border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-amber-300">SEC 1A · HASIL DIAGNOSA</span>
+              <span id="res-badge-category" class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-950 text-emerald-300 border border-emerald-700">
+                Sangat Mirip
+              </span>
+              <span class="text-xs font-mono font-bold text-slate-200" id="res-case-id">Kasus K001</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-xs px-2 py-0.5 rounded bg-[#111827] text-slate-200 border border-slate-700" id="res-system-tag">Sistem Udara</span>
+              <span class="text-xs px-2 py-0.5 rounded bg-[#111827] text-cyan-300 border border-slate-700 font-mono hidden" id="res-km-tag"><i class="fa-solid fa-gauge-simple-high mr-1" aria-hidden="true"></i>0 km</span>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1.5 min-w-0">
+              <h3 class="text-lg sm:text-2xl font-extrabold text-white leading-snug" id="res-diagnosis-title">
                 Kebocoran vakum pada intake
               </h3>
               <p class="text-xs sm:text-sm text-slate-300 leading-relaxed" id="res-headline-summary">
@@ -563,55 +569,54 @@
               </p>
             </div>
 
-            <!-- SCORE BADGE GAUGE -->
-            <div class="flex items-center justify-around sm:justify-start gap-4 bg-[#080c13] border border-slate-700 p-3.5 sm:p-4 rounded-md w-full sm:w-auto">
-              <div class="text-center">
-                <div class="text-2xl sm:text-3xl font-black font-mono text-brand-400" id="res-score-total">0.0%</div>
-                <div class="text-xs text-slate-400 font-semibold">Skor Total</div>
+            <!-- RECESSED DIGITAL SCORE METER -->
+            <div class="agos-score-meter flex items-center justify-between sm:justify-start gap-4 bg-[#080c13] border border-slate-700 px-4 py-3 rounded-md w-full md:w-auto shrink-0">
+              <div class="text-left sm:text-center">
+                <div class="text-xs font-mono text-slate-400 font-semibold">SKOR CBR</div>
+                <div class="text-2xl sm:text-3xl font-black font-mono text-brand-400 leading-tight" id="res-score-total">0.0%</div>
               </div>
-              <div class="h-10 w-px bg-slate-800"></div>
-              <div class="text-xs space-y-1">
-                <div class="text-slate-400">Skor Teks: <span class="text-white font-mono" id="res-score-text">0.0%</span></div>
-                <div class="text-slate-400">Skor Live: <span class="text-white font-mono" id="res-score-live">-</span></div>
+              <div class="h-10 w-px bg-slate-700 shrink-0" aria-hidden="true"></div>
+              <div class="text-xs font-mono space-y-1">
+                <div class="text-slate-400">Teks: <span class="text-white font-bold" id="res-score-text">0.0%</span></div>
+                <div class="text-slate-400">Live: <span class="text-white font-bold" id="res-score-live">-</span></div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- ============================================================== -->
-        <!-- KARTU SARAN PENYELESAIAN MASALAH LANGSUNG DARI MANUAL BOOK  -->
-        <!-- ============================================================== -->
-        <div class="bg-slate-800/90 border border-amber-500/40 rounded-lg p-4 sm:p-6 space-y-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-700 pb-3">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-md bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg shrink-0">
-                <i class="fa-solid fa-wrench"></i>
+        <!-- KARTU LEMBAR KERJA & SARAN PENYELESAIAN RESMI OEM -->
+        <div class="bg-[#111827] border border-slate-700 rounded-lg p-3.5 sm:p-5 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-700 pb-3.5">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-md bg-amber-950/70 border border-amber-500/60 text-amber-300 flex items-center justify-center text-base shrink-0">
+                <i class="fa-solid fa-wrench" aria-hidden="true"></i>
               </div>
-              <div>
-                <h3 class="text-sm sm:text-base font-bold text-white flex flex-wrap items-center gap-1.5">
+              <div class="min-w-0">
+                <h3 class="text-sm sm:text-base font-bold text-white flex flex-wrap items-center gap-2">
                   <span>Saran Penyelesaian Masalah Resmi</span>
-                  <span class="text-xs font-semibold px-2 py-0.5 rounded bg-amber-950 text-amber-400 border border-amber-700">Workshop SOP</span>
+                  <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700">WORKSHOP SOP</span>
                 </h3>
-                <p class="text-xs text-slate-400" id="manual-book-section-label">
+                <p class="text-xs text-slate-400 truncate" id="manual-book-section-label">
                   Buku Pedoman Resmi Servis &amp; Standar Nilai Elektrikal
                 </p>
               </div>
             </div>
-            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
-              <button onclick="openInteractiveWiringViewer();" class="text-xs px-2.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold flex items-center justify-center gap-1.5 transition text-center active:scale-95">
-                <i class="fa-solid fa-diagram-project"></i> <span>Wiring Interaktif</span>
+            <!-- HIERARKI AKSI JELAS: 1 AKSI PRIMER + 4 AKSI SEKUNDER DATAR -->
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 w-full lg:w-auto shrink-0">
+              <button type="button" onclick="openInteractiveWiringViewer();" class="col-span-2 sm:col-span-1 text-xs px-3 py-2 rounded-md bg-brand-600 hover:bg-brand-700 text-white font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
+                <i class="fa-solid fa-diagram-project" aria-hidden="true"></i><span>Wiring Interaktif</span>
               </button>
-              <button onclick="openWiringFromDiagnosis();" class="text-xs px-2.5 py-2 rounded-lg bg-cyan-700 hover:bg-brand-600 text-white font-semibold flex items-center justify-center gap-1.5 transition text-center active:scale-95">
-                <i class="fa-solid fa-book-open"></i> <span>Manual &amp; Pin</span>
+              <button type="button" onclick="openWiringFromDiagnosis();" class="text-xs px-2.5 py-2 rounded-md bg-[#080c13] hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold flex items-center justify-center gap-1.5 transition active:scale-95">
+                <i class="fa-solid fa-book-open text-amber-400" aria-hidden="true"></i><span>Manual &amp; Pin</span>
               </button>
-              <button onclick="scrollToPinout();" class="text-xs px-2.5 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 font-semibold flex items-center justify-center gap-1.5 transition text-center active:scale-95">
-                <i class="fa-solid fa-gauge-high text-amber-400"></i> <span>Multimeter</span>
+              <button type="button" onclick="scrollToPinout();" class="text-xs px-2.5 py-2 rounded-md bg-[#080c13] hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold flex items-center justify-center gap-1.5 transition active:scale-95">
+                <i class="fa-solid fa-gauge-high text-amber-400" aria-hidden="true"></i><span>Multimeter</span>
               </button>
-              <button onclick="openSaveCaseFromDiagnosis();" class="text-xs px-2.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-700 text-white font-semibold flex items-center justify-center gap-1.5 transition text-center active:scale-95">
-                <i class="fa-solid fa-floppy-disk"></i> <span>Simpan Kasus</span>
+              <button type="button" onclick="openSaveCaseFromDiagnosis();" class="text-xs px-2.5 py-2 rounded-md bg-[#080c13] hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold flex items-center justify-center gap-1.5 transition active:scale-95">
+                <i class="fa-solid fa-floppy-disk text-emerald-400" aria-hidden="true"></i><span>Simpan Kasus</span>
               </button>
-              <button onclick="printDiagnosticWorksheet();" class="text-xs px-2.5 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-semibold flex items-center justify-center gap-1.5 transition text-center active:scale-95">
-                <i class="fa-solid fa-print"></i> <span>Cetak Lembar</span>
+              <button type="button" onclick="printDiagnosticWorksheet();" class="text-xs px-2.5 py-2 rounded-md bg-[#080c13] hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold flex items-center justify-center gap-1.5 transition active:scale-95">
+                <i class="fa-solid fa-print text-cyan-300" aria-hidden="true"></i><span>Cetak</span>
               </button>
             </div>
           </div>
@@ -647,20 +652,14 @@
             <div id="res-app-transition-bar" class="flex flex-wrap items-center gap-1.5 pt-1 hidden"></div>
           </div>
 
-          <!-- SUB-MENU NAVIGASI HASIL DIAGNOSA (RINGKAS & RAPI DI LAYAR HP) -->
-          <div class="bg-slate-950/85 border border-slate-700/80 rounded-md p-2 space-y-1.5">
-            <div class="flex items-center justify-between gap-2 px-1">
-              <span class="text-xs font-semibold text-cyan-300 flex items-center gap-1.5">
-                <i class="fa-solid fa-layer-group"></i> Pilih Bagian Hasil Diagnosa:
-              </span>
-              <span class="text-xs text-slate-400" id="diag-tab-hint">Ketuk menu agar tampilan HP tetap ringkas</span>
-            </div>
-            <div id="diag-section-tabs" class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="selectDiagResultTab('inti')" data-diagtab="inti" class="diag-subtab whitespace-nowrap px-3 py-2 rounded-md text-xs font-bold bg-brand-600 text-white border border-brand-400 transition active:scale-95 inline-flex items-center gap-1.5"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i><span>Inti &amp; Simulasi</span></button>
-              <button type="button" onclick="selectDiagResultTab('sop')" data-diagtab="sop" class="diag-subtab whitespace-nowrap px-3 py-2 rounded-md text-xs font-semibold bg-slate-900 text-slate-200 border border-slate-700 hover:text-white transition active:scale-95 inline-flex items-center gap-1.5"><i class="fa-solid fa-list-check" aria-hidden="true"></i><span>Langkah SOP</span> <span id="diag-badge-sop" class="ml-0.5 px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 font-mono text-xs">0</span></button>
-              <button type="button" onclick="selectDiagResultTab('standar')" data-diagtab="standar" class="diag-subtab whitespace-nowrap px-3 py-2 rounded-md text-xs font-semibold bg-slate-900 text-slate-200 border border-slate-700 hover:text-white transition active:scale-95 inline-flex items-center gap-1.5"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i><span>Statis, Idle &amp; Scanner</span> <span id="diag-badge-pin" class="ml-0.5 px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-mono text-xs">0</span></button>
-              <button type="button" onclick="selectDiagResultTab('kasus')" data-diagtab="kasus" class="diag-subtab whitespace-nowrap px-3 py-2 rounded-md text-xs font-semibold bg-slate-900 text-slate-200 border border-slate-700 hover:text-white transition active:scale-95 inline-flex items-center gap-1.5"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>Kasus Mirip</span> <span id="diag-badge-kasus" class="ml-0.5 px-1.5 py-0.5 rounded bg-slate-800 text-emerald-300 font-mono text-xs">0</span></button>
-              <button type="button" onclick="selectDiagResultTab('all')" data-diagtab="all" class="diag-subtab whitespace-nowrap px-3 py-2 rounded-md text-xs font-semibold bg-slate-900 text-slate-200 border border-slate-700 hover:text-white transition active:scale-95 inline-flex items-center gap-1.5"><i class="fa-solid fa-table-cells" aria-hidden="true"></i><span>Semua</span></button>
+          <!-- SUB-MENU NAVIGASI HASIL DIAGNOSA (RINGKAS & HORIZONTAL SCROLL DI HP) -->
+          <div class="bg-[#080c13] border border-slate-700 rounded-md p-1.5">
+            <div id="diag-section-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap" role="tablist" aria-label="Bagian Hasil Diagnosa">
+              <button type="button" role="tab" onclick="selectDiagResultTab('inti')" data-diagtab="inti" class="diag-subtab whitespace-nowrap px-3 py-2 rounded-md text-xs font-bold bg-brand-600 text-white border border-brand-400 active:scale-95 inline-flex items-center gap-1.5 shrink-0"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i><span>Inti &amp; Simulasi</span></button>
+              <button type="button" role="tab" onclick="selectDiagResultTab('sop')" data-diagtab="sop" class="diag-subtab whitespace-nowrap px-3 py-2 rounded-md text-xs font-semibold bg-[#111827] text-slate-200 border border-slate-700 hover:text-white active:scale-95 inline-flex items-center gap-1.5 shrink-0"><i class="fa-solid fa-list-check" aria-hidden="true"></i><span>Langkah SOP</span> <span id="diag-badge-sop" class="ml-0.5 px-1.5 py-0.5 rounded bg-[#080c13] text-amber-300 font-mono text-xs">0</span></button>
+              <button type="button" role="tab" onclick="selectDiagResultTab('standar')" data-diagtab="standar" class="diag-subtab whitespace-nowrap px-3 py-2 rounded-md text-xs font-semibold bg-[#111827] text-slate-200 border border-slate-700 hover:text-white active:scale-95 inline-flex items-center gap-1.5 shrink-0"><i class="fa-solid fa-gauge-high" aria-hidden="true"></i><span>Standar &amp; Pinout</span> <span id="diag-badge-pin" class="ml-0.5 px-1.5 py-0.5 rounded bg-[#080c13] text-amber-300 font-mono text-xs">0</span></button>
+              <button type="button" role="tab" onclick="selectDiagResultTab('kasus')" data-diagtab="kasus" class="diag-subtab whitespace-nowrap px-3 py-2 rounded-md text-xs font-semibold bg-[#111827] text-slate-200 border border-slate-700 hover:text-white active:scale-95 inline-flex items-center gap-1.5 shrink-0"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>Kasus Mirip</span> <span id="diag-badge-kasus" class="ml-0.5 px-1.5 py-0.5 rounded bg-[#080c13] text-emerald-300 font-mono text-xs">0</span></button>
+              <button type="button" role="tab" onclick="selectDiagResultTab('all')" data-diagtab="all" class="diag-subtab whitespace-nowrap px-3 py-2 rounded-md text-xs font-semibold bg-[#111827] text-slate-200 border border-slate-700 hover:text-white active:scale-95 inline-flex items-center gap-1.5 shrink-0"><i class="fa-solid fa-table-cells" aria-hidden="true"></i><span>Semua</span></button>
             </div>
           </div>
 
@@ -752,114 +751,116 @@
             </ul>
           </div>
 
-          <!-- SUB-BAB D: SENSOR SPECIFICATIONS (STATIS + IDLE + SCANNER) & WIRING PINOUT -->
+          <!-- SUB-BAB D: STANDAR PENGUKURAN 3-TINGKAT & TABEL PINOUT COUPLER ECU (MANUAL OEM) -->
           <div id="diag-sec-standar" class="space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-              <h4 class="text-xs font-bold text-cyan-300 tracking-normal flex flex-wrap items-center gap-1.5">
-                <span class="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-mono text-xs font-extrabold">SUB-BAB D</span>
-                <span>Standar Pengukuran 3-Tingkat Resmi OEM (Statis · Saat Idle · Nilai Scanner)</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-700">
+              <h4 class="text-xs sm:text-sm font-bold text-white flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-amber-950/70 border border-amber-500/60 text-amber-300 font-mono text-xs font-bold">SUB-BAB D</span>
+                <span>Standar Pengukuran 3-Tingkat &amp; Pinout Coupler ECU (Resmi OEM)</span>
               </h4>
-            </div>
-            <!-- 3-TINGKAT STANDAR PENGUKURAN RESMI OEM (STATIS · SAAT IDLE · NILAI SCANNER) -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <!-- 1. STANDAR PENGUKURAN STATIS (IG ON / KUNCI OFF) -->
-              <div class="bg-[#070e1d] border border-cyan-500/40 p-4 rounded-md space-y-2">
-                <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
-                  <h4 class="text-xs font-bold text-cyan-400 tracking-normal flex items-center gap-1.5">
-                    <i class="fa-solid fa-gauge-high"></i>
-                    1. Standar Statis (IG ON / OFF)
-                  </h4>
-                  <span class="text-xs font-mono px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800">Multimeter V/Ω</span>
-                </div>
-                <div class="overflow-x-auto">
-                  <table class="w-full text-left text-xs">
-                    <thead class="text-slate-400 border-b border-slate-800">
-                      <tr>
-                        <th class="py-1.5 pr-2">Parameter</th>
-                        <th class="py-1.5 pr-2">Nilai Normal</th>
-                        <th class="py-1.5">Satuan</th>
-                      </tr>
-                    </thead>
-                    <tbody id="table-sensor-standards" class="divide-y divide-slate-800 text-slate-300">
-                      <!-- populated dynamically -->
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              <!-- 2. STANDAR PENGUKURAN SAAT MESIN IDLE (PANAS KERJA 80-90°C) -->
-              <div class="bg-[#070e1d] border border-emerald-500/40 p-4 rounded-md space-y-2">
-                <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
-                  <h4 class="text-xs font-bold text-emerald-400 tracking-normal flex items-center gap-1.5">
-                    <i class="fa-solid fa-gauge-high"></i>
-                    2. Standar Saat Mesin Idle
-                  </h4>
-                  <span class="text-xs font-mono px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800">Bab 1A-199</span>
-                </div>
-                <div class="overflow-x-auto">
-                  <table class="w-full text-left text-xs">
-                    <thead class="text-slate-400 border-b border-slate-800">
-                      <tr>
-                        <th class="py-1.5 pr-2">Parameter Idle</th>
-                        <th class="py-1.5 pr-2">Nilai Normal</th>
-                        <th class="py-1.5">Satuan</th>
-                      </tr>
-                    </thead>
-                    <tbody id="table-idle-standards" class="divide-y divide-slate-800 text-slate-300">
-                      <!-- populated dynamically -->
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              <!-- 3. STANDAR NILAI SCANNER OBD-II (LIVE DATA & ACTIVE TEST OEM) -->
-              <div class="bg-[#070e1d] border border-amber-500/40 p-4 rounded-md space-y-2">
-                <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
-                  <h4 class="text-xs font-bold text-amber-400 tracking-normal flex items-center gap-1.5">
-                    <i class="fa-solid fa-tablet-screen-button"></i>
-                    3. Standar Nilai Scanner OBD-II
-                  </h4>
-                  <span class="text-xs font-mono px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800">Bab 1A-34</span>
-                </div>
-                <div class="overflow-x-auto">
-                  <table class="w-full text-left text-xs">
-                    <thead class="text-slate-400 border-b border-slate-800">
-                      <tr>
-                        <th class="py-1.5 pr-2">Data Scan Tool</th>
-                        <th class="py-1.5 pr-2">Referensi OEM</th>
-                        <th class="py-1.5">Satuan</th>
-                      </tr>
-                    </thead>
-                    <tbody id="table-scanner-standards" class="divide-y divide-slate-800 text-slate-300">
-                      <!-- populated dynamically -->
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+              <span class="text-xs font-mono text-slate-400">Statis · Idle · Scanner · Terminal ECU</span>
             </div>
 
-            <!-- PINOUT COUPLER ECU -->
-            <div class="bg-slate-900/80 border border-slate-700 p-4 rounded-md space-y-2" id="section-pinout">
-              <div class="flex flex-wrap items-center justify-between gap-1">
-                <h4 class="text-xs font-semibold text-brand-400 tracking-normal flex items-center gap-2">
-                  <i class="fa-solid fa-plug"></i>
+            <!-- PINOUT COUPLER ECU (DIPRIORITASKAN DI ATAS AGAR LANGSUNG TERLIHAT MEKANIK) -->
+            <div class="agos-oem-sheet bg-[#111827] border border-slate-700 rounded-md overflow-hidden" id="section-pinout">
+              <div class="px-3.5 py-2.5 bg-[#080c13] border-b border-slate-700 flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-xs font-bold text-amber-300 font-mono flex items-center gap-2">
+                  <i class="fa-solid fa-plug" aria-hidden="true"></i>
                   <span id="pinout-section-title">Jalur Wiring &amp; Pinout Coupler ECU</span>
                 </h4>
-                <span class="text-xs text-amber-400 font-medium">Klik baris pin atau tahap di bawah untuk simulasi</span>
+                <span class="text-xs text-slate-400">Ketuk baris pin untuk langsung arahkan probe simulator</span>
               </div>
-              <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs">
-                  <thead class="text-slate-400 border-b border-slate-800">
-                    <tr>
-                      <th class="py-1.5">Terminal Pin</th>
-                      <th class="py-1.5">Sinyal / Kabel</th>
-                      <th class="py-1.5">Fungsi Terminal</th>
+              <div class="p-3 sm:p-3.5 overflow-x-auto">
+                <table class="agos-oem-table agos-mobile-cards w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr class="agos-oem-thead text-slate-300 border-b-2 border-slate-600">
+                      <th class="py-2 pr-3 w-36 font-mono">Terminal Pin</th>
+                      <th class="py-2 pr-3 w-52">Sinyal &amp; Warna Kabel</th>
+                      <th class="py-2">Fungsi &amp; Standar Pemeriksaan</th>
                     </tr>
                   </thead>
-                  <tbody id="table-wiring-pinouts" class="divide-y divide-slate-800 text-slate-300">
+                  <tbody id="table-wiring-pinouts" class="divide-y divide-slate-800 text-slate-200">
                     <!-- populated dynamically -->
                   </tbody>
                 </table>
+              </div>
+            </div>
+
+            <!-- 3-TINGKAT STANDAR PENGUKURAN RESMI OEM (STATIS · SAAT IDLE · NILAI SCANNER) -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+              <!-- 1. STANDAR PENGUKURAN STATIS (IG ON / KUNCI OFF) -->
+              <div class="agos-oem-sheet bg-[#111827] border border-slate-700 rounded-md overflow-hidden">
+                <div class="px-3.5 py-2.5 bg-[#080c13] border-b border-slate-700 flex items-center justify-between gap-2">
+                  <h4 class="text-xs font-bold text-white flex items-center gap-1.5">
+                    <i class="fa-solid fa-gauge-high text-amber-400" aria-hidden="true"></i>
+                    <span>1. Standar Statis (IG ON/OFF)</span>
+                  </h4>
+                  <span class="text-xs font-mono px-1.5 py-0.5 rounded bg-[#111827] text-amber-300 border border-slate-700">Multimeter</span>
+                </div>
+                <div class="p-3 overflow-x-auto">
+                  <table class="agos-oem-table agos-mobile-cards w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr class="agos-oem-thead text-slate-400 border-b border-slate-700">
+                        <th class="py-1.5 pr-2">Parameter</th>
+                        <th class="py-1.5 pr-2 text-right">Standar</th>
+                        <th class="py-1.5 text-right">Satuan</th>
+                      </tr>
+                    </thead>
+                    <tbody id="table-sensor-standards" class="divide-y divide-slate-800 text-slate-200">
+                      <!-- populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- 2. STANDAR PENGUKURAN SAAT MESIN IDLE -->
+              <div class="agos-oem-sheet bg-[#111827] border border-slate-700 rounded-md overflow-hidden">
+                <div class="px-3.5 py-2.5 bg-[#080c13] border-b border-slate-700 flex items-center justify-between gap-2">
+                  <h4 class="text-xs font-bold text-white flex items-center gap-1.5">
+                    <i class="fa-solid fa-gauge-simple-high text-emerald-400" aria-hidden="true"></i>
+                    <span>2. Standar Saat Idle</span>
+                  </h4>
+                  <span class="text-xs font-mono px-1.5 py-0.5 rounded bg-[#111827] text-emerald-300 border border-slate-700">Bab 1A-199</span>
+                </div>
+                <div class="p-3 overflow-x-auto">
+                  <table class="agos-oem-table agos-mobile-cards w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr class="agos-oem-thead text-slate-400 border-b border-slate-700">
+                        <th class="py-1.5 pr-2">Parameter Idle</th>
+                        <th class="py-1.5 pr-2 text-right">Standar</th>
+                        <th class="py-1.5 text-right">Satuan</th>
+                      </tr>
+                    </thead>
+                    <tbody id="table-idle-standards" class="divide-y divide-slate-800 text-slate-200">
+                      <!-- populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- 3. STANDAR NILAI SCANNER OBD-II -->
+              <div class="agos-oem-sheet bg-[#111827] border border-slate-700 rounded-md overflow-hidden">
+                <div class="px-3.5 py-2.5 bg-[#080c13] border-b border-slate-700 flex items-center justify-between gap-2">
+                  <h4 class="text-xs font-bold text-white flex items-center gap-1.5">
+                    <i class="fa-solid fa-tablet-screen-button text-cyan-300" aria-hidden="true"></i>
+                    <span>3. Standar Scanner OBD-II</span>
+                  </h4>
+                  <span class="text-xs font-mono px-1.5 py-0.5 rounded bg-[#111827] text-cyan-300 border border-slate-700">Bab 1A-34</span>
+                </div>
+                <div class="p-3 overflow-x-auto">
+                  <table class="agos-oem-table agos-mobile-cards w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr class="agos-oem-thead text-slate-400 border-b border-slate-700">
+                        <th class="py-1.5 pr-2">Data Scan Tool</th>
+                        <th class="py-1.5 pr-2 text-right">Ref. OEM</th>
+                        <th class="py-1.5 text-right">Satuan</th>
+                      </tr>
+                    </thead>
+                    <tbody id="table-scanner-standards" class="divide-y divide-slate-800 text-slate-200">
+                      <!-- populated dynamically -->
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           </div>
@@ -5338,7 +5339,7 @@
       document.getElementById('input-system-filter').value = sample.system_filter || '';
 
       resolveVehicleLive();
-      executeSearch();
+      return executeSearch();
     }
 
     function resetForm() {
@@ -5761,24 +5762,24 @@
         const sensorTable = document.getElementById('table-sensor-standards');
         const staticList = Array.isArray(advice.sensor_standards) ? advice.sensor_standards : [];
         sensorTable.innerHTML = staticList.length ? staticList.map(st => `
-          <tr>
-            <td class="py-2 pr-2 font-medium text-white align-top break-words">${esc(st.parameter)}</td>
-            <td class="py-2 pr-2 text-cyan-300 font-mono align-top break-words">${esc(st.normal_range)}</td>
-            <td class="py-2 text-slate-400 align-top">${esc(st.unit || '-')}</td>
+          <tr class="hover:bg-slate-800/40 transition">
+            <td data-label="Parameter" class="py-2 pr-2 font-medium text-white align-top break-words">${esc(st.parameter)}</td>
+            <td data-label="Standar" class="py-2 pr-2 sm:text-right text-amber-300 font-mono font-bold align-top break-words">${esc(st.normal_range)}</td>
+            <td data-label="Satuan" class="py-2 sm:text-right text-slate-400 font-mono align-top">${esc(st.unit || '-')}</td>
           </tr>
-        `).join('') : '<tr><td colspan="3" class="py-2 text-slate-400">Ukur tegangan suplai (+12V / +5V) &amp; kontinuitas kabel (&lt; 2 Ω) sesuai pinout.</td></tr>';
+        `).join('') : '<tr><td colspan="3" class="py-2.5 text-slate-400">Ukur tegangan suplai (+12V / +5V) &amp; kontinuitas kabel (&lt; 2 Ω) sesuai pinout.</td></tr>';
 
         // 2. Standar Pengukuran Saat Mesin Idle (Panas Kerja 80-90°C)
         const idleTable = document.getElementById('table-idle-standards');
         if (idleTable) {
           const idleList = Array.isArray(advice.idle_standards) ? advice.idle_standards : [];
           idleTable.innerHTML = idleList.length ? idleList.map(st => `
-            <tr>
-              <td class="py-2 pr-2 font-medium text-white align-top break-words">${esc(st.parameter)}</td>
-              <td class="py-2 pr-2 text-emerald-300 font-mono align-top break-words">${esc(st.normal_range)}</td>
-              <td class="py-2 text-slate-400 align-top">${esc(st.unit || '-')}</td>
+            <tr class="hover:bg-slate-800/40 transition">
+              <td data-label="Parameter" class="py-2 pr-2 font-medium text-white align-top break-words">${esc(st.parameter)}</td>
+              <td data-label="Standar" class="py-2 pr-2 sm:text-right text-emerald-300 font-mono font-bold align-top break-words">${esc(st.normal_range)}</td>
+              <td data-label="Satuan" class="py-2 sm:text-right text-slate-400 font-mono align-top">${esc(st.unit || '-')}</td>
             </tr>
-          `).join('') : '<tr><td colspan="3" class="py-2 text-slate-400">Idle panas 650 ± 50 RPM · Pengisian aki 13.5–14.5 V DC stabil.</td></tr>';
+          `).join('') : '<tr><td colspan="3" class="py-2.5 text-slate-400">Idle panas 650 ± 50 RPM · Pengisian aki 13.5–14.5 V DC stabil.</td></tr>';
         }
 
         // 3. Standar Nilai Scanner OBD-II (Live Data & Active Test Resmi OEM)
@@ -5786,12 +5787,12 @@
         if (scannerTable) {
           const scanList = Array.isArray(advice.scanner_standards) ? advice.scanner_standards : [];
           scannerTable.innerHTML = scanList.length ? scanList.map(st => `
-            <tr>
-              <td class="py-2 pr-2 font-medium text-white align-top break-words">${esc(st.parameter)}</td>
-              <td class="py-2 pr-2 text-amber-300 font-mono align-top break-words">${esc(st.normal_range)}</td>
-              <td class="py-2 text-slate-400 align-top">${esc(st.unit || '-')}</td>
+            <tr class="hover:bg-slate-800/40 transition">
+              <td data-label="Data Scan" class="py-2 pr-2 font-medium text-white align-top break-words">${esc(st.parameter)}</td>
+              <td data-label="Ref. OEM" class="py-2 pr-2 sm:text-right text-cyan-300 font-mono font-bold align-top break-words">${esc(st.normal_range)}</td>
+              <td data-label="Satuan" class="py-2 sm:text-right text-slate-400 font-mono align-top">${esc(st.unit || '-')}</td>
             </tr>
-          `).join('') : '<tr><td colspan="3" class="py-2 text-slate-400">ECT 80–100°C · STFT/LTFT ±10% · MAF 1.0–4.0 g/s · MAP 24–38 kPa.</td></tr>';
+          `).join('') : '<tr><td colspan="3" class="py-2.5 text-slate-400">ECT 80–100°C · STFT/LTFT ±10% · MAF 1.0–4.0 g/s · MAP 24–38 kPa.</td></tr>';
         }
 
         window.__lastActiveDiagAdvice = advice;
@@ -5811,13 +5812,13 @@
           }
         }
 
-        // Wiring Pinouts Table (klik baris untuk langsung mengarahkan probe ke jalur pin tersebut)
+        // Wiring Pinouts Table (klik atau tekan Enter pada baris untuk mengarahkan probe ke jalur pin)
         const wiringTable = document.getElementById('table-wiring-pinouts');
         wiringTable.innerHTML = advice.wiring_pinout.map((w, idx) => `
-          <tr onclick="selectSimWireByClick(${idx});scrollToPinout();" class="cursor-pointer hover:bg-slate-800/70 transition" title="Klik untuk simulasi ukur jalur ${esc(w.pin)}">
-            <td class="py-2 pr-2 font-mono text-amber-300 font-semibold align-top break-words">${esc(w.pin)}</td>
-            <td class="py-2 pr-2 text-slate-200 align-top break-words">${esc(w.signal || '-')}</td>
-            <td class="py-2 text-slate-400 align-top break-words">${esc(w.function || w.desc || '-')}</td>
+          <tr tabindex="0" role="button" onclick="selectSimWireByClick(${idx});scrollToPinout();" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectSimWireByClick(${idx});scrollToPinout();}" class="agos-pin-row cursor-pointer hover:bg-slate-800/70 transition" title="Klik untuk simulasi ukur jalur ${esc(w.pin)}">
+            <td data-label="Terminal Pin" class="py-2.5 pr-3 align-top"><span class="agos-pin-chip inline-block px-2 py-0.5 rounded bg-[#080c13] border border-slate-700 font-mono text-amber-300 font-bold break-words">${esc(w.pin)}</span></td>
+            <td data-label="Sinyal / Kabel" class="py-2.5 pr-3 font-mono font-semibold text-white align-top break-words">${esc(w.signal || '-')}</td>
+            <td data-label="Fungsi Terminal" class="py-2.5 text-slate-300 align-top break-words leading-relaxed">${esc(w.function || w.desc || '-')}</td>
           </tr>
         `).join('');
 
@@ -5933,9 +5934,10 @@
       });
       document.querySelectorAll('.diag-subtab').forEach(btn => {
         const on = btn.getAttribute('data-diagtab') === currentDiagResultTab;
+        btn.setAttribute('aria-selected', on ? 'true' : 'false');
         btn.className = on
-          ? 'diag-subtab whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs sm:text-xs font-bold bg-brand-600 text-white border border-cyan-400 transition active:scale-95'
-          : 'diag-subtab whitespace-nowrap px-2.5 py-1.5 rounded-lg text-xs sm:text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:text-white transition active:scale-95';
+          ? 'diag-subtab whitespace-nowrap px-3 py-2 rounded-md text-xs font-bold bg-brand-600 text-white border border-brand-400 active:scale-95 inline-flex items-center gap-1.5 shrink-0'
+          : 'diag-subtab whitespace-nowrap px-3 py-2 rounded-md text-xs font-semibold bg-[#111827] text-slate-200 border border-slate-700 hover:text-white active:scale-95 inline-flex items-center gap-1.5 shrink-0';
       });
     }
 

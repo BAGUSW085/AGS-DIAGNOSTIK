@@ -1,4 +1,4 @@
-const CACHE_NAME = 'agos-smart-diagnostik-v2.3.1-ui3';
+const CACHE_NAME = 'agos-smart-diagnostik-v2.3.1-ui4';
 const CORE_ASSETS = [
   '/',
   '/manifest.json',

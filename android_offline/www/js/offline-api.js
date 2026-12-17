@@ -44,7 +44,7 @@
         const summaries = mm ? mm.listAllPackSummaries() : [];
         return makeJsonResponse({
           status: 'healthy',
-          service: `Mode Offline v2.3.1 (${summaries.length || 8} Manual · 174 Mesin)`,
+          service: `Offline v2.3.1 · ${summaries.length || 8} Manual`,
           version: '2.2.0-offline',
           active_manuals_count: summaries.length || 8,
           jb420_catalog_loaded: true
