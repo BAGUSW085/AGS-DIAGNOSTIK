@@ -33,7 +33,7 @@ def build_offline_css() -> None:
     js_texts = "\n".join(
         p.read_text(encoding="utf-8")
         for p in (WWW_DIR / "js").glob("*.js")
-        if p.name != "embedded-data.js"
+        if p.name not in ("embedded-data.js", "xlsx.full.min.js", "jb420-wiring-atlas.js")
     )
     custom_css = (OFFLINE_DIR / "src" / "input.css").read_text(encoding="utf-8")
     custom_css = re.sub(r"@tailwind\s+\w+;\s*", "", custom_css)
@@ -78,11 +78,11 @@ tailwind.config = {{
     extend: {{
       colors: {{
         brand: {{
-          50: '#f0f7ff', 100: '#e0effe', 300: '#7dd3fc', 400: '#38bdf8',
+          50: '#f0f7ff', 100: '#e0effe', 200: '#bae6fd', 300: '#7dd3fc', 400: '#38bdf8',
           500: '#0284c7', 600: '#0369a1', 700: '#075985', 800: '#0c4a6e',
           900: '#0f172a', 950: '#082f49'
         }},
-        accent: {{ 400: '#f59e0b', 500: '#d97706', 600: '#b45309' }}
+        accent: {{ 100: '#fef3c7', 300: '#fcd34d', 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706', 800: '#92400e', 950: '#451a03' }}
       }}
     }}
   }}
@@ -119,14 +119,17 @@ tailwind.config = {{
         if len(tw_compiled) < 5000:
             raise RuntimeError("Hasil ekstraksi CSS terlalu pendek.")
         final_css = (
-            "/* AGOS Smart Diagnostik — Offline Compiled Tailwind v3.4.14 + Mobile & Landscape Rules */\n"
+            "/* AGOS Smart Diagnostik - Unified Compiled Tailwind v3.4.14 + Workshop Instrument Styles */\n"
             + tw_compiled
             + "\n\n"
             + custom_css
         )
         out_path = WWW_DIR / "css" / "app.css"
         out_path.write_text(final_css, encoding="utf-8")
-        print(f"[SUKSES] www/css/app.css berhasil dibangun ({len(final_css)/1024:.2f} KB)")
+        web_out_path = ROOT_DIR / "backend" / "app" / "static" / "css" / "app.css"
+        web_out_path.parent.mkdir(parents=True, exist_ok=True)
+        web_out_path.write_text(final_css, encoding="utf-8")
+        print(f"[SUKSES] app.css dibangun ke Web & Offline APK ({len(final_css)/1024:.2f} KB)")
     finally:
         if tmp_html.exists():
             tmp_html.unlink()
@@ -144,7 +147,7 @@ window.addEventListener('load', async () => {{
   const w = window.innerWidth || {width};
   const report = {{ innerW: w, innerH: window.innerHeight, tabs: {{}}, pills: {{}}, svgs: {{}} }};
 
-  for (const t of ['diagnostic', 'database', 'manuals', 'tools']) {{
+  for (const t of ['diagnostic', 'database', 'manuals']) {{
     switchTab(t);
     if (t === 'manuals') renderManualComponentSimulator();
     await new Promise(r => setTimeout(r, 120));

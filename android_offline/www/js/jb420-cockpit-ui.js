@@ -1,19 +1,19 @@
 /**
- * AGOS Dark Cockpit — Unified Live Circuit & Interactive Signal Flow Engine (Suzuki Grand Vitara JB420)
+ * AGOS Dark Cockpit · Unified Live Circuit & Interactive Signal Flow Engine (Suzuki Grand Vitara JB420)
  * =====================================================================================================
  * Mengelola Pilar 3 (Skripsi R&D 4D):
  * - Filter Kategori 1 (Mesin & EFI) + Kategori 2 (7 Modul Kontrol) + Kategori 4 (Peta Dasar)
- * - Sakelar 2-Mode: [⚡ Simulasi Alur Terpadu] | [📷 Foto Wiring Asli OEM]
- * - BARU (Simulasi Alur Terpadu 1 Kanvas Hidup — BUKAN Terpisah Per-Tahap!):
+ * - Sakelar 2-Mode: [Simulasi Alur Terpadu] | [Foto Wiring Asli OEM]
+ * - BARU (Simulasi Alur Terpadu 1 Kanvas Hidup · BUKAN Terpisah Per-Tahap!):
  *   • Seluruh rangkaian (Sumber Daya/Sensor Input -> Hub Mikrokontroler ECM/Modul -> Aktuator Output -> Umpan Balik/Ground)
  *     tampil menyatu dalam 1 papan sirkuit PCB Dark Cockpit hidup dengan partikel elektron bergerak serentak!
- *   • 3 Mode Kondisi Nyata: [🔑 IG ON (Statis)] | [🔥 Mesin Hidup (Live)] | [💥 Uji Putus Kabel (Fault Injection)]
+ *   • 3 Mode Kondisi Nyata: [IG ON (Statis)] | [Mesin Hidup (Live)] | [Uji Putus Kabel (Fault Injection)]
  *   • Slider Interaktif Kontekstual (Pedal Gas/RPM, Suhu Coolant °C, Beban Listrik %, Kecepatan Roda km/jam)
  *     yang menggerakkan animasi aktuator (kupu-kupu throttle, kipas radiator, percikan koil, katup EGR),
  *     gelombang Mini-Oscilloscope hidup, dan angka Live Telemetry secara real-time!
  *   • Klik langsung kabel mana saja di diagram untuk Sorot/Inspeksi (Mode Live) atau Putus Virtual (Mode Gangguan)
  *     yang otomatis menyalakan indikator MIL Check Engine + Kode DTC pemicunya!
- * - Mode Foto Asli OEM: Multi-Halaman, Zoom +/-/100%, Fullscreen Lightbox, [☀️ Kertas Asli | 🌙 Blueprint Gelap]
+ * - Mode Foto Asli OEM: Multi-Halaman, Zoom +/-/100%, Fullscreen Lightbox, [Kertas Asli | Blueprint Gelap]
  * - Penanganan Cerdas Kasus Non-Wiring (P0171 / P0420) lengkap dengan Diagram Aliran Fluida/Gas Hidup
  */
 
@@ -94,12 +94,12 @@
       return {
         hubTitle: 'ECM J20A',
         hubSub: 'E23 (APP) · C37 (ETC)',
-        sliderLabel: '🎚️ Injak Pedal Gas (APP)',
+        sliderLabel: 'Injak Pedal Gas (APP)',
         sliderValueText: isIgOn ? 'IG ON · Pedal 0%' : `Pedal ${v}% · Throttle ${angle}°`,
         waveType: 'pwm',
         actuatorType: 'throttle',
         actuatorParam: angle,
-        metric1: { lbl: 'APP MAIN (E23-55)', val: isFault ? '0.00 V ⚠' : `${app1} V` },
+        metric1: { lbl: 'APP MAIN (E23-55)', val: isFault ? '0.00 V !' : `${app1} V` },
         metric2: { lbl: 'TPS MAIN (C37-54)', val: isFault ? 'LIMP 7°' : `${tps1} V` },
         metric3: { lbl: 'BUKAAN THROTTLE', val: isFault ? 'FAIL-SAFE' : `${angle}°` }
       };
@@ -110,12 +110,12 @@
       return {
         hubTitle: 'ECM J20A',
         hubSub: 'C37-21/20/19/18 (COP)',
-        sliderLabel: '🎚️ Putaran Mesin (RPM)',
+        sliderLabel: 'Putaran Mesin (RPM)',
         sliderValueText: isIgOn ? 'IG ON · 0 RPM' : `${rpm.toLocaleString('id-ID')} RPM · ${adv}° BTDC`,
         waveType: 'pulse',
         actuatorType: 'spark',
         actuatorParam: rpm,
-        metric1: { lbl: 'SUPLAI +B (#39)', val: isFault && faultStageIdx === 0 ? '0.00 V ⚠' : (isIgOn ? '12.40 V' : '14.15 V') },
+        metric1: { lbl: 'SUPLAI +B (#39)', val: isFault && faultStageIdx === 0 ? '0.00 V !' : (isIgOn ? '12.40 V' : '14.15 V') },
         metric2: { lbl: 'TRIGGER C37-18..21', val: isFault ? 'HILANG PULSA' : (isIgOn ? '0.15 V' : `5V · ${Math.round(rpm / 30)} Hz`) },
         metric3: { lbl: 'TIMING API', val: isFault ? 'MISFIRE!' : `${adv}° BTDC` }
       };
@@ -123,17 +123,17 @@
     if (id === 'gv_cooling_fan' || id === 'gv_ect') {
       const temp = Math.round(28 + (v / 100) * 78); // 28°C .. 106°C
       const ectV = Math.max(0.42, (3.25 - (temp - 25) * 0.035)).toFixed(2);
-      const fanState = isFault ? 'MATI ⚠' : (temp >= 102.5 ? 'HIGH (RLY 1-3)' : (temp >= 97.5 ? 'LOW (RLY #1)' : 'STANDBY OFF'));
+      const fanState = isFault ? 'MATI !' : (temp >= 102.5 ? 'HIGH (RLY 1-3)' : (temp >= 97.5 ? 'LOW (RLY #1)' : 'STANDBY OFF'));
       return {
         hubTitle: 'ECM J20A',
         hubSub: id === 'gv_ect' ? 'C37-24 / C37-57 (ECT)' : 'E23-46/47/48 (FAN)',
-        sliderLabel: '🌡️ Suhu Coolant (ECT)',
+        sliderLabel: 'Suhu Coolant (ECT)',
         sliderValueText: `${temp} °C · Kipas: ${fanState}`,
         waveType: temp >= 97.5 ? 'low_on' : 'dc',
         actuatorType: 'fan',
         actuatorParam: isFault ? 0 : (temp >= 102.5 ? 2 : (temp >= 97.5 ? 1 : 0)),
-        metric1: { lbl: 'SUHU COOLANT', val: isFault && id === 'gv_ect' ? '−40 °C ⚠' : `${temp} °C` },
-        metric2: { lbl: 'SINYAL C37-24', val: isFault && id === 'gv_ect' ? '4.98 V ⚠' : `${ectV} V` },
+        metric1: { lbl: 'SUHU COOLANT', val: isFault && id === 'gv_ect' ? '−40 °C !' : `${temp} °C` },
+        metric2: { lbl: 'SINYAL C37-24', val: isFault && id === 'gv_ect' ? '4.98 V !' : `${ectV} V` },
         metric3: { lbl: 'STATUS KIPAS', val: fanState }
       };
     }
@@ -143,13 +143,13 @@
       return {
         hubTitle: 'ECM J20A',
         hubSub: 'C37-03..06 (EGR) · C37-13',
-        sliderLabel: '🎚️ Beban / RPM Jalan',
+        sliderLabel: 'Beban / RPM Jalan',
         sliderValueText: isIgOn ? 'IG ON · EGR 0%' : `${rpm} RPM · EGR ${egrPct}%`,
         waveType: egrPct > 5 ? 'pwm' : 'dc',
         actuatorType: 'valve',
         actuatorParam: isFault ? 0 : egrPct,
         metric1: { lbl: 'EGR OPENING', val: isFault ? 'MACET / 0%' : `${egrPct} %` },
-        metric2: { lbl: 'C37-03..06 STEPPER', val: isFault ? '0.00 V ⚠' : (egrPct > 5 ? 'Pulsa 0–14V' : '13.8 V Idle') },
+        metric2: { lbl: 'C37-03..06 STEPPER', val: isFault ? '0.00 V !' : (egrPct > 5 ? 'Pulsa 0–14V' : '13.8 V Idle') },
         metric3: { lbl: 'TAHANAN COIL', val: isFault ? 'OL (PUTUS)' : '24.5 Ω OK' }
       };
     }
@@ -159,12 +159,12 @@
       return {
         hubTitle: 'ECM J20A',
         hubSub: id === 'gv_ckp' ? 'C37-51 / C37-36 (CKP)' : 'C37-52 (CMP Hall-IC)',
-        sliderLabel: '🎚️ Putaran Poros (RPM)',
+        sliderLabel: 'Putaran Poros (RPM)',
         sliderValueText: isIgOn ? 'IG ON · 0 RPM' : `${rpm.toLocaleString('id-ID')} RPM`,
         waveType: id === 'gv_ckp' ? 'sine' : 'pulse',
         actuatorType: 'rotor',
         actuatorParam: isFault ? 0 : rpm,
-        metric1: { lbl: 'BACAAN RPM', val: isFault ? '0 RPM ⚠' : `${rpm} RPM` },
+        metric1: { lbl: 'BACAAN RPM', val: isFault ? '0 RPM !' : `${rpm} RPM` },
         metric2: { lbl: id === 'gv_ckp' ? 'SINUS CKP' : 'PULSA CMP', val: isFault ? 'NO SIGNAL' : (id === 'gv_ckp' ? acv : '0↔5V · 6/rev') },
         metric3: { lbl: 'SINKRONISASI', val: isFault ? 'GAGAL START' : 'SYNC OK' }
       };
@@ -177,13 +177,13 @@
       return {
         hubTitle: 'ECM J20A',
         hubSub: id === 'gv_maf_iat' ? 'C37-26 (MAF) · C37-25 (IAT)' : 'C37-14 (+5V) · C37-55 (MAP)',
-        sliderLabel: '🎚️ Bukaan Gas / Hisapan Udara',
+        sliderLabel: 'Bukaan Gas / Hisapan Udara',
         sliderValueText: id === 'gv_maf_iat' ? `Aliran ${mafGs} g/s (${mafV} V)` : `Tekanan ${mapKpa} kPa (${mapV} V)`,
         waveType: 'analog',
         actuatorType: 'meter',
         actuatorParam: isFault ? 0 : Math.round(p * 100),
-        metric1: { lbl: id === 'gv_maf_iat' ? 'MAF FLOW' : 'MAP PRESSURE', val: isFault ? 'ERR ⚠' : (id === 'gv_maf_iat' ? `${mafGs} g/s` : `${mapKpa} kPa`) },
-        metric2: { lbl: 'SINYAL VOLT', val: isFault ? '0.00 V ⚠' : (id === 'gv_maf_iat' ? `${mafV} V` : `${mapV} V`) },
+        metric1: { lbl: id === 'gv_maf_iat' ? 'MAF FLOW' : 'MAP PRESSURE', val: isFault ? 'ERR !' : (id === 'gv_maf_iat' ? `${mafGs} g/s` : `${mapKpa} kPa`) },
+        metric2: { lbl: 'SINYAL VOLT', val: isFault ? '0.00 V !' : (id === 'gv_maf_iat' ? `${mafV} V` : `${mapV} V`) },
         metric3: { lbl: 'FUEL TRIM', val: isFault ? '+24% LEAN' : '±2.5% OK' }
       };
     }
@@ -193,13 +193,13 @@
       return {
         hubTitle: 'ECM J20A',
         hubSub: 'C37-32/37/38 (A/F) · C37-11 (O2)',
-        sliderLabel: '🎚️ Rasio Udara-BBM (AFR)',
+        sliderLabel: 'Rasio Udara-BBM (AFR)',
         sliderValueText: `A/F ${afMa} mA · HO2S-2 ${o2V} V`,
         waveType: 'sine',
         actuatorType: 'meter',
         actuatorParam: isFault ? 0 : Math.round(45 + (p - 0.5) * 40),
-        metric1: { lbl: 'A/F CURRENT', val: isFault ? 'OPEN ⚠' : `${afMa} mA` },
-        metric2: { lbl: 'HO2S-2 (C37-11)', val: isFault ? '0.00 V ⚠' : `${o2V} V` },
+        metric1: { lbl: 'A/F CURRENT', val: isFault ? 'OPEN !' : `${afMa} mA` },
+        metric2: { lbl: 'HO2S-2 (C37-11)', val: isFault ? '0.00 V !' : `${o2V} V` },
         metric3: { lbl: 'CLOSED LOOP', val: isFault ? 'OPEN LOOP' : 'CLSD AKTIF' }
       };
     }
@@ -209,14 +209,14 @@
       return {
         hubTitle: 'ECM J20A',
         hubSub: id === 'gv_injector' ? 'C37-01/02/16/17 (INJ)' : 'E23-15 (FUEL PUMP RLY)',
-        sliderLabel: '🎚️ Beban Semprotan BBM',
+        sliderLabel: 'Beban Semprotan BBM',
         sliderValueText: isIgOn ? 'IG ON · Priming 2 dtk' : `Pulse ${pw} ms · Rail ${bar} bar`,
         waveType: 'pulse',
         actuatorType: 'spray',
         actuatorParam: isFault ? 0 : (isIgOn ? 10 : Math.round(25 + p * 75)),
         metric1: { lbl: 'TEKANAN RAIL', val: `${bar} bar` },
-        metric2: { lbl: 'DURASI PULSA', val: isFault ? '0.0 ms ⚠' : `${pw} ms` },
-        metric3: { lbl: 'POMPA BENSIN', val: isFault ? 'MATI ⚠' : 'ON AKTIF' }
+        metric2: { lbl: 'DURASI PULSA', val: isFault ? '0.0 ms !' : `${pw} ms` },
+        metric3: { lbl: 'POMPA BENSIN', val: isFault ? 'MATI !' : 'ON AKTIF' }
       };
     }
     if (id === 'gv_charging') {
@@ -226,28 +226,28 @@
       return {
         hubTitle: 'ECM & ALTERNATOR',
         hubSub: 'C37-08/28 (GEN) · C37-09 (ELD)',
-        sliderLabel: '💡 Beban Kelistrikan (Lampu+AC)',
+        sliderLabel: 'Beban Kelistrikan (Lampu+AC)',
         sliderValueText: `Beban ${v}% · ${amp} A · ${volt} V`,
         waveType: 'pwm',
         actuatorType: 'meter',
         actuatorParam: isFault ? 0 : Math.round(100 - p * 20),
         metric1: { lbl: 'TEGANGAN AKI', val: `${volt} V` },
-        metric2: { lbl: 'ARUS ELD (J20A)', val: isFault ? 'ERR ⚠' : `${amp} A` },
-        metric3: { lbl: 'FIELD DUTY', val: isFault ? '0% ⚠' : `${duty} %` }
+        metric2: { lbl: 'ARUS ELD (J20A)', val: isFault ? 'ERR !' : `${amp} A` },
+        metric3: { lbl: 'FIELD DUTY', val: isFault ? '0% !' : `${duty} %` }
       };
     }
     if (id === 'gv_can_bus') {
       return {
         hubTitle: 'JARINGAN CAN BUS',
         hubSub: 'E23-04 (CAN-H) · E23-19 (CAN-L)',
-        sliderLabel: '📡 Trafik Paket Data CAN',
+        sliderLabel: 'Trafik Paket Data CAN',
         sliderValueText: isFault ? 'BUS OFF · 120 Ω / SHORT!' : `500 kbps · Terminasi 60.2 Ω`,
         waveType: 'can',
         actuatorType: 'can',
         actuatorParam: isFault ? 0 : Math.round(35 + p * 65),
-        metric1: { lbl: 'CAN-HIGH (E23-04)', val: isFault ? '0.00 V ⚠' : '2.74 V' },
-        metric2: { lbl: 'CAN-LOW (E23-19)', val: isFault ? '0.00 V ⚠' : '2.26 V' },
-        metric3: { lbl: 'TAHANAN DLC 6-14', val: isFault ? '120 Ω ⚠' : '60.2 Ω OK' }
+        metric1: { lbl: 'CAN-HIGH (E23-04)', val: isFault ? '0.00 V !' : '2.74 V' },
+        metric2: { lbl: 'CAN-LOW (E23-19)', val: isFault ? '0.00 V !' : '2.26 V' },
+        metric3: { lbl: 'TAHANAN DLC 6-14', val: isFault ? '120 Ω !' : '60.2 Ω OK' }
       };
     }
     if (id === 'gv_mod_abs') {
@@ -255,14 +255,14 @@
       return {
         hubTitle: 'MODUL ABS / EBD',
         hubSub: 'Konektor E03 · 4 Sensor Roda',
-        sliderLabel: '🚗 Kecepatan Putaran Roda',
+        sliderLabel: 'Kecepatan Putaran Roda',
         sliderValueText: `${kmh} km/jam · 4 Roda Sinkron`,
         waveType: 'pulse',
         actuatorType: 'rotor',
         actuatorParam: isFault ? 0 : kmh * 35,
-        metric1: { lbl: 'RODA FL/FR/RL/RR', val: isFault ? 'FR 0 km/j ⚠' : `${kmh} km/j` },
+        metric1: { lbl: 'RODA FL/FR/RL/RR', val: isFault ? 'FR 0 km/j !' : `${kmh} km/j` },
         metric2: { lbl: 'SUPLAI E03-07', val: isIgOn ? '12.4 V' : '14.1 V' },
-        metric3: { lbl: 'LAMPU ABS', val: isFault ? 'MENYALA ⚠' : 'PADAM OK' }
+        metric3: { lbl: 'LAMPU ABS', val: isFault ? 'MENYALA !' : 'PADAM OK' }
       };
     }
     if (id === 'gv_mod_tcm') {
@@ -270,13 +270,13 @@
       return {
         hubTitle: 'MODUL TCM A/T',
         hubSub: 'Konektor E92 · Shift Solenoid',
-        sliderLabel: '⚙️ Posisi Gigi & Beban A/T',
+        sliderLabel: 'Posisi Gigi & Beban A/T',
         sliderValueText: isIgOn ? 'Tuas P · IG ON' : `Gigi ${gear} · ATF 78°C`,
         waveType: 'pwm',
         actuatorType: 'valve',
         actuatorParam: isFault ? 0 : Math.round(25 + p * 70),
         metric1: { lbl: 'POSISI GIGI', val: isFault ? 'LIMP GIGI 3' : `GIGI ${gear}` },
-        metric2: { lbl: 'SHIFT SOL A/B', val: isFault ? 'OPEN ⚠' : '13.2 Ω OK' },
+        metric2: { lbl: 'SHIFT SOL A/B', val: isFault ? 'OPEN !' : '13.2 Ω OK' },
         metric3: { lbl: 'SUPLAI E92-06', val: isIgOn ? '12.4 V' : '14.1 V' }
       };
     }
@@ -284,14 +284,14 @@
       return {
         hubTitle: 'MODUL SDM AIR BAG',
         hubSub: 'Konektor Kuning G47 (SAFETY!)',
-        sliderLabel: '🛡️ Mode Uji Aman Scanner SDM',
-        sliderValueText: '⛔ Dilarang Ukur Ohm di Inflator!',
+        sliderLabel: 'Mode Uji Aman Scanner SDM',
+        sliderValueText: ' Dilarang Ukur Ohm di Inflator!',
         waveType: 'dc',
         actuatorType: 'shield',
         actuatorParam: isFault ? 0 : 100,
-        metric1: { lbl: 'SUPLAI G47-16', val: isFault ? '< 7.5 V ⚠' : '12.4 V OK' },
+        metric1: { lbl: 'SUPLAI G47-16', val: isFault ? '< 7.5 V !' : '12.4 V OK' },
         metric2: { lbl: 'INFLATOR (SCANNER)', val: isFault ? 'OPEN > 6 Ω' : '2.4 Ω OK' },
-        metric3: { lbl: 'LAMPU AIR BAG', val: isFault ? 'MENYALA ⚠' : 'PADAM OK' }
+        metric3: { lbl: 'LAMPU AIR BAG', val: isFault ? 'MENYALA !' : 'PADAM OK' }
       };
     }
     if (id === 'gv_mod_hvac') {
@@ -299,14 +299,14 @@
       return {
         hubTitle: 'MODUL AUTO A/C',
         hubSub: 'Konektor G52 (HVAC Control)',
-        sliderLabel: '❄️ Setelan Suhu Kabin AC',
+        sliderLabel: '️ Setelan Suhu Kabin AC',
         sliderValueText: `Target ${setC} °C · Ref +5V G52-14`,
         waveType: 'analog',
         actuatorType: 'fan',
         actuatorParam: isFault ? 0 : (setC <= 22 ? 2 : 1),
         metric1: { lbl: 'TARGET SUHU', val: `${setC} °C` },
-        metric2: { lbl: 'REF +5V (G52-14)', val: isFault ? '0.00 V ⚠' : '5.01 V' },
-        metric3: { lbl: 'KOMPRESOR', val: isFault ? 'OFF ⚠' : (setC <= 26 ? 'ON DINGIN' : 'STANDBY') }
+        metric2: { lbl: 'REF +5V (G52-14)', val: isFault ? '0.00 V !' : '5.01 V' },
+        metric3: { lbl: 'KOMPRESOR', val: isFault ? 'OFF !' : (setC <= 26 ? 'ON DINGIN' : 'STANDBY') }
       };
     }
     const defaultHub = mod.category === 'modules'
@@ -315,12 +315,12 @@
     return {
       hubTitle: defaultHub.slice(0, 18),
       hubSub: (mod.dtcs || []).slice(0, 3).join(' · ') || 'JB420 OEM',
-      sliderLabel: '🎚️ Intensitas Sinyal Simulasi',
+      sliderLabel: 'Intensitas Sinyal Simulasi',
       sliderValueText: isIgOn ? 'IG ON (Standby)' : `Aktif ${v}% · Normal`,
       waveType: mod.category === 'base' ? 'dc' : 'pulse',
       actuatorType: 'meter',
       actuatorParam: isFault ? 0 : Math.round(25 + p * 75),
-      metric1: { lbl: 'TEGANGAN KERJA', val: isFault ? '0.00 V ⚠' : (isIgOn ? '12.4 V' : '14.1 V') },
+      metric1: { lbl: 'TEGANGAN KERJA', val: isFault ? '0.00 V !' : (isIgOn ? '12.4 V' : '14.1 V') },
       metric2: { lbl: 'STATUS SIRKUIT', val: isFault ? 'OPEN / PUTUS' : 'KONTINYU OK' },
       metric3: { lbl: 'DIAGNOSA ECM', val: isFault ? (mod.dtcs?.[0] || 'DTC ON') : 'NORMAL OK' }
     };
@@ -624,7 +624,7 @@
           <rect x="636" y="207" width="128" height="16" rx="4" fill="#022c22" stroke="#34d399" stroke-width="0.8"/>
           <text x="700" y="218" text-anchor="middle" fill="#6ee7b7" font-family="Consolas,monospace" font-size="8.5" font-weight="700">LOOP MASSA &amp; VERIFIKASI</text>
           <text x="733" y="244" text-anchor="middle" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700">Titik Ground / Loop Balik</text>
-          <text x="733" y="264" text-anchor="middle" fill="#34d399" font-family="Consolas,monospace" font-size="10" font-weight="700">${isFault ? '⚠ LOOP TERPUTUS!' : '✓ RANGKAIAN TERTUTUP OK'}</text>
+          <text x="733" y="264" text-anchor="middle" fill="#34d399" font-family="Consolas,monospace" font-size="10" font-weight="700">${isFault ? '! LOOP TERPUTUS!' : 'RANGKAIAN TERTUTUP OK'}</text>
           <path id="jb-loop-close" d="M 733 180 L 733 198" stroke="${isFault ? '#f43f5e' : '#10b981'}" stroke-width="2.5" stroke-dasharray="4 3"/>
           <path id="jb-loop-ret" d="M 626 244 L 544 244" stroke="${isFault ? '#f43f5e' : '#10b981'}" stroke-width="2.5" stroke-dasharray="5 4"/>
           ${!isFault ? `<circle r="3.5" fill="#6ee7b7"><animateMotion dur="${(speedDur * 1.1).toFixed(2)}s" repeatCount="indefinite"><mpath href="#jb-loop-ret"/></animateMotion></circle>` : ''}
@@ -644,7 +644,7 @@
              <circle r="13" fill="#450a0a" stroke="#f43f5e" stroke-width="2">
                <animate attributeName="r" values="11;15;11" dur="0.8s" repeatCount="indefinite"/>
              </circle>
-             <text x="0" y="4" text-anchor="middle" fill="#fecdd3" font-family="Consolas,monospace" font-size="12" font-weight="900">✕</text>
+             <text x="0" y="4" text-anchor="middle" fill="#fecdd3" font-family="Consolas,monospace" font-size="12" font-weight="900"></text>
            </g>`
         : `
           <circle r="4.5" fill="#ffffff" filter="url(#neonGlow)">
@@ -667,7 +667,7 @@
           ${particles}
           <!-- OEM Wire Color Pill -->
           <rect x="${sl.midX - 38}" y="${sl.midY - 11}" width="76" height="19" rx="9" fill="#020617" stroke="${sl.isCut ? '#f43f5e' : sl.tm.stroke}" stroke-width="1.2"/>
-          <text x="${sl.midX}" y="${sl.midY + 2}" text-anchor="middle" fill="${sl.isCut ? '#fda4af' : '#ffffff'}" font-family="Consolas,monospace" font-size="9.5" font-weight="700">${sl.isCut ? 'OPEN ⚠' : _esc(sl.pal.label)}</text>
+          <text x="${sl.midX}" y="${sl.midY + 2}" text-anchor="middle" fill="${sl.isCut ? '#fda4af' : '#ffffff'}" font-family="Consolas,monospace" font-size="9.5" font-weight="700">${sl.isCut ? 'OPEN !' : _esc(sl.pal.label)}</text>
 
           <!-- Connected Component Node Card -->
           <rect x="${sl.nodeBox.x}" y="${sl.nodeBox.y}" width="${sl.nodeBox.w}" height="${sl.nodeBox.h}" rx="12"
@@ -686,7 +686,7 @@
     const primaryDtc = (mod.dtcs && mod.dtcs[0]) ? mod.dtcs[0] : 'DTC';
     const milBg = isFault ? '#7f1d1d' : '#064e3b';
     const milStroke = isFault ? '#f43f5e' : '#10b981';
-    const milText = isFault ? `⚠ MIL ON · ${primaryDtc}` : (isIgOn ? '🔑 IG ON · STANDBY' : '● SISTEM LIVE OK');
+    const milText = isFault ? `! MIL ON · ${primaryDtc}` : (isIgOn ? 'IG ON · STANDBY' : '● SISTEM LIVE OK');
 
     // IC chip decorative pins along ECM left & right sides
     const icPins = [92, 117, 142, 167, 216, 241, 266].map(y =>
@@ -700,21 +700,21 @@
     if (isFault) {
       const cutSt = stages[Math.min(faultStageIdx, stages.length - 1)] || stages[0];
       const matchW = (mod.wires || [])[Math.min(faultStageIdx, Math.max(0, (mod.wires || []).length - 1))];
-      bottomTitle = `💥 SIMULASI PUTUS JALUR #${cutSt.step} (${cutSt.wire}): ${cutSt.title}`;
+      bottomTitle = `SIMULASI PUTUS JALUR #${cutSt.step} (${cutSt.wire}): ${cutSt.title}`;
       bottomDesc = matchW
         ? `Dampak & Cek Multimeter: ${matchW.faultHint} · Ukur ${matchW.probe} (Standar: ${matchW.spec})`
         : `Aliran terputus di ${cutSt.from} → ${cutSt.to}! ECM langsung menyalakan MIL (${primaryDtc}).`;
     } else if (activeStageIdx >= 0 && stages[activeStageIdx]) {
       const fs = stages[activeStageIdx];
-      bottomTitle = `🔍 FOKUS JALUR #${fs.step} (${fs.tag} · ${fs.wire}): ${fs.title}`;
+      bottomTitle = `FOKUS JALUR #${fs.step} (${fs.tag} · ${fs.wire}): ${fs.title}`;
       bottomDesc = fs.desc;
     } else {
-      bottomTitle = `⚡ ALUR SIRKUIT TERPADU (${stages.length} JALUR HIDUP SERENTAK) — Klik kabel mana saja untuk sorot detail!`;
+      bottomTitle = `ALUR SIRKUIT TERPADU (${stages.length} JALUR HIDUP SERENTAK) · Klik kabel mana saja untuk sorot detail!`;
       bottomDesc = stages.map(s => `[${s.step}] ${s.from} → ${s.to}`).join('  |  ');
     }
 
     return `
-      <svg viewBox="0 0 860 408" class="w-full h-auto block rounded-xl border border-cyan-500/35 bg-[#040916] shadow-2xl select-none" xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 860 408" class="w-full h-auto block rounded-md border border-cyan-500/35 bg-[#040916] select-none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <pattern id="pcbGrid" width="22" height="22" patternUnits="userSpaceOnUse">
             <path d="M 22 0 L 0 0 0 22" fill="none" stroke="#0c182e" stroke-width="1"/>
@@ -734,7 +734,7 @@
 
         <!-- Top Telemetry HUD Bar -->
         <rect x="16" y="12" width="828" height="40" rx="10" fill="#091326" stroke="#1e3a5f" stroke-width="1.2"/>
-        <text x="30" y="36" fill="#38bdf8" font-family="Consolas,monospace" font-size="11.5" font-weight="800">⚡ PAPAN SIRKUIT HIDUP TERPADU · ${_esc(mod.badge)}</text>
+        <text x="30" y="36" fill="#38bdf8" font-family="Consolas,monospace" font-size="11.5" font-weight="800">PAPAN SIRKUIT HIDUP TERPADU · ${_esc(mod.badge)}</text>
         <!-- 3 Live Readout Chips on Top Right -->
         <rect x="428" y="18" width="132" height="28" rx="6" fill="#040b18" stroke="#1e293b"/>
         <text x="494" y="28" text-anchor="middle" fill="#64748b" font-family="Consolas,monospace" font-size="7.5" font-weight="700">${_esc(profile.metric1.lbl)}</text>
@@ -772,7 +772,7 @@
 
           <!-- Internal Logic Bus Indicator -->
           <rect x="334" y="154" width="192" height="24" rx="6" fill="#040b18" stroke="#1e3a5f"/>
-          <text x="430" y="170" text-anchor="middle" fill="#cbd5e1" font-family="Consolas,monospace" font-size="9.5" font-weight="700">INPUT ➔ LOGIKA MCU ➔ DRIVER</text>
+          <text x="430" y="170" text-anchor="middle" fill="#cbd5e1" font-family="Consolas,monospace" font-size="9.5" font-weight="700">INPUT  LOGIKA MCU  DRIVER</text>
 
           <!-- MINI LIVE OSCILLOSCOPE SCREEN -->
           <rect x="334" y="188" width="192" height="90" rx="8" fill="#020814" stroke="#1e3a5f" stroke-width="1.2"/>
@@ -801,14 +801,14 @@
   function buildNonWiringFlowSvg(mod) {
     const isCat = mod.id === 'gv_nonwiring_p0420';
     return `
-      <svg viewBox="0 0 860 190" class="w-full h-auto block rounded-xl border border-amber-500/40 bg-[#050b18] shadow-xl select-none" xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 860 190" class="w-full h-auto block rounded-md border border-amber-500/40 bg-[#050b18] select-none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <pattern id="nwGrid" width="22" height="22" patternUnits="userSpaceOnUse">
             <path d="M 22 0 L 0 0 0 22" fill="none" stroke="#131c2e" stroke-width="1"/>
           </pattern>
         </defs>
         <rect width="860" height="190" fill="url(#nwGrid)"/>
-        <text x="24" y="28" fill="#fbbf24" font-family="Consolas,monospace" font-size="11.5" font-weight="800">⚙️ ALUR FISIK MEKANIS / FLUIDA TERPADU (NON-WIRING · ${_esc(mod.dtcs.join(', '))})</text>
+        <text x="24" y="28" fill="#fbbf24" font-family="Consolas,monospace" font-size="11.5" font-weight="800">ALUR FISIK MEKANIS / FLUIDA TERPADU (NON-WIRING · ${_esc(mod.dtcs.join(', '))})</text>
         <!-- Node 1 -->
         <rect x="24" y="48" width="175" height="92" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
         <text x="111" y="76" text-anchor="middle" fill="#7dd3fc" font-family="Consolas,monospace" font-size="9.5" font-weight="700">${isCat ? '1. GAS BUANG MESIN' : '1. INTAKE &amp; VAKUM'}</text>
@@ -842,7 +842,7 @@
         <text x="762" y="100" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="11.5" font-weight="800">${isCat ? 'HO2S-2 Tenang' : 'Fuel Trim Normal'}</text>
         <text x="762" y="122" text-anchor="middle" fill="#6ee7b7" font-family="Consolas,monospace" font-size="9.5">${isCat ? '~0.6–0.7 V Stabil' : 'STFT/LTFT ±5%'}</text>
 
-        <text x="430" y="170" text-anchor="middle" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="11">Kode ini dipicu penyimpangan aliran udara/BBM/gas buang mekanis—lakukan daftar cek fisik di bawah sebelum bongkar wiring.</text>
+        <text x="430" y="170" text-anchor="middle" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="11">Kode ini dipicu penyimpangan aliran udara/BBM/gas buang mekanis - lakukan daftar cek fisik di bawah sebelum bongkar wiring.</text>
       </svg>`;
   }
 
@@ -859,9 +859,9 @@
       const cntEl = btn.querySelector('.jb420-cat-cnt');
       if (cntEl && counts[cat] != null) cntEl.textContent = counts[cat];
       if (cat === activeCategory) {
-        btn.className = 'jb420-cat-btn shrink-0 px-3 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-cyan-600 to-brand-600 text-white border border-cyan-400/60 shadow-md shadow-cyan-900/40 flex items-center gap-1.5 transition active:scale-95';
+        btn.className = 'jb420-cat-btn shrink-0 px-3 py-2 rounded-md text-xs font-bold bg-brand-600 text-white border border-brand-400   flex items-center gap-1.5 transition active:scale-95';
       } else {
-        btn.className = 'jb420-cat-btn shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-950/90 text-slate-300 hover:text-white border border-slate-700/90 hover:border-cyan-500/60 flex items-center gap-1.5 transition active:scale-95';
+        btn.className = 'jb420-cat-btn shrink-0 px-3 py-2 rounded-md text-xs font-semibold bg-slate-950/90 text-slate-300 hover:text-white border border-slate-700/90 hover:border-cyan-500/60 flex items-center gap-1.5 transition active:scale-95';
       }
     });
   }
@@ -925,20 +925,20 @@
         const isAct = m.id === activeModuleId;
         const dtcShort = (m.dtcs || []).slice(0, 2).join(', ');
         const nwDot = m.isNonWiring
-          ? '<span class="w-2 h-2 rounded-full bg-amber-400 shrink-0" title="Kasus Non-Wiring / Mekanis"></span>'
+          ? '<span class="w-2 h-2 rounded bg-amber-400 shrink-0" title="Kasus Non-Wiring / Mekanis"></span>'
           : (m.safetyGuard === 'srs'
-            ? '<span class="w-2 h-2 rounded-full bg-rose-500 shrink-0" title="SRS Air Bag Safety"></span>'
-            : '<span class="w-2 h-2 rounded-full bg-cyan-400 shrink-0"></span>');
+            ? '<span class="w-2 h-2 rounded bg-rose-500 shrink-0" title="SRS Air Bag Safety"></span>'
+            : '<span class="w-2 h-2 rounded bg-cyan-400 shrink-0"></span>');
         const cls = isAct
-          ? 'bg-cyan-950/90 border-cyan-400 text-white ring-1 ring-cyan-400/50 shadow-lg shadow-cyan-950/50'
+          ? 'bg-cyan-950/90 border-cyan-400 text-white ring-1 ring-cyan-400/50  '
           : 'bg-slate-950/80 border-slate-800 text-slate-300 hover:border-cyan-500/50 hover:text-white';
-        return `<button type="button" onclick="selectJb420Module('${_esc(m.id)}')" class="shrink-0 text-left px-3 py-2 rounded-xl border ${cls} transition active:scale-95 max-w-[245px]">
-          <div class="flex items-center gap-1.5 text-[10px] font-mono font-bold ${isAct ? 'text-cyan-300' : 'text-slate-400'}">
+        return `<button type="button" onclick="selectJb420Module('${_esc(m.id)}')" class="shrink-0 text-left px-3 py-2 rounded-md border ${cls} transition active:scale-95 max-w-[245px]">
+          <div class="flex items-center gap-1.5 text-xs font-mono font-bold ${isAct ? 'text-cyan-300' : 'text-slate-400'}">
             ${nwDot}
             <span class="truncate">${_esc(m.badge)}</span>
           </div>
-          <div class="text-[11.5px] font-bold truncate mt-0.5">${_esc(m.title)}</div>
-          <div class="text-[10px] font-mono text-amber-300/90 truncate mt-0.5">${_esc(dtcShort)}</div>
+          <div class="text-xs font-bold truncate mt-0.5">${_esc(m.title)}</div>
+          <div class="text-xs font-mono text-amber-300/90 truncate mt-0.5">${_esc(dtcShort)}</div>
         </button>`;
       }).join('');
     }
@@ -977,31 +977,31 @@
     if (!mod || !host) return;
 
     const dtcBadges = (mod.dtcs || []).map(c =>
-      `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/40 font-mono text-[10.5px] font-bold">${_esc(c)}</span>`
+      `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/40 font-mono text-xs font-bold">${_esc(c)}</span>`
     ).join('');
 
     // Mode Toggle Buttons (Sakelar 2-Mode!)
     const flowBtnCls = activeVisualMode === 'flow'
-      ? 'bg-gradient-to-r from-cyan-600 to-brand-600 text-white border-cyan-400 shadow-lg shadow-cyan-950/50'
+      ? 'bg-brand-600 text-white border-cyan-400  '
       : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-cyan-500/60 hover:text-white';
     const photoBtnCls = activeVisualMode === 'photo'
-      ? 'bg-amber-500 bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 border-amber-300 shadow-lg shadow-amber-950/50'
+      ? 'bg-amber-500 bg-[#111827]  to-orange-500 text-slate-950 border-amber-300  '
       : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-amber-400/60 hover:text-white';
 
     // Safety Guardrail Banner
     let safetyHtml = '';
     if (mod.safetyGuard === 'srs') {
       safetyHtml = `
-        <div class="rounded-xl bg-rose-950/80 border-2 border-rose-500/80 p-3 flex items-start gap-2.5 text-xs text-rose-100 shadow-lg">
+        <div class="rounded-md bg-rose-950/80 border-2 border-rose-500/80 p-3 flex items-start gap-2.5 text-xs text-rose-100">
           <i class="fa-solid fa-skull-crossbones text-rose-400 text-base mt-0.5 shrink-0"></i>
           <div>
-            <div class="font-extrabold text-rose-300 uppercase tracking-wide">⛔ PERINGATAN KESELAMATAN SRS AIR BAG (WAJIB!)</div>
+            <div class="font-extrabold text-rose-300 tracking-normal"> PERINGATAN KESELAMATAN SRS AIR BAG (WAJIB!)</div>
             <p class="mt-0.5 leading-relaxed"><strong>DILARANG KERAS</strong> mengukur tahanan modul inflator Air Bag memakai ohmmeter/multimeter biasa (arus uji dapat memicu ledakan Air Bag!). Lepas kabel negatif (−) aki dan <strong>tunggu minimal 90 detik</strong> sebelum menyentuh konektor kuning.</p>
           </div>
         </div>`;
     } else if (mod.safetyGuard === 'ohm') {
       safetyHtml = `
-        <div class="rounded-xl bg-amber-950/50 border border-amber-500/50 px-3.5 py-2.5 flex items-center gap-2 text-[11.5px] text-amber-200">
+        <div class="rounded-md bg-amber-950/50 border border-amber-500/50 px-3.5 py-2.5 flex items-center gap-2 text-xs text-amber-200">
           <i class="fa-solid fa-triangle-exclamation text-amber-400 shrink-0"></i>
           <span><strong>Keselamatan Kerja Multimeter:</strong> Wajib <strong>Kunci Kontak OFF &amp; Lepas Soket</strong> sebelum mengukur tahanan (Mode Ohm Ω / Kontinuitas) agar sirkuit ECM tidak rusak.</span>
         </div>`;
@@ -1012,11 +1012,11 @@
     if (activeVisualMode === 'flow') {
       if (mod.isNonWiring) {
         const mechHtml = (mod.mechChecks || []).map(item => `
-          <div class="rounded-xl bg-slate-950/90 border border-amber-500/35 p-3 flex items-start gap-3">
+          <div class="rounded-md bg-slate-950/90 border border-amber-500/35 p-3 flex items-start gap-3">
             <div class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 font-mono font-extrabold text-xs flex items-center justify-center shrink-0">${item.step}</div>
             <div>
               <div class="text-xs font-bold text-white">${_esc(item.title)}</div>
-              <p class="text-[11.5px] text-slate-300 mt-0.5 leading-relaxed">${_esc(item.detail)}</p>
+              <p class="text-xs text-slate-300 mt-0.5 leading-relaxed">${_esc(item.detail)}</p>
             </div>
           </div>
         `).join('');
@@ -1025,28 +1025,28 @@
         const relBtns = (mod.relatedIds || []).map(rid => {
           const rm = atlas.find(x => x.id === rid);
           if (!rm) return '';
-          return `<button type="button" onclick="selectJb420Module('${_esc(rm.id)}', 'photo')" class="px-3 py-2 rounded-xl bg-cyan-950/80 hover:bg-cyan-700 border border-cyan-500/50 text-cyan-200 hover:text-white text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
+          return `<button type="button" onclick="selectJb420Module('${_esc(rm.id)}', 'photo')" class="px-3 py-2 rounded-md bg-cyan-950/80 hover:bg-cyan-700 border border-cyan-500/50 text-cyan-200 hover:text-white text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
             <i class="fa-solid fa-diagram-project text-cyan-400"></i>
             <span>Buka Foto Wiring: ${_esc(rm.title)}</span>
           </button>`;
         }).join('');
 
         visualStageHtml = `
-          <div class="rounded-2xl bg-gradient-to-br from-amber-950/40 via-slate-950 to-slate-950 border-2 border-amber-500/50 p-4 space-y-3.5">
+          <div class="rounded-lg bg-[#111827] border-2 border-amber-500/50 p-4 space-y-3.5">
             <div class="flex items-start gap-3">
-              <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/60 text-amber-300 flex items-center justify-center text-lg shrink-0">
+              <div class="w-10 h-10 rounded-md bg-amber-500/20 border border-amber-400/60 text-amber-300 flex items-center justify-center text-lg shrink-0">
                 <i class="fa-solid fa-gears"></i>
               </div>
               <div>
-                <span class="inline-block px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-extrabold uppercase">Klasifikasi: Gangguan Sistem Mekanis / Fluida (Non-Wiring)</span>
+                <span class="inline-block px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-extrabold uppercase">Klasifikasi: Gangguan Sistem Mekanis / Fluida (Non-Wiring)</span>
                 <p class="text-xs text-slate-200 mt-1.5 leading-relaxed">${_esc(mod.nonWiringSummary)}</p>
               </div>
             </div>
             <div class="overflow-x-auto">${buildNonWiringFlowSvg(mod)}</div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${mechHtml}</div>
             <div class="pt-2 border-t border-slate-800 space-y-2">
-              <div class="text-[11px] font-bold text-cyan-300 uppercase tracking-wider flex items-center gap-1.5">
-                <i class="fa-solid fa-bolt"></i> Pintasan Foto Wiring Sensor Terkait (Jika Cek Mekanis Normal):
+              <div class="text-xs font-bold text-cyan-300 tracking-normal flex items-center gap-1.5">
+                <i class="fa-solid fa-gauge-high"></i> Pintasan Foto Wiring Sensor Terkait (Jika Cek Mekanis Normal):
               </div>
               <div class="flex flex-wrap gap-2">${relBtns}</div>
             </div>
@@ -1059,23 +1059,23 @@
           const cls = isOn
             ? activeCls
             : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-cyan-500/60 hover:text-white';
-          return `<button type="button" onclick="setJb420SimMode('${key}')" class="px-2.5 sm:px-3 py-1.5 rounded-lg border text-[11px] font-extrabold transition active:scale-95 ${cls}">${label}</button>`;
+          return `<button type="button" onclick="setJb420SimMode('${key}')" class="px-2.5 sm:px-3 py-1.5 rounded-lg border text-xs font-extrabold transition active:scale-95 ${cls}">${label}</button>`;
         };
 
         // Unified Quick-Spotlight Chips (Semua jalur tetap tampil utuh, tombol ini hanya menyorot atau memilih jalur putus!)
         const allChipCls = (activeStageIdx === -1 && simRunMode !== 'fault')
-          ? 'bg-cyan-600 text-white border-cyan-400 shadow'
+          ? 'bg-brand-600 text-white border-cyan-400 '
           : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-cyan-500/60 hover:text-white';
         const wireFilterChips = [
-          `<button type="button" onclick="setJb420Stage(-1)" class="shrink-0 px-2.5 py-1 rounded-lg border text-[10.5px] font-bold transition ${allChipCls}">🌐 Semua Jalur (${stages.length})</button>`,
+          `<button type="button" onclick="setJb420Stage(-1)" class="shrink-0 px-2.5 py-1 rounded-lg border text-xs font-bold transition ${allChipCls}">Semua Jalur (${stages.length})</button>`,
           ...stages.map((st, idx) => {
             const isSel = simRunMode === 'fault' ? (faultStageIdx === idx) : (activeStageIdx === idx);
             const cls = isSel
-              ? (simRunMode === 'fault' ? 'bg-rose-600 text-white border-rose-400 shadow' : 'bg-amber-500 text-slate-950 border-amber-300 shadow')
+              ? (simRunMode === 'fault' ? 'bg-rose-600 text-white border-rose-400 ' : 'bg-amber-500 text-slate-950 border-amber-300 ')
               : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-cyan-500/60 hover:text-white';
             const fn = simRunMode === 'fault' ? `setJb420FaultStage(${idx})` : `setJb420Stage(${idx})`;
-            return `<button type="button" onclick="${fn}" class="shrink-0 px-2.5 py-1 rounded-lg border text-[10.5px] font-bold transition ${cls}">
-              ${simRunMode === 'fault' ? '💥 Putus' : '🔍 Sorot'} #${st.step} ${_esc(st.tag)} (${_esc(st.wire)})
+            return `<button type="button" onclick="${fn}" class="shrink-0 px-2.5 py-1 rounded-lg border text-xs font-bold transition ${cls}">
+              ${simRunMode === 'fault' ? 'Putus' : 'Sorot'} #${st.step} ${_esc(st.tag)} (${_esc(st.wire)})
             </button>`;
           })
         ].join('');
@@ -1089,52 +1089,52 @@
             : (isFocus ? 'border-cyan-400 bg-cyan-950/40' : 'border-slate-800 bg-slate-950/85 hover:border-cyan-500/50');
           const clickFn = simRunMode === 'fault' ? `setJb420FaultStage(${idx})` : `setJb420Stage(${idx})`;
           return `
-            <button type="button" onclick="${clickFn}" class="text-left rounded-xl border ${borderCls} p-2.5 transition space-y-1">
+            <button type="button" onclick="${clickFn}" class="text-left rounded-md border ${borderCls} p-2.5 transition space-y-1">
               <div class="flex items-center justify-between gap-1.5">
-                <span class="text-[10px] font-mono font-extrabold ${isCut ? 'text-rose-300' : 'text-cyan-300'}">${isCut ? '💥 TERPUTUS' : `ALUR #${st.step} · ${_esc(st.tag)}`}</span>
-                <span class="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300">${_esc(st.wire)}</span>
+                <span class="text-xs font-mono font-extrabold ${isCut ? 'text-rose-300' : 'text-cyan-300'}">${isCut ? 'TERPUTUS' : `ALUR #${st.step} · ${_esc(st.tag)}`}</span>
+                <span class="text-xs font-mono px-1.5 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300">${_esc(st.wire)}</span>
               </div>
-              <div class="text-[11.5px] font-bold text-white leading-snug">${_esc(st.title)}</div>
-              <p class="text-[10.5px] text-slate-300 leading-relaxed">${_esc(st.desc)}</p>
+              <div class="text-xs font-bold text-white leading-snug">${_esc(st.title)}</div>
+              <p class="text-xs text-slate-300 leading-relaxed">${_esc(st.desc)}</p>
             </button>`;
         }).join('');
 
         visualStageHtml = `
           <div class="space-y-3">
             <!-- LIVE COCKPIT CONTROL BAR (3 MODE + SLIDER INTERAKTIF) -->
-            <div class="rounded-xl bg-[#040a17] border border-cyan-500/35 p-3 space-y-2.5 shadow-inner">
+            <div class="rounded-md bg-[#040a17] border border-cyan-500/35 p-3 space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  ${modeBtn('igon', '🔑 IG ON (Statis)', 'bg-sky-700 text-white border-sky-400 shadow')}
-                  ${modeBtn('live', '🔥 Mesin Hidup (Live)', 'bg-emerald-600 text-white border-emerald-400 shadow')}
-                  ${modeBtn('fault', '💥 Uji Putus Kabel', 'bg-rose-600 text-white border-rose-400 shadow')}
+                  ${modeBtn('igon', 'IG ON (Statis)', 'bg-sky-700 text-white border-sky-400 ')}
+                  ${modeBtn('live', 'Mesin Hidup (Live)', 'bg-emerald-700 text-white border-emerald-400 ')}
+                  ${modeBtn('fault', 'Uji Putus Kabel', 'bg-rose-600 text-white border-rose-400 ')}
                 </div>
-                <span class="text-[10.5px] text-slate-400 font-mono">
+                <span class="text-xs text-slate-400 font-mono">
                   ${simRunMode === 'fault' ? 'Klik kabel di gambar untuk memutus jalur & lihat DTC!' : 'Seluruh alur menyatu dalam 1 papan sirkuit hidup'}
                 </span>
               </div>
 
               <!-- Interactive Dynamic Slider -->
               <div class="flex flex-col sm:flex-row sm:items-center gap-2 pt-1.5 border-t border-slate-800/90">
-                <label for="jb420-sim-slider" class="text-[11px] font-bold text-cyan-300 shrink-0">${_esc(profile.sliderLabel)}:</label>
+                <label for="jb420-sim-slider" class="text-xs font-bold text-cyan-300 shrink-0">${_esc(profile.sliderLabel)}:</label>
                 <input id="jb420-sim-slider" type="range" min="0" max="100" value="${simSliderVal}"
                        oninput="setJb420SimSlider(this.value)"
                        class="flex-1 accent-cyan-500 cursor-pointer h-2 rounded-lg bg-slate-800" />
-                <span id="jb420-sim-slider-val" class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-900 border border-cyan-500/40 text-amber-300 shrink-0 text-center">${_esc(profile.sliderValueText)}</span>
+                <span id="jb420-sim-slider-val" class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-900 border border-cyan-500/40 text-amber-300 shrink-0 text-center">${_esc(profile.sliderValueText)}</span>
               </div>
             </div>
 
             <!-- ZOOM TOOLBAR PAPAN SIRKUIT (RAMAH MEKANIK SENIOR DI LAYAR HP!) -->
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/90 border border-slate-800 rounded-xl px-2.5 sm:px-3 py-1.5">
-              <span class="text-[10.5px] text-cyan-300 font-semibold flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/90 border border-slate-800 rounded-md px-2.5 sm:px-3 py-1.5">
+              <span class="text-xs text-cyan-300 font-semibold flex items-center gap-1.5">
                 <i class="fa-solid fa-magnifying-glass-plus text-amber-400"></i>
                 <span>Zoom Sirkuit &amp; Pin (Cubit 2 jari / tombol +):</span>
               </span>
               <div class="flex items-center gap-1.5 shrink-0">
                 <button type="button" onclick="zoomJb420Unified(-0.35)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm" title="Perkecil Sirkuit">−</button>
-                <button type="button" id="jb420-unified-zoom-lbl" onclick="resetJb420UnifiedZoom()" class="px-2 h-8 min-w-[46px] rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-600 font-mono text-[11px] text-cyan-300 font-bold" title="Reset ke 100%">${Math.round(unifiedZoom * 100)}%</button>
+                <button type="button" id="jb420-unified-zoom-lbl" onclick="resetJb420UnifiedZoom()" class="px-2 h-8 min-w-[46px] rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-600 font-mono text-xs text-cyan-300 font-bold" title="Reset ke 100%">${Math.round(unifiedZoom * 100)}%</button>
                 <button type="button" onclick="zoomJb420Unified(0.35)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm" title="Perbesar Sirkuit">+</button>
-                <button type="button" id="btn-jb420-unified-fs" onclick="openAgosSvgZoomModal && openAgosSvgZoomModal('pilar3-unified')" class="px-2.5 h-8 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-bold flex items-center gap-1 shadow active:scale-95" title="Buka Simulasi Sirkuit di Layar Penuh">
+                <button type="button" id="btn-jb420-unified-fs" onclick="openAgosSvgZoomModal && openAgosSvgZoomModal('pilar3-unified')" class="px-2.5 h-8 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1 active:scale-95" title="Buka Simulasi Sirkuit di Layar Penuh">
                   <i class="fa-solid fa-expand"></i>
                   <span>Layar Penuh</span>
                 </button>
@@ -1142,7 +1142,7 @@
             </div>
 
             <!-- UNIFIED ALL-IN-ONE INTERACTIVE CIRCUIT CANVAS (BISA DI-ZOOM & PINCH!) -->
-            <div id="jb420-unified-svg-wrap" class="agos-zoom-stage rounded-xl" ondblclick="openAgosSvgZoomModal && openAgosSvgZoomModal('pilar3-unified')">${buildUnifiedCircuitSvg(mod)}</div>
+            <div id="jb420-unified-svg-wrap" class="agos-zoom-stage rounded-md" ondblclick="openAgosSvgZoomModal && openAgosSvgZoomModal('pilar3-unified')">${buildUnifiedCircuitSvg(mod)}</div>
 
             <!-- QUICK SPOTLIGHT / FAULT SELECTOR CHIPS -->
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">${wireFilterChips}</div>
@@ -1165,8 +1165,8 @@
       const pageTabs = photos.length > 1
         ? `<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
             ${photos.map((ph, i) => `
-              <button type="button" onclick="setJb420PhotoPage(${i})" class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${i === pIdx ? 'bg-amber-500 text-slate-950 border-amber-300' : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-amber-400'}">
-                📄 ${_esc(ph.label)}
+              <button type="button" onclick="setJb420PhotoPage(${i})" class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${i === pIdx ? 'bg-amber-500 text-slate-950 border-amber-300' : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-amber-400'}">
+                ${_esc(ph.label)}
               </button>
             `).join('')}
           </div>`
@@ -1176,16 +1176,16 @@
         <div class="space-y-2.5">
           ${pageTabs}
           <!-- Photo Control Toolbar (Zero Overflow on 360px Mobile!) -->
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/90 border border-slate-800 rounded-xl px-2.5 sm:px-3 py-2">
-            <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden text-[11px] font-bold shrink-0">
-              <button type="button" onclick="setJb420PhotoTheme('paper')" class="px-2.5 py-1.5 transition ${photoTheme === 'paper' ? 'bg-amber-500 text-slate-950' : 'bg-slate-900 text-slate-300 hover:text-white'}">☀️ Kertas Asli</button>
-              <button type="button" onclick="setJb420PhotoTheme('blueprint')" class="px-2.5 py-1.5 transition ${photoTheme === 'blueprint' ? 'bg-cyan-600 text-white' : 'bg-slate-900 text-slate-300 hover:text-white'}">🌙 Blueprint Gelap</button>
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/90 border border-slate-800 rounded-md px-2.5 sm:px-3 py-2">
+            <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden text-xs font-bold shrink-0">
+              <button type="button" onclick="setJb420PhotoTheme('paper')" class="px-2.5 py-1.5 transition ${photoTheme === 'paper' ? 'bg-amber-500 text-slate-950' : 'bg-slate-900 text-slate-300 hover:text-white'}">Kertas Asli</button>
+              <button type="button" onclick="setJb420PhotoTheme('blueprint')" class="px-2.5 py-1.5 transition ${photoTheme === 'blueprint' ? 'bg-brand-600 text-white' : 'bg-slate-900 text-slate-300 hover:text-white'}">Blueprint Gelap</button>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <button type="button" onclick="zoomJb420Photo(-0.25)" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm shrink-0" title="Perkecil">−</button>
-              <button type="button" id="jb420-zoom-label" onclick="resetJb420PhotoZoom()" class="px-2 h-8 sm:h-9 min-w-[46px] rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-600 font-mono text-[11px] text-cyan-300 font-bold shrink-0" title="Reset Zoom ke 100%">${Math.round(photoZoom * 100)}%</button>
+              <button type="button" id="jb420-zoom-label" onclick="resetJb420PhotoZoom()" class="px-2 h-8 sm:h-9 min-w-[46px] rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-600 font-mono text-xs text-cyan-300 font-bold shrink-0" title="Reset Zoom ke 100%">${Math.round(photoZoom * 100)}%</button>
               <button type="button" onclick="zoomJb420Photo(0.25)" class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-sm shrink-0" title="Perbesar">+</button>
-              <button type="button" onclick="openJb420PhotoFullscreen()" class="px-2.5 sm:px-3 h-8 sm:h-9 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-bold flex items-center gap-1.5 shadow shrink-0 active:scale-95">
+              <button type="button" onclick="openJb420PhotoFullscreen()" class="px-2.5 sm:px-3 h-8 sm:h-9 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 active:scale-95">
                 <i class="fa-solid fa-expand"></i>
                 <span>Layar Penuh</span>
               </button>
@@ -1193,7 +1193,7 @@
           </div>
 
           <!-- OEM Photo Viewport (Mendukung Cubit 2 Jari Pinch-to-Zoom!) -->
-          <div id="jb420-oem-photo-viewport" class="rounded-2xl border-2 border-slate-700/90 ${frameBg} overflow-auto max-h-[540px] p-2 sm:p-3 shadow-inner transition-colors touch-pan-x touch-pan-y">
+          <div id="jb420-oem-photo-viewport" class="rounded-lg border-2 border-slate-700/90 ${frameBg} overflow-auto max-h-[540px] p-2 sm:p-3 transition-colors touch-pan-x touch-pan-y">
             <img id="jb420-oem-photo-img" src="${_esc(imgUrl)}" alt="${_esc(activePhoto ? activePhoto.label : mod.title)}"
                  onclick="openJb420PhotoFullscreen()"
                  class="mx-auto block rounded-lg cursor-zoom-in transition-transform duration-150 origin-top-left"
@@ -1201,8 +1201,8 @@
           </div>
 
           <!-- Academic Source Citation -->
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-[11px] text-slate-300 bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2">
-            <span><i class="fa-solid fa-book-open text-amber-400 mr-1.5"></i><strong>Sumber Resmi:</strong> Buku Manual Suzuki Grand Vitara JB420 — ${_esc(activePhoto ? activePhoto.source : '')}</span>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs text-slate-300 bg-slate-950/90 border border-slate-800 rounded-md px-3.5 py-2">
+            <span><i class="fa-solid fa-book-open text-amber-400 mr-1.5"></i><strong>Sumber Resmi:</strong> Buku Manual Suzuki Grand Vitara JB420 · ${_esc(activePhoto ? activePhoto.source : '')}</span>
             <span class="text-cyan-400 font-semibold shrink-0">Ketuk gambar untuk Layar Penuh</span>
           </div>
         </div>`;
@@ -1220,7 +1220,7 @@
     const wiresHtml = wires.length ? `
       <div class="space-y-2.5 pt-1">
         <div class="flex items-center justify-between gap-2">
-          <h4 class="text-xs font-extrabold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+          <h4 class="text-xs font-extrabold tracking-normal text-cyan-300 flex items-center gap-1.5">
             <i class="fa-solid fa-cable-car text-amber-400"></i>
             Penjelasan Alur Tiap Jalur Kabel &amp; Panduan Ukur Multimeter (${wires.length} Jalur)
           </h4>
@@ -1230,24 +1230,24 @@
             const ds = dirStyle[w.dir] || dirStyle.in;
             const swatch = window.jb420RenderWireSwatch ? window.jb420RenderWireSwatch(w.colorCode) : _esc(w.colorCode);
             return `
-              <div class="rounded-xl border ${ds.cls} p-3.5 space-y-2 hover:border-cyan-400/70 transition">
+              <div class="rounded-md border ${ds.cls} p-3.5 space-y-2 hover:border-cyan-400/70 transition">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   ${swatch}
-                  <span class="px-2 py-0.5 rounded-md border text-[9.5px] font-extrabold font-mono ${ds.tagCls}">${ds.tag}</span>
+                  <span class="px-2 py-0.5 rounded-md border text-xs font-extrabold font-mono ${ds.tagCls}">${ds.tag}</span>
                 </div>
                 <div class="text-xs font-bold text-white flex flex-wrap items-center gap-1.5 font-mono">
                   <span class="text-amber-300">${_esc(w.from)}</span>
-                  <i class="fa-solid fa-arrow-right text-cyan-400 text-[10px]"></i>
+                  <i class="fa-solid fa-arrow-right text-cyan-400 text-xs"></i>
                   <span class="text-cyan-200">${_esc(w.to)}</span>
                 </div>
-                <div class="text-[11.5px] font-semibold text-slate-100">${_esc(w.role)}</div>
-                <p class="text-[11px] text-slate-300 leading-relaxed">${_esc(w.func)}</p>
-                <div class="rounded-lg bg-slate-950/90 border border-slate-800 p-2.5 space-y-1 text-[11px]">
-                  <div class="flex justify-between gap-2"><span class="text-slate-400">🔑 Kunci / Kondisi:</span><span class="text-slate-100 font-semibold text-right">${_esc(w.keyState)}</span></div>
-                  <div class="flex justify-between gap-2"><span class="text-slate-400">📍 Posisi Probe:</span><span class="text-cyan-200 font-mono text-right">${_esc(w.probe)}</span></div>
-                  <div class="flex justify-between gap-2"><span class="text-slate-400">✅ Standar OEM:</span><span class="text-emerald-300 font-mono font-bold text-right">${_esc(w.spec)}</span></div>
+                <div class="text-xs font-semibold text-slate-100">${_esc(w.role)}</div>
+                <p class="text-xs text-slate-300 leading-relaxed">${_esc(w.func)}</p>
+                <div class="rounded-lg bg-slate-950/90 border border-slate-800 p-2.5 space-y-1 text-xs">
+                  <div class="flex justify-between gap-2"><span class="text-slate-400">Kunci / Kondisi:</span><span class="text-slate-100 font-semibold text-right">${_esc(w.keyState)}</span></div>
+                  <div class="flex justify-between gap-2"><span class="text-slate-400">Posisi Probe:</span><span class="text-cyan-200 font-mono text-right">${_esc(w.probe)}</span></div>
+                  <div class="flex justify-between gap-2"><span class="text-slate-400">Standar OEM:</span><span class="text-emerald-300 font-mono font-bold text-right">${_esc(w.spec)}</span></div>
                 </div>
-                <div class="text-[10.5px] text-amber-200/90 bg-amber-950/30 border border-amber-500/30 rounded-lg px-2.5 py-1.5">
+                <div class="text-xs text-amber-200/90 bg-amber-950/30 border border-amber-500/30 rounded-lg px-2.5 py-1.5">
                   <strong class="text-amber-300">Tips Lapangan:</strong> ${_esc(w.faultHint)}
                 </div>
               </div>`;
@@ -1256,12 +1256,12 @@
       </div>` : '';
 
     host.innerHTML = `
-      <div class="rounded-2xl bg-[#070e1d] border border-cyan-500/35 p-4 sm:p-5 shadow-2xl space-y-4">
+      <div class="rounded-lg bg-[#070e1d] border border-cyan-500/35 p-4 sm:p-5 space-y-4">
         <!-- Module Header -->
         <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3 border-b border-slate-800 pb-3.5">
           <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 font-mono text-[10.5px] font-extrabold">${_esc(mod.badge)}</span>
+              <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 font-mono text-xs font-extrabold">${_esc(mod.badge)}</span>
               ${dtcBadges}
             </div>
             <h3 class="text-base sm:text-lg font-extrabold text-white leading-snug">${_esc(mod.title)}</h3>
@@ -1269,11 +1269,11 @@
           </div>
           <!-- SAKELAR 2-MODE UTAMA -->
           <div class="grid grid-cols-2 gap-1.5 sm:flex sm:items-center shrink-0">
-            <button type="button" id="btn-jb420-mode-flow" onclick="setJb420VisualMode('flow')" class="px-3.5 py-2.5 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95 ${flowBtnCls}">
-              <i class="fa-solid fa-bolt"></i>
+            <button type="button" id="btn-jb420-mode-flow" onclick="setJb420VisualMode('flow')" class="px-3.5 py-2.5 rounded-md border text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95 ${flowBtnCls}">
+              <i class="fa-solid fa-gauge-high"></i>
               <span>${mod.isNonWiring ? 'Alur Cek Mekanis' : 'Simulasi Terpadu'}</span>
             </button>
-            <button type="button" id="btn-jb420-mode-photo" onclick="setJb420VisualMode('photo')" class="px-3.5 py-2.5 rounded-xl border text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95 ${photoBtnCls}">
+            <button type="button" id="btn-jb420-mode-photo" onclick="setJb420VisualMode('photo')" class="px-3.5 py-2.5 rounded-md border text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95 ${photoBtnCls}">
               <i class="fa-solid fa-image"></i>
               <span>Foto Asli OEM</span>
             </button>
@@ -1429,8 +1429,8 @@
       wrap.classList.toggle('bg-[#071124]', photoTheme === 'blueprint');
       wrap.classList.toggle('bg-white', photoTheme !== 'blueprint');
     }
-    if (title) title.textContent = `${mod.title} — ${ph.label}`;
-    if (src) src.textContent = `Sumber Resmi: Buku Manual Suzuki Grand Vitara JB420 — ${ph.source}`;
+    if (title) title.textContent = `${mod.title} · ${ph.label}`;
+    if (src) src.textContent = `Sumber Resmi: Buku Manual Suzuki Grand Vitara JB420 · ${ph.source}`;
     if (lbl) lbl.textContent = `${Math.round(fsZoom * 100)}%`;
   }
 

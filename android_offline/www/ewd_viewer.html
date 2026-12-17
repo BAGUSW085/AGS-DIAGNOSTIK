@@ -4,19 +4,47 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=4.0, user-scalable=yes, viewport-fit=cover" />
   <title>AGOS Wiring Diagram &amp; Alur Sinyal Interaktif (Multi-Merek · BYOD)</title>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem('agos_theme') === 'light') {
+          document.documentElement.classList.add('agos-light');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #0b1220;
-      --border: #334155;
+      --bg: #0b0f17;
+      --surface: #111827;
+      --surface-2: #080c13;
+      --border: #263244;
       --text: #f1f5f9;
+      --text-sec: #cbd5e1;
       --muted: #94a3b8;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
+      --primary: #0369a1;
+      --primary-hover: #075985;
+      --focus: #38bdf8;
+      --accent: #fbbf24;
+      --accent-ink: #020617;
+      --danger: #be123c;
+      --success: #047857;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    html.agos-light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-sec: #334155;
+      --muted: #475569;
+      --primary: #0369a1;
+      --primary-hover: #075985;
+      --focus: #0369a1;
       --accent: #f59e0b;
-      --danger: #dc2626;
-      --success: #16a34a;
+      --accent-ink: #020617;
+      color-scheme: light;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -25,9 +53,13 @@
       overflow: hidden;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-family: "Segoe UI", Roboto, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
       font-size: 13px;
       user-select: none;
+    }
+    :where(a, button, input, select, textarea):focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
     }
     .app-shell { display: flex; flex-direction: column; width: 100%; height: 100dvh; }
 
@@ -40,31 +72,34 @@
     }
     .topbar-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .brand-pill {
-      padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 12px;
-      background: var(--primary); color: #fff; letter-spacing: 0.3px;
+      padding: 5px 10px; border-radius: 4px; font-weight: 800; font-size: 12px;
+      background: var(--primary); color: #fff; letter-spacing: 0.2px;
+      font-family: Consolas, "Roboto Mono", ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+      margin: 0;
     }
     .btn {
-      padding: 5px 10px; border-radius: 6px; border: 1px solid var(--border);
+      padding: 6px 10px; min-height: 34px; border-radius: 6px; border: 1px solid var(--border);
       background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 600;
       cursor: pointer; transition: background 0.15s, border-color 0.15s;
-      text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
     }
-    .btn:hover { background: #334155; }
+    .btn:hover { background: var(--border); }
     .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-hover); }
-    .btn-amber { background: var(--accent); border-color: var(--accent); color: #0f172a; }
-    .btn-amber:hover { background: #d97706; }
-    .btn-active { background: #334155; border-color: #60a5fa; color: #fff; }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-amber { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+    .btn-amber:hover { background: #f59e0b; }
+    .btn-active { background: var(--primary); border-color: var(--focus); color: #fff; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
-    .segmented button { border: none; border-radius: 0; padding: 5px 9px; font-size: 12px; font-weight: 600; cursor: pointer; background: var(--surface-2); color: var(--muted); }
+    .segmented button { border: none; border-radius: 0; padding: 6px 10px; min-height: 34px; font-size: 12px; font-weight: 600; cursor: pointer; background: var(--surface-2); color: var(--muted); }
     .segmented button.active { background: var(--primary); color: #fff; }
 
     select, input[type="text"] {
-      padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border);
-      background: var(--surface-2); color: var(--text); font-size: 12px; outline: none;
+      padding: 6px 8px; min-height: 34px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); font-size: 12px;
     }
-    select:focus, input[type="text"]:focus { border-color: #60a5fa; }
+    select:focus, input[type="text"]:focus { border-color: var(--focus); }
 
     /* Sub-toolbar (Context Controls) */
     .subbar {
@@ -127,6 +162,7 @@
       padding: 8px 12px; border-top: 1px solid var(--border); background: var(--surface-2);
       flex-shrink: 0;
     }
+    .insp-footer .btn { white-space: nowrap; flex-shrink: 0; }
 
     .badge-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
     .mono-badge { padding: 3px 7px; border-radius: 5px; font-family: Consolas, monospace; font-weight: 700; font-size: 11.5px; }
@@ -219,62 +255,75 @@
       position: absolute; inset: 0; background: rgba(15,23,42,0.75); color: #fff;
       display: flex; align-items: center; justify-content: center; font-weight: 700; z-index: 20;
     }
-    /* BYOD Empty State & Local File Picker (REQ-10) */
+    /* BYOD Empty State & Local File Picker */
     .byod-empty {
       position: absolute; inset: 0; z-index: 15;
-      background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+      background: var(--bg);
       color: var(--text); display: flex; align-items: center; justify-content: center;
       padding: 20px; overflow-y: auto;
     }
     .byod-card {
-      max-width: 520px; width: 100%; border-radius: 12px; padding: 20px;
-      background: rgba(15,23,42,0.92); border: 1px solid #334155;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.45); display: flex; flex-direction: column; gap: 12px;
+      max-width: 520px; width: 100%; border-radius: 8px; padding: 20px;
+      background: var(--surface); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 12px;
       text-align: center;
     }
-    .byod-card h3 { font-size: 15px; font-weight: 800; color: #38bdf8; }
-    .byod-card p { font-size: 12.5px; line-height: 1.55; color: #cbd5e1; }
+    .byod-card h3 { font-size: 15px; font-weight: 800; color: var(--focus); }
+    .byod-card p { font-size: 13px; line-height: 1.55; color: var(--text-sec); }
     .byod-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
 
-    /* Safety Guardrail Banners (REQ-12) */
+    /* Safety Guardrail Banners */
     .safety-banner {
-      border-radius: 7px; padding: 8px 10px; font-size: 12px; font-weight: 700; line-height: 1.45;
+      border-radius: 6px; padding: 8px 10px; font-size: 12px; font-weight: 700; line-height: 1.45;
       display: flex; align-items: flex-start; gap: 7px;
     }
     .safety-ohm {
       background: rgba(245,158,11,0.18); border: 1px solid rgba(245,158,11,0.65); color: #fde68a;
     }
     .safety-hv {
-      background: rgba(220,38,38,0.22); border: 1px solid rgba(248,113,113,0.75); color: #fecaca;
+      background: rgba(190,18,60,0.22); border: 1px solid rgba(244,63,94,0.75); color: #fecdd3;
     }
+    html.agos-light .safety-ohm { background: #fef3c7; border-color: #d97706; color: #92400e; }
+    html.agos-light .safety-hv { background: #ffe4e6; border-color: #be123c; color: #9f1239; }
+    html.agos-light .stage-title, html.agos-light .wire-card-top, html.agos-light .as-val { color: #0f172a; }
+    html.agos-light .func-text, html.agos-light .dir-box { color: #334155; }
+    html.agos-light .as-lbl, html.agos-light .as-val.mono { color: #92400e; }
+    html.agos-light .note-box, html.agos-light .handoff-box { background: #e0f2fe; border-color: #0369a1; color: #0c4a6e; }
+    html.agos-light .mode-hint-bar { background: #e0f2fe; border-bottom-color: #7dd3fc; color: #0c4a6e; }
+    html.agos-light .color-pill { background: #e2e8f0; border-color: #94a3b8; color: #0f172a; }
+    html.agos-light .cat-POWER { background: #ffe4e6; color: #9f1239; border-color: #fb7185; }
+    html.agos-light .cat-INPUT { background: #e0f2fe; color: #0369a1; border-color: #38bdf8; }
+    html.agos-light .cat-OUTPUT { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+    html.agos-light .cat-FEEDBACK { background: #e0f2fe; color: #075985; border-color: #7dd3fc; }
+    html.agos-light .cat-GROUND { background: #e2e8f0; color: #334155; border-color: #94a3b8; }
 
-    /* Mode Tooltip Strip & Deep-link Chip (REQ-11 & REQ-12) */
+    /* Mode Tooltip Strip & Deep-link Chip */
     .mode-hint-bar {
-      padding: 4px 12px; font-size: 11.5px; color: #bae6fd; background: rgba(14,165,233,0.12);
-      border-bottom: 1px solid rgba(56,189,248,0.25); display: flex; align-items: center;
+      padding: 5px 12px; font-size: 12px; color: #bae6fd; background: var(--surface-2);
+      border-bottom: 1px solid var(--border); display: flex; align-items: center;
       justify-content: space-between; gap: 8px; flex-shrink: 0;
     }
     .deeplink-chip {
-      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 700;
       background: rgba(245,158,11,0.2); border: 1px solid rgba(245,158,11,0.55); color: #fcd34d;
       white-space: nowrap;
     }
 
-    /* Touch-friendly Zoom Buttons >= 44x44px (REQ-12) */
+    /* Touch-friendly Zoom Buttons >= 44x44px */
     .btn-zoom {
       min-width: 44px; min-height: 44px; justify-content: center; font-size: 14px; font-weight: 700;
       padding: 4px 8px;
     }
 
-    /* OEM Wire Color Legend Modal (REQ-12) */
+    /* OEM Wire Color Legend Modal */
     .ewd-modal-backdrop {
-      position: fixed; inset: 0; z-index: 60; background: rgba(2,6,23,0.78);
+      position: fixed; inset: 0; z-index: 60; background: rgba(2,6,23,0.82);
       display: flex; align-items: center; justify-content: center; padding: 14px;
     }
     .ewd-modal-box {
-      max-width: 480px; width: 100%; border-radius: 12px; background: var(--surface);
-      border: 1px solid #475569; padding: 16px; display: flex; flex-direction: column; gap: 10px;
-      max-height: 88dvh; overflow-y: auto; box-shadow: 0 18px 40px rgba(0,0,0,0.55);
+      max-width: 480px; width: 100%; border-radius: 8px; background: var(--surface);
+      border: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 10px;
+      max-height: 88dvh; overflow-y: auto;
     }
     .color-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
     .color-row {
@@ -285,8 +334,17 @@
       width: 18px; height: 18px; border-radius: 4px; border: 1px solid #64748b; flex-shrink: 0;
     }
 
-    /* Compact Mobile Bottom Bar (<= 640px, REQ-12) */
+    /* Compact Mobile Bottom Bar (<= 640px) */
     .mobile-ewd-bar { display: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .flow-pulse-fwd, .flow-pulse-rev { animation: none !important; }
+    }
 
     @media (max-width: 780px) {
       .inspector-pane { width: 300px; min-width: 250px; }
@@ -294,33 +352,34 @@
     }
     @media (max-width: 640px) {
       .desktop-secondary-controls { display: none !important; }
-      .topbar { flex-wrap: nowrap; overflow-x: auto; padding: 4px 6px; gap: 4px; -webkit-overflow-scrolling: touch; }
+      .topbar { flex-wrap: nowrap; overflow-x: auto; padding: 5px 6px; gap: 5px; -webkit-overflow-scrolling: touch; }
       .topbar .topbar-group { flex-wrap: nowrap; flex-shrink: 0; }
-      .topbar .btn, .segmented button { white-space: nowrap; flex-shrink: 0; }
-      .brand-pill { font-size: 10px; padding: 3px 6px; white-space: nowrap; flex-shrink: 0; }
-      .segmented button { padding: 4px 7px; font-size: 10.5px; }
-      .subbar { flex-wrap: nowrap; overflow-x: auto; padding: 4px 6px; gap: 4px; }
+      .topbar .btn, .segmented button { white-space: nowrap; flex-shrink: 0; min-height: 44px; }
+      .brand-pill { font-size: 11px; padding: 4px 8px; white-space: nowrap; flex-shrink: 0; }
+      .segmented button { padding: 6px 9px; font-size: 12px; }
+      .subbar { flex-wrap: nowrap; overflow-x: auto; padding: 5px 6px; gap: 5px; }
       .subbar .topbar-group { flex-wrap: nowrap; min-width: 0; }
       .subbar label { display: none; }
-      .subbar select { min-width: 0 !important; max-width: 100% !important; font-size: 11px; padding: 4px 6px; }
-      .subbar .btn { white-space: nowrap; padding: 4px 7px; font-size: 11px; flex-shrink: 0; }
+      .subbar select { min-width: 0 !important; max-width: 100% !important; font-size: 13px; padding: 6px 8px; min-height: 44px; }
+      .subbar .btn { white-space: nowrap; padding: 6px 9px; font-size: 12px; min-height: 44px; flex-shrink: 0; }
       #btn-chain-pdf { display: none !important; }
-      .canvas-toolbar { padding: 3px 6px; gap: 4px; }
+      .canvas-toolbar { padding: 4px 6px; gap: 4px; }
       .canvas-footer { display: none; }
       .mode-hint-bar { display: none; }
       .workspace { position: relative; }
       .canvas-pane { flex: 1 1 100%; border-right: none; }
       .inspector-pane {
         position: absolute; right: 0; top: 0; bottom: 0; z-index: 30;
-        width: 88vw; max-width: 360px; box-shadow: -8px 0 24px rgba(0,0,0,0.6);
+        width: 88vw; max-width: 360px; border-left: 1px solid var(--border);
       }
       .inspector-pane.collapsed { display: none !important; }
       .mobile-ewd-bar {
         display: flex; align-items: center; justify-content: space-between; gap: 4px;
-        padding: 4px 6px; background: var(--surface); border-top: 1px solid var(--border);
+        padding: 5px 6px calc(5px + var(--safe-bottom)) 6px;
+        background: var(--surface); border-top: 1px solid var(--border);
         flex-shrink: 0; z-index: 35;
       }
-      .mobile-ewd-bar .btn { padding: 5px 8px; font-size: 11px; min-height: 36px; }
+      .mobile-ewd-bar .btn { padding: 6px 8px; font-size: 12px; min-height: 44px; }
     }
   </style>
 </head>
@@ -328,85 +387,86 @@
   <input type="file" id="byod-local-file-input" accept=".pdf,.svg,.svgz" class="hidden" onchange="handleLocalByodFile(this)" />
   <div class="app-shell" id="ewd-app-shell">
     <!-- TOP BAR -->
-    <div class="topbar">
+    <header class="topbar">
       <div class="topbar-group">
         <a href="index.html" class="btn" title="Kembali ke Dashboard Utama AGOS">← Dashboard</a>
-        <span class="brand-pill">AGOS WIRING VIEWER v2.2.0</span>
-        <div class="segmented">
+        <h1 class="brand-pill">AGOS WIRING VIEWER v2.3.1</h1>
+        <div class="segmented" role="tablist" aria-label="Mode Penampil Wiring">
           <button type="button" id="mode-btn-chains" class="active" onclick="switchAppMode('chains')">1. Alur Sinyal Berantai</button>
           <button type="button" id="mode-btn-toyota" onclick="switchAppMode('toyota')">2. Diagram Vektor OEM (.svgz · BYOD)</button>
           <button type="button" id="mode-btn-pdf" onclick="switchAppMode('pdf')">3. Dokumen Manual PDF Lokal (BYOD)</button>
         </div>
       </div>
       <div class="topbar-group desktop-secondary-controls">
-        <div class="segmented" title="Mode Junior: panduan fungsi & cara pasang probe • Mode Senior: pinout & spek padat">
+        <button type="button" id="btn-ewd-theme" class="btn" onclick="toggleEwdTheme()" title="Ganti antara Mode Gelap Kolong Mobil dan Mode Terang Bengkel" aria-label="Ganti tema Gelap atau Terang">Mode Terang</button>
+        <div class="segmented" title="Mode Junior: panduan fungsi & cara pasang probe · Mode Senior: pinout & spek padat">
           <button type="button" id="exp-btn-junior" class="active" onclick="setExpMode('junior')" title="Menampilkan penjelasan fungsi tiap komponen & panduan cara pasang probe merah/hitam multimeter">Mode Junior</button>
           <button type="button" id="exp-btn-senior" onclick="setExpMode('senior')" title="Menampilkan ringkasan pinout, warna kabel, dan nilai ukur standar secara padat">Mode Senior</button>
         </div>
         <button type="button" id="btn-xray" class="btn btn-amber" onclick="toggleXray()" title="Meredupkan kabel lain agar hanya jalur sinyal aktif yang menyala terang">X-Ray: ON</button>
-        <button type="button" class="btn" onclick="toggleInspector()" title="Sembunyikan/Tampilkan panel inspeksi kanan">◧ Panel</button>
+        <button type="button" class="btn" onclick="toggleInspector()" aria-label="Sembunyikan atau tampilkan panel inspeksi" title="Sembunyikan/Tampilkan panel inspeksi kanan">Panel Info</button>
       </div>
-    </div>
+    </header>
 
-    <!-- MODE TOOLTIP & DEEP-LINK CONTEXT STRIP (REQ-11 & REQ-12) -->
+    <!-- MODE TOOLTIP & DEEP-LINK CONTEXT STRIP -->
     <div id="mode-hint-bar" class="mode-hint-bar">
-      <span id="mode-hint-text">💡 <b>Mode Junior Aktif:</b> Menampilkan penjelasan fungsi tiap komponen &amp; panduan cara pasang probe multimeter. <b>X-Ray ON</b> meredupkan kabel lain agar jalur sinyal aktif menyala terang.</span>
+      <span id="mode-hint-text"><b>Mode Junior Aktif:</b> Menampilkan penjelasan fungsi tiap komponen &amp; panduan cara pasang probe multimeter. <b>X-Ray ON</b> meredupkan kabel lain agar jalur sinyal aktif menyala terang.</span>
       <span id="deeplink-context-badge" class="deeplink-chip hidden"></span>
     </div>
 
     <!-- SUB-BAR: MODE 1 (CURATED SIGNAL CHAINS) -->
     <div id="subbar-chains" class="subbar">
       <div class="topbar-group" style="flex:1;">
-        <label style="color:var(--muted);font-weight:600;">Pilih Alur Kasus:</label>
+        <label for="chain-select" style="color:var(--muted);font-weight:600;">Pilih Alur Kasus:</label>
         <select id="chain-select" onchange="loadChain(this.value)" style="min-width:260px;max-width:540px;flex:1;"></select>
       </div>
       <div class="topbar-group">
-        <button type="button" id="btn-chain-pdf" class="btn hidden" onclick="openChainPdf()">📄 Buka Halaman PDF Asli</button>
-        <button type="button" class="btn" onclick="showFullChain()">🔗 Rantai Penuh</button>
+        <button type="button" id="btn-chain-pdf" class="btn hidden" onclick="openChainPdf()">Buka Halaman PDF Asli</button>
+        <button type="button" class="btn" onclick="showFullChain()">Rantai Penuh</button>
       </div>
     </div>
 
     <!-- SUB-BAR: MODE 2 (BYOD OEM SVGZ + LOCAL UPLOAD) -->
     <div id="subbar-toyota" class="subbar hidden">
       <div class="topbar-group" style="flex:1;">
-        <select id="ty-model-select" onchange="onToyotaModelChange()" style="max-width:240px;"></select>
-        <input type="text" id="ty-sys-filter" oninput="filterToyotaSystems()" placeholder="Filter sistem (ECS, ABS, CAN, AC)..." style="width:190px;" />
-        <select id="ty-sys-select" onchange="loadToyotaSystem(this.value)" style="max-width:280px;flex:1;"></select>
+        <select id="ty-model-select" aria-label="Pilih model kendaraan" onchange="onToyotaModelChange()" style="max-width:240px;"></select>
+        <input type="text" id="ty-sys-filter" aria-label="Filter sistem wiring" oninput="filterToyotaSystems()" placeholder="Filter sistem (ECS, ABS, CAN, AC)..." style="width:190px;" />
+        <select id="ty-sys-select" aria-label="Pilih sistem kelistrikan" onchange="loadToyotaSystem(this.value)" style="max-width:280px;flex:1;"></select>
       </div>
       <div class="topbar-group">
-        <select id="ty-part-picker" onchange="freeTraceByDomIndex(this.value)" style="max-width:200px;">
-          <option value="">🔍 Cari Komponen di Skema...</option>
+        <select id="ty-part-picker" aria-label="Cari komponen di skema" onchange="freeTraceByDomIndex(this.value)" style="max-width:200px;">
+          <option value="">Cari Komponen di Skema...</option>
         </select>
-        <button type="button" class="btn btn-primary" onclick="triggerLocalByodUpload('.svg,.svgz')">📂 Buka File SVGZ Lokal</button>
+        <button type="button" class="btn btn-primary" onclick="triggerLocalByodUpload('.svg,.svgz')">Buka File SVGZ Lokal</button>
       </div>
     </div>
 
     <!-- SUB-BAR: MODE 3 (BYOD LOCAL PDF VIEWER) -->
     <div id="subbar-pdf" class="subbar hidden">
       <div class="topbar-group" style="flex:1;">
-        <select id="pdf-model-select" onchange="onPdfModelChange()" style="max-width:250px;"></select>
-        <input type="text" id="pdf-doc-filter" oninput="filterPdfDocs()" placeholder="Cari dokumen EWD..." style="width:180px;" />
-        <select id="pdf-doc-select" onchange="openSelectedPdf()" style="max-width:280px;flex:1;"></select>
+        <select id="pdf-model-select" aria-label="Pilih model manual PDF" onchange="onPdfModelChange()" style="max-width:250px;"></select>
+        <input type="text" id="pdf-doc-filter" aria-label="Filter dokumen EWD PDF" oninput="filterPdfDocs()" placeholder="Cari dokumen EWD..." style="width:180px;" />
+        <select id="pdf-doc-select" aria-label="Pilih dokumen PDF" onchange="openSelectedPdf()" style="max-width:280px;flex:1;"></select>
       </div>
       <div class="topbar-group">
-        <button type="button" class="btn btn-amber" onclick="triggerLocalByodUpload('.pdf')">📂 Buka File PDF Lokal</button>
-        <button type="button" id="pdf-open-newtab" disabled onclick="openActivePdfInNewTab()" class="btn btn-primary" title="Buka dokumen PDF yang sedang aktif di tab baru">↗ Buka PDF di Tab Baru</button>
+        <button type="button" class="btn btn-amber" onclick="triggerLocalByodUpload('.pdf')">Buka File PDF Lokal</button>
+        <button type="button" id="pdf-open-newtab" disabled onclick="openActivePdfInNewTab()" class="btn btn-primary" title="Buka dokumen PDF yang sedang aktif di tab baru">Buka PDF di Tab Baru</button>
       </div>
     </div>
 
     <!-- MAIN HORIZONTAL WORKSPACE -->
-    <div class="workspace">
+    <main class="workspace">
       <!-- LEFT: VECTOR CANVAS OR PDF IFRAME -->
       <div class="canvas-pane">
-        <!-- Stepper & Touch-Friendly Zoom Controls (REQ-12) -->
+        <!-- Stepper & Touch-Friendly Zoom Controls -->
         <div id="vector-toolbar" class="canvas-toolbar">
           <div id="stepper-host" class="stepper-row"></div>
           <div class="topbar-group" style="flex-shrink:0;">
-            <button type="button" class="btn" onclick="toggleColorLegendModal(true)" title="Legenda kode warna kabel standar pabrikan OEM">🎨 Kode Warna Kabel</button>
-            <button type="button" class="btn btn-zoom" onclick="zoomCanvas(1.35)" title="Perbesar Diagram">+</button>
-            <button type="button" class="btn btn-zoom" onclick="zoomCanvas(0.74)" title="Perkecil Diagram">−</button>
-            <button type="button" class="btn btn-zoom" onclick="resetCanvasView()" title="Tampilkan Diagram Utuh">Utuh</button>
-            <button type="button" class="btn btn-zoom" id="btn-fullscreen" onclick="toggleFullscreenViewer()" title="Mode Layar Penuh (Fullscreen)">⛶</button>
+            <button type="button" class="btn" onclick="toggleColorLegendModal(true)" title="Legenda kode warna kabel standar pabrikan OEM">Kode Warna Kabel</button>
+            <button type="button" class="btn btn-zoom" onclick="zoomCanvas(1.35)" aria-label="Perbesar diagram wiring" title="Perbesar Diagram">+</button>
+            <button type="button" class="btn btn-zoom" onclick="zoomCanvas(0.74)" aria-label="Perkecil diagram wiring" title="Perkecil Diagram">−</button>
+            <button type="button" class="btn btn-zoom" onclick="resetCanvasView()" aria-label="Tampilkan diagram utuh" title="Tampilkan Diagram Utuh">Utuh</button>
+            <button type="button" class="btn btn-zoom" id="btn-fullscreen" onclick="toggleFullscreenViewer()" aria-label="Mode layar penuh" title="Mode Layar Penuh (Fullscreen)">Penuh</button>
             <span id="zoom-readout" style="font-family:Consolas,monospace;color:var(--muted);min-width:34px;text-align:right;">1.0x</span>
           </div>
         </div>
@@ -414,16 +474,15 @@
         <!-- SVG Interactive Viewport -->
         <div id="ewd-viewport">
           <div id="ewd-svg-host"></div>
-          <div id="loading-overlay" class="loading-overlay hidden">Memuat diagram vektor OEM...</div>
-          <!-- BYOD Empty State Overlay for Tab 2 / Unavailable Cloud SVGZ (REQ-10) -->
+          <div id="loading-overlay" class="loading-overlay hidden" role="status" aria-live="polite">Memuat diagram vektor OEM...</div>
+          <!-- BYOD Empty State Overlay for Tab 2 -->
           <div id="byod-svg-empty" class="byod-empty hidden">
             <div class="byod-card">
-              <div style="font-size:32px;">🛡️</div>
-              <h3>Mode BYOD Lokal — Aset Diagram Vektor OEM</h3>
-              <p>File diagram <code>.svgz</code> / Manual PDF dikelola secara lokal di perangkat bengkel Anda (Arsitektur BYOD — Aman HKI). Pilih file dari perangkat Anda atau gunakan <b>Tab 1 (Alur Sinyal Vektor Built-in)</b>.</p>
+              <h3>Mode BYOD Lokal · Aset Diagram Vektor OEM</h3>
+              <p>File diagram <code>.svgz</code> / Manual PDF dikelola secara lokal di perangkat bengkel Anda (Arsitektur BYOD, aman HKI). Pilih file dari perangkat Anda atau gunakan <b>Tab 1 (Alur Sinyal Vektor Built-in)</b>.</p>
               <div class="byod-actions">
-                <button type="button" class="btn btn-primary" onclick="triggerLocalByodUpload('.svg,.svgz,.pdf')">📂 Buka File PDF / SVGZ Lokal</button>
-                <button type="button" class="btn btn-amber" onclick="switchAppMode('chains')">⚡ Kembali ke Tab 1 (Alur Sinyal Built-in)</button>
+                <button type="button" class="btn btn-primary" onclick="triggerLocalByodUpload('.svg,.svgz,.pdf')">Buka File PDF / SVGZ Lokal</button>
+                <button type="button" class="btn btn-amber" onclick="switchAppMode('chains')">Kembali ke Tab 1 (Alur Sinyal Built-in)</button>
               </div>
             </div>
           </div>
@@ -435,20 +494,19 @@
           <iframe id="pdf-frame" title="Dokumen Manual PDF Lokal (BYOD)"></iframe>
           <div id="pdf-byod-empty" class="byod-empty hidden">
             <div class="byod-card">
-              <div style="font-size:32px;">📄</div>
               <h3>Dokumen Manual PDF Lokal (Arsitektur BYOD)</h3>
-              <p>File diagram <code>.svgz</code> / Manual PDF dikelola secara lokal di perangkat bengkel Anda (Arsitektur BYOD — Aman HKI). Pilih file PDF resmi dari perangkat Anda atau gunakan <b>Tab 1 (Alur Sinyal Vektor Built-in)</b>.</p>
+              <p>File diagram <code>.svgz</code> / Manual PDF dikelola secara lokal di perangkat bengkel Anda (Arsitektur BYOD, aman HKI). Pilih file PDF resmi dari perangkat Anda atau gunakan <b>Tab 1 (Alur Sinyal Vektor Built-in)</b>.</p>
               <div class="byod-actions">
-                <button type="button" class="btn btn-primary" onclick="triggerLocalByodUpload('.pdf')">📂 Buka File PDF / SVGZ Lokal</button>
-                <button type="button" class="btn btn-amber" onclick="switchAppMode('chains')">⚡ Gunakan Tab 1 (Alur Sinyal Built-in)</button>
+                <button type="button" class="btn btn-primary" onclick="triggerLocalByodUpload('.pdf')">Buka File PDF / SVGZ Lokal</button>
+                <button type="button" class="btn btn-amber" onclick="switchAppMode('chains')">Gunakan Tab 1 (Alur Sinyal Built-in)</button>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Clean Dedicated Footer Bar (Outside SVG so 0% of Diagram is Covered!) -->
+        <!-- Clean Dedicated Footer Bar -->
         <div class="canvas-footer">
-          <span id="canvas-hud" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">✨ Titik putih bergerak = arah sinyal/arus • Scroll/Pinch untuk Zoom • Klik kotak/kabel untuk inspeksi</span>
+          <span id="canvas-hud" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Titik putih bergerak = arah sinyal/arus · Scroll/Pinch untuk Zoom · Klik kotak/kabel untuk inspeksi</span>
           <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
             <span class="legend-chip chip-from">ASAL</span>
             <span style="color:var(--muted);">→</span>
@@ -458,24 +516,22 @@
       </div>
 
       <!-- RIGHT: ADAPTIVE JUNIOR/SENIOR INSPECTOR PANEL -->
-      <div id="inspector-pane" class="inspector-pane">
+      <aside id="inspector-pane" class="inspector-pane" aria-label="Panel Inspeksi Jalur Sinyal">
         <div class="insp-scroll">
           <div class="badge-row">
             <span id="insp-stage-badge" class="mono-badge" style="background:var(--primary);color:#fff;">TAHAP 1 / 5</span>
-            <span id="insp-cat-badge" class="mono-badge cat-INPUT">🔵 INPUT SINYAL</span>
+            <span id="insp-cat-badge" class="mono-badge cat-INPUT">INPUT SINYAL</span>
           </div>
 
           <div id="insp-title" class="stage-title">Memuat Katalog Wiring AGOS...</div>
           <div id="insp-direction" class="dir-box"></div>
 
-          <!-- Safety Guardrail Banners (REQ-12: Ohm & Hybrid/EV HV) -->
-          <div id="safety-ohm-banner" class="safety-banner safety-ohm hidden">
-            <span>⚠️</span>
-            <span>WAJIB Kunci Kontak OFF &amp; Lepas Soket sebelum ukur tahanan (Ohm / Kontinuitas)!</span>
+          <!-- Safety Guardrail Banners -->
+          <div id="safety-ohm-banner" class="safety-banner safety-ohm hidden" role="alert">
+            <span>PERINGATAN OHM: Wajib Kunci Kontak OFF &amp; Lepas Soket sebelum ukur tahanan (Ohm / Kontinuitas).</span>
           </div>
-          <div id="safety-hv-banner" class="safety-banner safety-hv hidden">
-            <span>⚡</span>
-            <span>TEGANGAN TINGGI (HV): Wajib APD Sarung Tangan Class 0 (1000V) &amp; Cabut Service Plug!</span>
+          <div id="safety-hv-banner" class="safety-banner safety-hv hidden" role="alert">
+            <span>TEGANGAN TINGGI (HV): Wajib APD Sarung Tangan Class 0 (1000V) &amp; Cabut Service Plug.</span>
           </div>
 
           <!-- Junior Explanation Block -->
@@ -486,12 +542,12 @@
 
           <!-- 3-Row Clean Anti-Salah Card -->
           <div id="anti-salah-card" class="anti-salah">
-            <div class="as-row"><span class="as-lbl">🔑 Kunci / Soket:</span><span id="as-key" class="as-val">-</span></div>
-            <div class="as-row"><span class="as-lbl">📟 Mode Alat:</span><span id="as-tool" class="as-val">-</span></div>
-            <div class="as-row"><span class="as-lbl">✅ Standar OEM:</span><span id="as-spec" class="as-val mono">-</span></div>
+            <div class="as-row"><span class="as-lbl">Kunci / Soket:</span><span id="as-key" class="as-val">-</span></div>
+            <div class="as-row"><span class="as-lbl">Mode Alat:</span><span id="as-tool" class="as-val">-</span></div>
+            <div class="as-row"><span class="as-lbl">Standar OEM:</span><span id="as-spec" class="as-val mono">-</span></div>
           </div>
 
-          <!-- Clickable Wire Cards (2-Row Zero Overlap) -->
+          <!-- Clickable Wire Cards -->
           <div style="display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--border);padding-top:8px;">
             <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:12px;">
               <span>Kabel &amp; Pin Asli (Klik Sorot 1 Kabel):</span>
@@ -505,50 +561,74 @@
 
         <!-- Bottom Prev/Next Navigation -->
         <div class="insp-footer">
-          <button type="button" id="btn-prev" class="btn" onclick="stepChain(-1)">◀ Lalu</button>
-          <span id="insp-scope" style="font-family:Consolas,monospace;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">AGOS EWD v2.2.0</span>
-          <button type="button" id="btn-next" class="btn btn-primary" onclick="stepChain(1)">Lanjut Tahap ▶</button>
+          <button type="button" id="btn-prev" class="btn" onclick="stepChain(-1)">Sebelumnya</button>
+          <span id="insp-scope" style="font-family:Consolas,monospace;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">AGOS EWD v2.3.1</span>
+          <button type="button" id="btn-next" class="btn btn-primary" onclick="stepChain(1)">Lanjut Tahap</button>
         </div>
-      </div>
-    </div>
+      </aside>
+    </main>
 
-    <!-- COMPACT MOBILE BOTTOM TOOLBAR (<= 640px, REQ-12) -->
+    <!-- COMPACT MOBILE BOTTOM TOOLBAR (<= 640px) -->
     <div id="mobile-ewd-bar" class="mobile-ewd-bar">
-      <button type="button" id="mob-exp-btn" class="btn" onclick="setExpMode(expMode === 'junior' ? 'senior' : 'junior')">🎓 Junior</button>
+      <button type="button" id="mob-exp-btn" class="btn" onclick="setExpMode(expMode === 'junior' ? 'senior' : 'junior')">Junior</button>
       <button type="button" id="mob-xray-btn" class="btn btn-amber" onclick="toggleXray()">X-Ray: ON</button>
-      <button type="button" class="btn" onclick="toggleColorLegendModal(true)">🎨 Warna</button>
-      <button type="button" id="mob-panel-btn" class="btn btn-primary" onclick="toggleInspector()">◧ Info</button>
+      <button type="button" class="btn" onclick="toggleColorLegendModal(true)">Warna</button>
+      <button type="button" id="mob-panel-btn" class="btn btn-primary" onclick="toggleInspector()">Info</button>
     </div>
   </div>
 
-  <!-- OEM WIRE COLOR LEGEND MODAL (REQ-12) -->
-  <div id="modal-wire-colors" class="ewd-modal-backdrop hidden" onclick="if(event.target===this) toggleColorLegendModal(false)">
+  <!-- OEM WIRE COLOR LEGEND MODAL -->
+  <div id="modal-wire-colors" role="dialog" aria-modal="true" aria-labelledby="modal-wire-colors-title" class="ewd-modal-backdrop hidden" onclick="if(event.target===this) toggleColorLegendModal(false)">
     <div class="ewd-modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="font-size:14px;font-weight:800;color:#38bdf8;">🎨 Legenda Kode Warna Kabel Standar OEM</h3>
-        <button type="button" class="btn" onclick="toggleColorLegendModal(false)">✕ Tutup</button>
+        <h2 id="modal-wire-colors-title" style="font-size:14px;font-weight:800;color:var(--focus);">Legenda Kode Warna Kabel Standar OEM</h2>
+        <button type="button" class="btn" aria-label="Tutup legenda kode warna kabel" onclick="toggleColorLegendModal(false)">Tutup</button>
       </div>
-      <div style="font-size:12px;color:#cbd5e1;line-height:1.45;">
+      <div style="font-size:12px;color:var(--text-sec);line-height:1.45;">
         Format 2 warna (garis strip): huruf <b>pertama</b> = warna dasar kabel, huruf <b>kedua</b> = warna garis strip. Contoh: <code>B/W</code> atau <code>B-W</code> = <b>Hitam garis Putih</b>.
       </div>
       <div class="color-grid">
-        <div class="color-row"><span class="swatch" style="background:#111827;"></span><b>B / BLK</b> — Hitam</div>
-        <div class="color-row"><span class="swatch" style="background:#f8fafc;"></span><b>W / WHT</b> — Putih</div>
-        <div class="color-row"><span class="swatch" style="background:#dc2626;"></span><b>R / RED</b> — Merah</div>
-        <div class="color-row"><span class="swatch" style="background:#16a34a;"></span><b>G / GRN</b> — Hijau</div>
-        <div class="color-row"><span class="swatch" style="background:#2563eb;"></span><b>L / BLU</b> — Biru</div>
-        <div class="color-row"><span class="swatch" style="background:#eab308;"></span><b>Y / YEL</b> — Kuning</div>
-        <div class="color-row"><span class="swatch" style="background:#92400e;"></span><b>BR / BRN</b> — Cokelat</div>
-        <div class="color-row"><span class="swatch" style="background:#64748b;"></span><b>GR / GRY</b> — Abu-abu</div>
-        <div class="color-row"><span class="swatch" style="background:#4ade80;"></span><b>LG / LT GRN</b> — Hijau Muda</div>
-        <div class="color-row"><span class="swatch" style="background:#f97316;"></span><b>O / ORN</b> — Oranye (HV!)</div>
-        <div class="color-row"><span class="swatch" style="background:#ec4899;"></span><b>P / PNK</b> — Pink</div>
-        <div class="color-row"><span class="swatch" style="background:#9333ea;"></span><b>V / PPL</b> — Ungu</div>
+        <div class="color-row"><span class="swatch" style="background:#111827;"></span><b>B / BLK</b> · Hitam</div>
+        <div class="color-row"><span class="swatch" style="background:#f8fafc;"></span><b>W / WHT</b> · Putih</div>
+        <div class="color-row"><span class="swatch" style="background:#dc2626;"></span><b>R / RED</b> · Merah</div>
+        <div class="color-row"><span class="swatch" style="background:#16a34a;"></span><b>G / GRN</b> · Hijau</div>
+        <div class="color-row"><span class="swatch" style="background:#2563eb;"></span><b>L / BLU</b> · Biru</div>
+        <div class="color-row"><span class="swatch" style="background:#eab308;"></span><b>Y / YEL</b> · Kuning</div>
+        <div class="color-row"><span class="swatch" style="background:#92400e;"></span><b>BR / BRN</b> · Cokelat</div>
+        <div class="color-row"><span class="swatch" style="background:#64748b;"></span><b>GR / GRY</b> · Abu-abu</div>
+        <div class="color-row"><span class="swatch" style="background:#4ade80;"></span><b>LG / LT GRN</b> · Hijau Muda</div>
+        <div class="color-row"><span class="swatch" style="background:#f97316;"></span><b>O / ORN</b> · Oranye (HV)</div>
+        <div class="color-row"><span class="swatch" style="background:#ec4899;"></span><b>P / PNK</b> · Pink</div>
+        <div class="color-row"><span class="swatch" style="background:#9333ea;"></span><b>V / PPL</b> · Ungu</div>
       </div>
     </div>
   </div>
 
   <script>
+    function syncEwdThemeUI() {
+      const isLight = document.documentElement.classList.contains('agos-light');
+      const btn = document.getElementById('btn-ewd-theme');
+      if (btn) {
+        btn.textContent = isLight ? 'Mode Gelap' : 'Mode Terang';
+        btn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
+      }
+    }
+    function toggleEwdTheme() {
+      const nextLight = !document.documentElement.classList.contains('agos-light');
+      document.documentElement.classList.toggle('agos-light', nextLight);
+      try { localStorage.setItem('agos_theme', nextLight ? 'light' : 'dark'); } catch (e) {}
+      syncEwdThemeUI();
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const modal = document.getElementById('modal-wire-colors');
+        if (modal && !modal.classList.contains('hidden')) {
+          toggleColorLegendModal(false);
+          e.preventDefault();
+        }
+      }
+    });
+    syncEwdThemeUI();
     // =========================================================================
     // STATE & CONSTANTS
     // =========================================================================
@@ -757,7 +837,7 @@
       });
       return `<svg viewBox="0 0 780 460" xmlns="http://www.w3.org/2000/svg">
         <rect x="0" y="0" width="780" height="460" fill="#f8fafc"/>
-        <text x="16" y="22" style="font-size:11px;font-family:Arial,sans-serif;font-weight:700;fill:#0369a1;">Mode Vektor Built-In BYOD — ${chain.scope || chain.label}</text>
+        <text x="16" y="22" style="font-size:11px;font-family:Arial,sans-serif;font-weight:700;fill:#0369a1;">Mode Vektor Built-In BYOD · ${chain.scope || chain.label}</text>
         ${wiresHtml}${nodesHtml}
       </svg>`;
     }
@@ -765,31 +845,31 @@
     const BUILTIN_CHAINS_FALLBACK = {
       suzuki_ertiga_map: {
         chain_id: 'suzuki_ertiga_map', brand: 'Suzuki',
-        label: 'Suzuki Ertiga K14B — Sensor MAP (DTC P0107 / P0108) & IAT → ECM C01 (Hal. 9A-53)',
+        label: 'Suzuki Ertiga K14B · Sensor MAP (DTC P0107 / P0108) & IAT → ECM C01 (Hal. 9A-53)',
         render_mode: 'suzuki_schematic', schematic_key: 'ERTIGA_MAP',
         scope: 'Suzuki Ertiga Gen 1 K14B (Speed-Density MAP + IAT)',
         stages: [
-          { shortLabel: '1. +5V & Massa MAP', cat: 'POWER', badge: '🔴 REFERENSI +5V & MASSA', title: 'Suplai Referensi +5V (C01-2 GRY/RED) & Massa (C01-20 GRY/BLU)', direction: 'ECM C01-2 (+5V) ──▶ Sensor MAP Pin 3 | Pin 1 ──▶ ECM C01-20', fromNodes: ['MAP_ECM'], toNodes: ['MAP_SENS'], wireIds: ['MAP_W1', 'MAP_W3'], func: 'Ertiga K14B memakai Sensor MAP+IAT (tanpa MAF). Pastikan referensi +5V dan massa C01-20 stabil.', prereq: 'Putusnya +5V memicu DTC P0107 (Low Input).', asKey: 'IG ON, Soket MAP Dilepas', asTool: 'Multimeter DC Volt (V)', asSpec: '4.5 – 5.5 V', wires: [{ id: 'MAP_W1', from: 'ECM C01-2', to: 'MAP Pin 3 (VCC)', color: 'GRY/RED', role: 'Suplai +5V MAP' }, { id: 'MAP_W3', from: 'MAP Pin 1', to: 'ECM C01-20', color: 'GRY/BLU', role: 'Massa Sensor MAP & IAT' }], nextHandoff: 'Lanjut ukur sinyal vakum MAP (C01-29).' },
-          { shortLabel: '2. Sinyal MAP (P0107)', cat: 'INPUT', badge: '🔵 INPUT SINYAL VAKUM', title: 'Sinyal Tekanan Vakum MAP → ECM C01-29 (RED/BLK)', direction: 'Sensor MAP Pin 2 (SIG) ──▶ ECM C01-29 (RED/BLK)', fromNodes: ['MAP_SENS'], toNodes: ['MAP_ECM'], wireIds: ['MAP_W2'], func: 'KOEO: 3.8–4.3V • Idle hangat: 1.0–1.6V.', prereq: 'Bila < 0.3V saat IG ON, cek short to ground.', asKey: 'IG ON & Idle', asTool: 'Multimeter DC Volt (V)', asSpec: 'KOEO 3.8–4.3V • Idle 1.0–1.6V', wires: [{ id: 'MAP_W2', from: 'MAP Pin 2 (SIG)', to: 'ECM C01-29', color: 'RED/BLK', role: 'Sinyal MAP (P0107)' }], nextHandoff: 'Lanjut uji tahanan Ohm kabel saat IG OFF.' },
-          { shortLabel: '3. Sinyal IAT & Ohm', cat: 'GROUND', badge: '⚫ CEK HARNESS OHM', title: 'Uji Kontinuitas Harness MAP/IAT & Sinyal IAT C01-34', direction: 'Sensor IAT ──▶ ECM C01-34 (BLK/YEL)', fromNodes: ['MAP_IAT'], toNodes: ['MAP_ECM'], wireIds: ['MAP_W4', 'MAP_W3'], func: 'Ukur kontinuitas kabel ujung-ke-ujung dalam kondisi IG OFF.', prereq: '', asKey: 'IG OFF, Soket Lepas', asTool: 'Multimeter Mode Ohm (Ω) / Kontinuitas', asSpec: '< 1 Ω • Isolasi ≥ 10 kΩ', wires: [{ id: 'MAP_W4', from: 'IAT Pin 1', to: 'ECM C01-34', color: 'BLK/YEL', role: 'Sinyal Suhu IAT' }], nextHandoff: 'Selesai.' }
+          { shortLabel: '1. +5V & Massa MAP', cat: 'POWER', badge: 'REFERENSI +5V & MASSA', title: 'Suplai Referensi +5V (C01-2 GRY/RED) & Massa (C01-20 GRY/BLU)', direction: 'ECM C01-2 (+5V) ──▶ Sensor MAP Pin 3 | Pin 1 ──▶ ECM C01-20', fromNodes: ['MAP_ECM'], toNodes: ['MAP_SENS'], wireIds: ['MAP_W1', 'MAP_W3'], func: 'Ertiga K14B memakai Sensor MAP+IAT (tanpa MAF). Pastikan referensi +5V dan massa C01-20 stabil.', prereq: 'Putusnya +5V memicu DTC P0107 (Low Input).', asKey: 'IG ON, Soket MAP Dilepas', asTool: 'Multimeter DC Volt (V)', asSpec: '4.5 – 5.5 V', wires: [{ id: 'MAP_W1', from: 'ECM C01-2', to: 'MAP Pin 3 (VCC)', color: 'GRY/RED', role: 'Suplai +5V MAP' }, { id: 'MAP_W3', from: 'MAP Pin 1', to: 'ECM C01-20', color: 'GRY/BLU', role: 'Massa Sensor MAP & IAT' }], nextHandoff: 'Lanjut ukur sinyal vakum MAP (C01-29).' },
+          { shortLabel: '2. Sinyal MAP (P0107)', cat: 'INPUT', badge: 'INPUT SINYAL VAKUM', title: 'Sinyal Tekanan Vakum MAP → ECM C01-29 (RED/BLK)', direction: 'Sensor MAP Pin 2 (SIG) ──▶ ECM C01-29 (RED/BLK)', fromNodes: ['MAP_SENS'], toNodes: ['MAP_ECM'], wireIds: ['MAP_W2'], func: 'KOEO: 3.8–4.3V • Idle hangat: 1.0–1.6V.', prereq: 'Bila < 0.3V saat IG ON, cek short to ground.', asKey: 'IG ON & Idle', asTool: 'Multimeter DC Volt (V)', asSpec: 'KOEO 3.8–4.3V • Idle 1.0–1.6V', wires: [{ id: 'MAP_W2', from: 'MAP Pin 2 (SIG)', to: 'ECM C01-29', color: 'RED/BLK', role: 'Sinyal MAP (P0107)' }], nextHandoff: 'Lanjut uji tahanan Ohm kabel saat IG OFF.' },
+          { shortLabel: '3. Sinyal IAT & Ohm', cat: 'GROUND', badge: 'CEK HARNESS OHM', title: 'Uji Kontinuitas Harness MAP/IAT & Sinyal IAT C01-34', direction: 'Sensor IAT ──▶ ECM C01-34 (BLK/YEL)', fromNodes: ['MAP_IAT'], toNodes: ['MAP_ECM'], wireIds: ['MAP_W4', 'MAP_W3'], func: 'Ukur kontinuitas kabel ujung-ke-ujung dalam kondisi IG OFF.', prereq: '', asKey: 'IG OFF, Soket Lepas', asTool: 'Multimeter Mode Ohm (Ω) / Kontinuitas', asSpec: '< 1 Ω • Isolasi ≥ 10 kΩ', wires: [{ id: 'MAP_W4', from: 'IAT Pin 1', to: 'ECM C01-34', color: 'BLK/YEL', role: 'Sinyal Suhu IAT' }], nextHandoff: 'Selesai.' }
         ]
       },
       suzuki_gv_p0335: {
         chain_id: 'suzuki_gv_p0335', brand: 'Suzuki',
-        label: 'Suzuki Grand Vitara JB420 — DTC P0335 CKP & Starter (Hal. 1A-115)',
+        label: 'Suzuki Grand Vitara JB420 · DTC P0335 CKP & Starter (Hal. 1A-115)',
         render_mode: 'suzuki_schematic', schematic_key: 'GV_P0335',
         scope: 'Suzuki Grand Vitara JB420 (J20A 2.0L)',
         stages: [
-          { shortLabel: '1. CKP → ECM', cat: 'INPUT', badge: '🔵 INPUT PULSA CKP', title: 'Sensor CKP (PNK & BLU) → ECM C37-36 & C37-51', direction: 'Sensor CKP ──▶ ECM C37-36 (PNK) & C37-51 (BLU)', fromNodes: ['CKP_GV'], toNodes: ['ECM'], wireIds: ['GV_W9', 'GV_W10'], func: 'Sensor CKP induktif 2-pin membaca gigi crank plate saat starter & hidup.', prereq: 'Cek tahanan koil sensor CKP saat IG OFF.', asKey: 'IG OFF, Soket CKP Lepas', asTool: 'Multimeter Mode Ohm (Ω)', asSpec: '1.8 – 2.5 kΩ (20°C)', wires: [{ id: 'GV_W9', from: 'CKP (+)', to: 'ECM C37-36', color: 'PNK', role: 'Sinyal CKP' }, { id: 'GV_W10', from: 'CKP (-)', to: 'ECM C37-51', color: 'BLU', role: 'Sinyal CKP' }], nextHandoff: 'Cek Ground ECM & Starter.' }
+          { shortLabel: '1. CKP → ECM', cat: 'INPUT', badge: 'INPUT PULSA CKP', title: 'Sensor CKP (PNK & BLU) → ECM C37-36 & C37-51', direction: 'Sensor CKP ──▶ ECM C37-36 (PNK) & C37-51 (BLU)', fromNodes: ['CKP_GV'], toNodes: ['ECM'], wireIds: ['GV_W9', 'GV_W10'], func: 'Sensor CKP induktif 2-pin membaca gigi crank plate saat starter & hidup.', prereq: 'Cek tahanan koil sensor CKP saat IG OFF.', asKey: 'IG OFF, Soket CKP Lepas', asTool: 'Multimeter Mode Ohm (Ω)', asSpec: '1.8 – 2.5 kΩ (20°C)', wires: [{ id: 'GV_W9', from: 'CKP (+)', to: 'ECM C37-36', color: 'PNK', role: 'Sinyal CKP' }, { id: 'GV_W10', from: 'CKP (-)', to: 'ECM C37-51', color: 'BLU', role: 'Sinyal CKP' }], nextHandoff: 'Cek Ground ECM & Starter.' }
         ]
       },
       hv_safety_interlock: {
         chain_id: 'hv_safety_interlock', brand: 'Hybrid / EV',
-        label: 'Sistem Hybrid / EV — Interlock Tegangan Tinggi (HV 350V) & Service Plug',
+        label: 'Sistem Hybrid / EV · Interlock Tegangan Tinggi (HV 350V) & Service Plug',
         render_mode: 'suzuki_schematic', schematic_key: 'HV_INTERLOCK',
         scope: 'Hybrid / EV (Wajib APD 1000V)',
         stages: [
-          { shortLabel: '1. Service Plug HV', cat: 'POWER', badge: '🔴 KESELAMATAN HV', title: 'Cabut Service Plug & Tunggu 10 Menit', direction: 'Baterai HV ──▶ Service Plug ──▶ Inverter', fromNodes: ['HV_BATT'], toNodes: ['HV_PLUG', 'HV_INV'], wireIds: ['HV_W1', 'HV_W2'], func: 'Putus rangkaian seri HV dan tunggu kapasitor kosong (< 10V DC).', prereq: 'Wajib APD Sarung Tangan Class 0 (1000V).', asKey: 'IG OFF • Service Plug Dicabut', asTool: 'Insulation Tester 500V', asSpec: '< 10V DC • > 10 MΩ', wires: [{ id: 'HV_W1', from: 'Baterai HV', to: 'Service Plug', color: 'O (Oranye HV)', role: 'Bus 350V DC' }], nextHandoff: 'Selesai.' }
+          { shortLabel: '1. Service Plug HV', cat: 'POWER', badge: 'KESELAMATAN HV', title: 'Cabut Service Plug & Tunggu 10 Menit', direction: 'Baterai HV ──▶ Service Plug ──▶ Inverter', fromNodes: ['HV_BATT'], toNodes: ['HV_PLUG', 'HV_INV'], wireIds: ['HV_W1', 'HV_W2'], func: 'Putus rangkaian seri HV dan tunggu kapasitor kosong (< 10V DC).', prereq: 'Wajib APD Sarung Tangan Class 0 (1000V).', asKey: 'IG OFF • Service Plug Dicabut', asTool: 'Insulation Tester 500V', asSpec: '< 10V DC • > 10 MΩ', wires: [{ id: 'HV_W1', from: 'Baterai HV', to: 'Service Plug', color: 'O (Oranye HV)', role: 'Bus 350V DC' }], nextHandoff: 'Selesai.' }
         ]
       }
     };
@@ -903,7 +983,7 @@
       const xrayDesc = xrayOn
         ? ' <b>X-Ray ON:</b> Meredupkan kabel lain agar hanya jalur sinyal aktif yang menyala terang.'
         : ' <b>X-Ray OFF:</b> Menampilkan seluruh kabel pada skema secara penuh.';
-      hintEl.innerHTML = `💡 ${modeDesc}${xrayDesc}`;
+      hintEl.innerHTML = `${modeDesc}${xrayDesc}`;
     }
 
     function updateSafetyGuardrails(asTool, asKey, title, scope) {
@@ -938,7 +1018,7 @@
       document.getElementById('junior-block').classList.toggle('hidden', m === 'senior');
       document.getElementById('insp-handoff').classList.toggle('hidden', m === 'senior');
       const mobBtn = document.getElementById('mob-exp-btn');
-      if (mobBtn) mobBtn.textContent = m === 'junior' ? '🎓 Junior' : '⚡ Senior';
+      if (mobBtn) mobBtn.textContent = m === 'junior' ? 'Junior' : 'Senior';
       updateModeHintText();
     }
 
@@ -961,7 +1041,7 @@
       const pane = document.getElementById('inspector-pane');
       pane.classList.toggle('collapsed');
       const mp = document.getElementById('mob-panel-btn');
-      if (mp) mp.textContent = pane.classList.contains('collapsed') ? '◧ Info' : '✕ Tutup Info';
+      if (mp) mp.textContent = pane.classList.contains('collapsed') ? 'Info' : 'Tutup Info';
       setTimeout(applyVB, 220);
     }
 
@@ -998,11 +1078,11 @@
         document.getElementById('pdf-frame').src = activeLocalObjectUrl;
         setActivePdfTarget(activeLocalObjectUrl);
         document.getElementById('pdf-quick-pages').innerHTML =
-          `<span style="color:#38bdf8;font-weight:700;">📂 PDF Lokal BYOD: ${file.name} (${Math.round(file.size / 1024)} KB)</span>`;
+          `<span style="color:#38bdf8;font-weight:700;">PDF Lokal BYOD: ${file.name} (${Math.round(file.size / 1024)} KB)</span>`;
         document.getElementById('insp-stage-badge').textContent = 'BYOD PDF';
         document.getElementById('insp-title').textContent = file.name;
         document.getElementById('insp-direction').innerHTML = '<b>Sumber:</b> File PDF lokal perangkat Anda (100% offline, tidak diunggah ke server).';
-        document.getElementById('canvas-hud').textContent = `📂 Membuka PDF Lokal BYOD: ${file.name}`;
+        document.getElementById('canvas-hud').textContent = `Membuka PDF Lokal BYOD: ${file.name}`;
         updateSafetyGuardrails('Multimeter', 'Sesuai PDF', file.name, '');
         return;
       }
@@ -1027,11 +1107,11 @@
           baseVB = (vbAttr.length === 4 && vbAttr.every(Number.isFinite)) ? vbAttr : [0, 0, 780, 460];
           activeRenderKind = 'toyota_svgz';
           resetCanvasView();
-          document.getElementById('stepper-host').innerHTML = `<span style="font-weight:700;color:#38bdf8;">📂 BYOD Lokal: ${file.name}</span>`;
+          document.getElementById('stepper-host').innerHTML = `<span style="font-weight:700;color:#38bdf8;">BYOD Lokal: ${file.name}</span>`;
           document.getElementById('insp-stage-badge').textContent = 'BYOD SVG';
           document.getElementById('insp-title').textContent = `Diagram Lokal: ${file.name}`;
-          document.getElementById('insp-direction').innerHTML = '<b>Sumber:</b> File vektor lokal perangkat Anda (100% offline — aman HKI).';
-          document.getElementById('canvas-hud').textContent = `📂 Membuka Diagram Lokal BYOD: ${file.name}`;
+          document.getElementById('insp-direction').innerHTML = '<b>Sumber:</b> File vektor lokal perangkat Anda (100% offline · aman HKI).';
+          document.getElementById('canvas-hud').textContent = `Membuka Diagram Lokal BYOD: ${file.name}`;
           updateSafetyGuardrails('Multimeter Digital', 'IG OFF (Ohm) / IG ON (Volt)', file.name, '');
         } catch (err) {
           document.getElementById('canvas-hud').textContent = 'Gagal membaca file lokal: ' + err.message;
@@ -1122,8 +1202,8 @@
         } else {
           document.getElementById('loading-overlay').classList.add('hidden');
           document.getElementById('byod-svg-empty').classList.remove('hidden');
-          document.getElementById('stepper-host').innerHTML = '<span style="color:#38bdf8;font-weight:700;">🛡️ Mode BYOD Lokal — Pilih berkas .svgz dari perangkat Anda</span>';
-          document.getElementById('canvas-hud').textContent = '🛡️ Mode BYOD: Unggah file .svgz lokal atau gunakan Tab 1 (Alur Sinyal Vektor Built-in).';
+          document.getElementById('stepper-host').innerHTML = '<span style="color:#38bdf8;font-weight:700;">Mode BYOD Lokal · Pilih berkas .svgz dari perangkat Anda</span>';
+          document.getElementById('canvas-hud').textContent = 'Mode BYOD: Unggah file .svgz lokal atau gunakan Tab 1 (Alur Sinyal Vektor Built-in).';
         }
       } else if (mode === 'pdf') {
         if (currentPdfDocs.length > 0 && catalogData.cache_ready) {
@@ -1131,8 +1211,8 @@
         } else if (!activeLocalObjectUrl) {
           setActivePdfTarget('');
           document.getElementById('pdf-byod-empty').classList.remove('hidden');
-          document.getElementById('pdf-quick-pages').innerHTML = '<span style="color:#38bdf8;font-weight:700;">🛡️ Mode BYOD Lokal — Pilih file PDF dari perangkat bengkel Anda</span>';
-          document.getElementById('canvas-hud').textContent = '🛡️ Mode BYOD: Klik "Buka File PDF Lokal" untuk membuka manual PDF perangkat Anda.';
+          document.getElementById('pdf-quick-pages').innerHTML = '<span style="color:#38bdf8;font-weight:700;">Mode BYOD Lokal · Pilih file PDF dari perangkat bengkel Anda</span>';
+          document.getElementById('canvas-hud').textContent = 'Mode BYOD: Klik "Buka File PDF Lokal" untuk membuka manual PDF perangkat Anda.';
         }
       }
     }
@@ -1269,7 +1349,7 @@
       document.getElementById('insp-handoff').innerHTML = `<b>Langkah Lanjutan:</b> ${st.nextHandoff}`;
       document.getElementById('insp-scope').textContent = chain.scope;
       document.getElementById('insp-wire-count').textContent = `${st.wires.length} kabel`;
-      document.getElementById('canvas-hud').innerHTML = `✨ <b>Tahap ${activeStageIdx + 1}/${chain.stages.length}:</b> ${st.direction}`;
+      document.getElementById('canvas-hud').innerHTML = `<b>Tahap ${activeStageIdx + 1}/${chain.stages.length}:</b> ${st.direction}`;
 
       document.getElementById('insp-wires-list').innerHTML = st.wires.map((w) => {
         const wid = w.lineId || w.id;
@@ -1325,7 +1405,7 @@
         drawFlowOverlay(wireEls, [], [], true);
         resetCanvasView();
       }
-      document.getElementById('canvas-hud').innerHTML = `🔗 <b>Rantai Penuh (${c.stages.length} Tahap)</b> dinyalakan sekaligus!`;
+      document.getElementById('canvas-hud').innerHTML = `<b>Rantai Penuh (${c.stages.length} Tahap)</b> dinyalakan sekaligus!`;
     }
 
     // =========================================================================
@@ -1379,7 +1459,7 @@
         // Bind component clicks & populate searchable component dropdown
         domPartAnchors = [];
         codeToTitle = {};
-        const opts = ['<option value="">🔍 Pilih Komponen...</option>'];
+        const opts = ['<option value="">Pilih Komponen...</option>'];
         document.querySelectorAll('#ewd-svg-host a').forEach((el) => {
           const code = el.getAttribute('data-ewd-code');
           const lid = el.getAttribute('data-ewd-lineID');
@@ -1402,12 +1482,12 @@
               spotlightWire(lid, null);
               const hit = activeEdges.find((ed) => ed[0] === lid);
               if (hit) {
-                document.getElementById('canvas-hud').innerHTML = `🔌 Kabel #${hit[0]} (${decodeColor(hit[1])}): <b>${hit[2]}${hit[4] ? '-' + hit[4] : ''}</b> ↔ <b>${hit[5]}${hit[7] ? '-' + hit[7] : ''}</b>`;
+                document.getElementById('canvas-hud').innerHTML = ` Kabel #${hit[0]} (${decodeColor(hit[1])}): <b>${hit[2]}${hit[4] ? '-' + hit[4] : ''}</b> ↔ <b>${hit[5]}${hit[7] ? '-' + hit[7] : ''}</b>`;
               }
             });
           }
         });
-        opts[0] = `<option value="">🔍 Cari ${domPartAnchors.length} Komponen...</option>`;
+        opts[0] = `<option value="">Cari ${domPartAnchors.length} Komponen...</option>`;
         document.getElementById('ty-part-picker').innerHTML = opts.join('');
         resetCanvasView();
 
@@ -1417,8 +1497,8 @@
           const cb = document.getElementById('insp-cat-badge');
           cb.textContent = `EWD ASLI (${activeEdges.length} KABEL)`;
           cb.className = 'mono-badge cat-INPUT';
-          document.getElementById('insp-title').textContent = `${data.sys_name} — ${data.model_label}`;
-          document.getElementById('insp-direction').innerHTML = `<b>Cara Pakai:</b> Klik kotak komponen biru mana saja di skema (atau pilih dari dropdown 🔍 di atas) untuk mengisolasi kabelnya secara otomatis.`;
+          document.getElementById('insp-title').textContent = `${data.sys_name} · ${data.model_label}`;
+          document.getElementById('insp-direction').innerHTML = `<b>Cara Pakai:</b> Klik kotak komponen biru mana saja di skema (atau pilih dari dropdown di atas) untuk mengisolasi kabelnya secara otomatis.`;
           document.getElementById('insp-func').textContent = `Diagram vektor 1:1 asli OEM dilengkapi graf koneksi connect/${data.sys_code}.xml.`;
           document.getElementById('insp-note').classList.add('hidden');
           document.getElementById('as-key').textContent = 'IG OFF (Ohm) / IG ON (Volt)';
@@ -1427,7 +1507,7 @@
           updateSafetyGuardrails('Multimeter Mode Ohm (Ω)', 'IG OFF', data.sys_name, data.model_label);
           document.getElementById('insp-wire-count').textContent = `${activeEdges.length} total`;
           document.getElementById('insp-wires-list').innerHTML = '<div style="color:var(--muted);font-size:12px;">Klik salah satu komponen biru pada diagram untuk melihat daftar kabel, pin, warna, dan varian tahunnya.</div>';
-          document.getElementById('insp-handoff').innerHTML = `💡 Aktifkan <b>X-Ray: ON</b> agar saat Anda mengklik komponen, kabel lain yang tidak terkait otomatis meredup.`;
+          document.getElementById('insp-handoff').innerHTML = `Aktifkan <b>X-Ray: ON</b> agar saat Anda mengklik komponen, kabel lain yang tidak terkait otomatis meredup.`;
           document.getElementById('insp-scope').textContent = data.model_label;
           document.getElementById('btn-prev').disabled = true;
           document.getElementById('btn-next').disabled = true;
@@ -1437,7 +1517,7 @@
         clearTimeout(timer);
         if (updateInspector || appMode === 'toyota') {
           byodEmpty.classList.remove('hidden');
-          document.getElementById('canvas-hud').textContent = '🛡️ Mode BYOD: File .svgz lokal belum dimuat di perangkat ini — pilih file lokal atau gunakan Tab 1.';
+          document.getElementById('canvas-hud').textContent = 'Mode BYOD: File .svgz lokal belum dimuat di perangkat ini · pilih file lokal atau gunakan Tab 1.';
         }
         return false;
       } finally {
@@ -1511,7 +1591,7 @@
       document.getElementById('insp-direction').innerHTML = `<b>Terisolasi:</b> ${traced.length} jalur koneksi pada connect/${activeSysCode}.xml`;
       document.getElementById('insp-func').textContent = `Hanya kabel & konektor yang terhubung ke ${domTitle} yang dinyalakan. Klik salah satu kartu kabel di bawah untuk memperbesar jalur tersebut.`;
       document.getElementById('insp-wire-count').textContent = `${traced.length} dari ${activeEdges.length}`;
-      document.getElementById('canvas-hud').innerHTML = `🎯 <b>X-Ray ${domTitle}:</b> ${visL.size} dari ${activeEdges.length} kabel dinyalakan`;
+      document.getElementById('canvas-hud').innerHTML = ` <b>X-Ray ${domTitle}:</b> ${visL.size} dari ${activeEdges.length} kabel dinyalakan`;
 
       document.getElementById('insp-wires-list').innerHTML = traced.slice(0, 20).map((e) => {
         const [lid, col, fc, ft, fp, tc, tt, tp, spec] = e;
@@ -1575,7 +1655,7 @@
         qpHost.innerHTML = `<span style="color:var(--muted);font-weight:600;white-space:nowrap;">Lompat Cepat:</span>` +
           doc.quick_pages.map((qp) => `<button type="button" class="step-pill" onclick="openSelectedPdf(${qp.page})">${qp.label}</button>`).join('');
       } else {
-        qpHost.innerHTML = `<span style="color:#fff;font-weight:600;">📄 ${doc.title} (${doc.size_kb ? doc.size_kb + ' KB' : 'PDF Vektor'})</span>`;
+        qpHost.innerHTML = `<span style="color:#fff;font-weight:600;">${doc.title} (${doc.size_kb ? doc.size_kb + ' KB' : 'PDF Vektor'})</span>`;
       }
 
       document.getElementById('insp-stage-badge').textContent = 'PDF VEKTOR';
@@ -1583,7 +1663,7 @@
       cb.textContent = doc.category || 'MANUAL ASLI';
       cb.className = 'mono-badge cat-INPUT';
       document.getElementById('insp-title').textContent = doc.title;
-      document.getElementById('insp-direction').innerHTML = `<b>Halaman Aktif:</b> Hal. ${targetPage} — gunakan zoom bawaan PDF viewer (Ctrl + Scroll / tombol +/-) untuk ketajaman vektor 100%.`;
+      document.getElementById('insp-direction').innerHTML = `<b>Halaman Aktif:</b> Hal. ${targetPage} · gunakan zoom bawaan PDF viewer (Ctrl + Scroll / tombol +/-) untuk ketajaman vektor 100%.`;
       document.getElementById('insp-func').textContent = 'Dokumen PDF asli pabrikan dibuka langsung dari penyimpanan lokal perangkat tanpa upload cloud (Arsitektur BYOD).';
       document.getElementById('insp-note').classList.add('hidden');
       document.getElementById('as-key').textContent = 'Sesuai Prosedur Halaman PDF';
@@ -1591,9 +1671,9 @@
       document.getElementById('as-spec').textContent = 'Lihat Tabel Spesifikasi di PDF';
       updateSafetyGuardrails('Multimeter', 'Sesuai PDF', doc.title, '');
       document.getElementById('insp-wire-count').textContent = '';
-      document.getElementById('insp-wires-list').innerHTML = `<button type="button" class="btn btn-primary" onclick="switchAppMode('chains')">⚡ Buka Mode Alur Sinyal Berantai (Animasi &amp; X-Ray)</button>`;
-      document.getElementById('insp-handoff').innerHTML = `💡 Untuk melihat animasi arah sinyal &amp; panduan Junior/Senior, klik tab <b>1. Alur Sinyal Berantai</b> di atas.`;
-      document.getElementById('canvas-hud').textContent = `📄 Membuka PDF Lokal: ${doc.title} (Hal. ${targetPage})`;
+      document.getElementById('insp-wires-list').innerHTML = `<button type="button" class="btn btn-primary" onclick="switchAppMode('chains')">Buka Mode Alur Sinyal Berantai (Animasi &amp; X-Ray)</button>`;
+      document.getElementById('insp-handoff').innerHTML = `Untuk melihat animasi arah sinyal &amp; panduan Junior/Senior, klik tab <b>1. Alur Sinyal Berantai</b> di atas.`;
+      document.getElementById('canvas-hud').textContent = `Membuka PDF Lokal: ${doc.title} (Hal. ${targetPage})`;
     }
 
     // =========================================================================
@@ -1732,7 +1812,7 @@
         renderChainStage(dl.stageIdx || 0);
         const badge = document.getElementById('deeplink-context-badge');
         if (badge) {
-          badge.textContent = `🔗 Konteks Diagnosa: ${dl.label}`;
+          badge.textContent = `Konteks Diagnosa: ${dl.label}`;
           badge.classList.remove('hidden');
         }
         const ch = chainsMap[firstChain];

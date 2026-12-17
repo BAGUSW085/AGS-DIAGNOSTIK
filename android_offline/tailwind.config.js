@@ -2,16 +2,25 @@
 module.exports = {
   darkMode: 'class',
   content: [
+    '../backend/app/static/**/*.html',
+    '../backend/app/static/js/**/*.js',
+    '!../backend/app/static/js/xlsx.full.min.js',
     './www/**/*.html',
     './www/js/**/*.js',
-    '!./www/js/embedded-data.js'
+    '!./www/js/embedded-data.js',
+    '!./www/js/xlsx.full.min.js'
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['"Segoe UI"', 'Roboto', '-apple-system', 'BlinkMacSystemFont', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+        mono: ['"JetBrains Mono"', '"Cascadia Mono"', 'Consolas', '"Roboto Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
+      },
       colors: {
         brand: {
           50: '#f0f7ff',
           100: '#e0effe',
+          200: '#bae6fd',
           300: '#7dd3fc',
           400: '#38bdf8',
           500: '#0284c7',
@@ -22,9 +31,13 @@ module.exports = {
           950: '#082f49'
         },
         accent: {
-          400: '#f59e0b',
-          500: '#d97706',
-          600: '#b45309'
+          100: '#fef3c7',
+          300: '#fcd34d',
+          400: '#fbbf24',
+          500: '#f59e0b',
+          600: '#d97706',
+          800: '#92400e',
+          950: '#451a03'
         }
       }
     }

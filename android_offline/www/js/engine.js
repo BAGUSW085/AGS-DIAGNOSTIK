@@ -1,5 +1,5 @@
 /**
- * AGOS Smart Diagnostik — Offline Weighted Diagnostic Engine (engine.js)
+ * AGOS Smart Diagnostik · Offline Weighted Diagnostic Engine (engine.js)
  * ======================================================================
  * Port 1:1 dari `backend/app/services/diagnostic_service.py` (WeightedDiagnosticEngine).
  * Menjamin akurasi skor teks (85%), skor live data scanner (15%), klasifikasi
@@ -73,71 +73,71 @@
 
   const STANDARD_OBD_FALLBACK = {
     P0481: {
-      system: 'Engine / Powertrain (ECM) — Cooling Fan Control',
+      system: 'Engine / Powertrain (ECM) · Cooling Fan Control',
       description_id: 'Sirkuit Kontrol Kipas Radiator 2 (High Speed / Sub Fan)',
       possible_causes: 'Relay Kipas Radiator No. 2 putus/macet, sekering kipas putus, motor kipas No. 2 rusak, atau kabel kontrol E23-47 (RED) ke ECM putus/hubung singkat.',
       severity_level: 'HIGH'
     },
     P0482: {
-      system: 'Engine / Powertrain (ECM) — Cooling Fan Control',
+      system: 'Engine / Powertrain (ECM) · Cooling Fan Control',
       description_id: 'Sirkuit Kontrol Kipas Radiator 3',
       possible_causes: 'Relay atau kabel kontrol kipas pendingin 3 putus/konslet.',
       severity_level: 'HIGH'
     },
     P0105: {
-      system: 'Engine / Powertrain (ECM) — Intake Air Pressure (MAP)',
+      system: 'Engine / Powertrain (ECM) · Intake Air Pressure (MAP)',
       description_id: 'Gangguan Sirkuit Sensor MAP / Barometric Pressure (Manifold Absolute Pressure)',
       possible_causes: 'Selang vakum MAP bocor/lepas, soket 3-pin sensor MAP kendor/korosi, referensi +5V atau massa sensor putus, atau elemen sensor MAP rusak.',
       severity_level: 'HIGH'
     },
     P0106: {
-      system: 'Engine / Powertrain (ECM) — Intake Air Pressure (MAP)',
+      system: 'Engine / Powertrain (ECM) · Intake Air Pressure (MAP)',
       description_id: 'Kinerja / Rentang Sinyal Sensor MAP Tidak Sesuai Spesifikasi',
       possible_causes: 'Kebocoran vakum intake manifold, sensor MAP kotor/melenceng, atau jalur sinyal MAP ke ECM terganggu.',
       severity_level: 'MEDIUM'
     },
     P0136: {
-      system: 'Engine / Powertrain (ECM) — Emission / O2 Sensor',
+      system: 'Engine / Powertrain (ECM) · Emission / O2 Sensor',
       description_id: 'Gangguan Sirkuit Sensor Oksigen Belakang (HO2S Bank 1 Sensor 2 / Downstream)',
       possible_causes: 'Sensor O2 belakang (pasca-katalis) rusak/jenuh karbon, kabel harness terkelupas kena knalpot, soket 4-pin kendor, atau kebocoran gas buang sebelum sensor.',
       severity_level: 'MEDIUM'
     },
     P0137: {
-      system: 'Engine / Powertrain (ECM) — Emission / O2 Sensor',
+      system: 'Engine / Powertrain (ECM) · Emission / O2 Sensor',
       description_id: 'Tegangan Sirkuit Sensor O2 Belakang (Bank 1 Sensor 2) Terlalu Rendah',
       possible_causes: 'Kabel sinyal HO2S-2 hubung singkat ke massa, kebocoran knalpot, atau elemen sensor O2 belakang mati.',
       severity_level: 'MEDIUM'
     },
     P0138: {
-      system: 'Engine / Powertrain (ECM) — Emission / O2 Sensor',
+      system: 'Engine / Powertrain (ECM) · Emission / O2 Sensor',
       description_id: 'Tegangan Sirkuit Sensor O2 Belakang (Bank 1 Sensor 2) Terlalu Tinggi',
       possible_causes: 'Kabel sinyal HO2S-2 short ke +12V heater, ground sensor putus, atau campuran bahan bakar terlalu kaya.',
       severity_level: 'MEDIUM'
     },
     P0141: {
-      system: 'Engine / Powertrain (ECM) — Emission / O2 Sensor Heater',
+      system: 'Engine / Powertrain (ECM) · Emission / O2 Sensor Heater',
       description_id: 'Gangguan Sirkuit Pemanas (Heater) Sensor O2 Belakang (Bank 1 Sensor 2)',
       possible_causes: 'Elemen pemanas internal HO2S-2 putus (tahanan ∞), suplai +12V Main Relay/EFI putus, atau jalur kontrol heater ke ECM putus.',
       severity_level: 'MEDIUM'
     },
     P0128: {
-      system: 'Engine / Powertrain (ECM) — Cooling System',
+      system: 'Engine / Powertrain (ECM) · Cooling System',
       description_id: 'Suhu Kerja Coolant di Bawah Temperatur Regulasi Thermostat',
       possible_causes: 'Thermostat macet terbuka (stuck open) atau sensor ECT (C37-24) membaca terlalu dingin.',
       severity_level: 'MEDIUM'
     },
-    P0201: { system: 'Engine / Powertrain (ECM) — Fuel Injector', description_id: 'Sirkuit Injektor Silinder 1 Putus / Bermasalah', possible_causes: 'Koil injektor No.1 putus (normal 11.5-14.5 Ohm), soket injektor kendor, atau jalur pulsa ground ECM putus.', severity_level: 'HIGH' },
-    P0202: { system: 'Engine / Powertrain (ECM) — Fuel Injector', description_id: 'Sirkuit Injektor Silinder 2 Putus / Bermasalah', possible_causes: 'Koil injektor No.2 putus (normal 11.5-14.5 Ohm), soket injektor kendor, atau jalur pulsa ground ECM putus.', severity_level: 'HIGH' },
-    P0203: { system: 'Engine / Powertrain (ECM) — Fuel Injector', description_id: 'Sirkuit Injektor Silinder 3 Putus / Bermasalah', possible_causes: 'Koil injektor No.3 putus (normal 11.5-14.5 Ohm), soket injektor kendor, atau jalur pulsa ground ECM putus.', severity_level: 'HIGH' },
-    P0204: { system: 'Engine / Powertrain (ECM) — Fuel Injector', description_id: 'Sirkuit Injektor Silinder 4 Putus / Bermasalah', possible_causes: 'Koil injektor No.4 putus (normal 11.5-14.5 Ohm), soket injektor kendor, atau jalur pulsa ground ECM putus.', severity_level: 'HIGH' },
-    P0230: { system: 'Engine / Powertrain (ECM) — Fuel Pump', description_id: 'Sirkuit Primer Relay Pompa Bensin (Fuel Pump Primary Circuit)', possible_causes: 'Relay Fuel Pump rusak, sekering pompa bensin putus, atau jalur kontrol E23-15 (WHT/GRN) dari ECM putus.', severity_level: 'CRITICAL' },
-    P0351: { system: 'Engine / Powertrain (ECM) — Ignition System', description_id: "Sirkuit Primer/Sekunder Ignition Coil 'A' (Silinder 1)", possible_causes: 'Ignition coil No.1 mati, soket 3/4-pin koil kendor, atau kabel trigger IGT1 dari ECM putus.', severity_level: 'HIGH' },
-    P0352: { system: 'Engine / Powertrain (ECM) — Ignition System', description_id: "Sirkuit Primer/Sekunder Ignition Coil 'B' (Silinder 2)", possible_causes: 'Ignition coil No.2 mati, soket koil kendor, atau kabel trigger IGT2 dari ECM putus.', severity_level: 'HIGH' },
-    P0353: { system: 'Engine / Powertrain (ECM) — Ignition System', description_id: "Sirkuit Primer/Sekunder Ignition Coil 'C' (Silinder 3)", possible_causes: 'Ignition coil No.3 mati, soket koil kendor, atau kabel trigger IGT3 dari ECM putus.', severity_level: 'HIGH' },
-    P0354: { system: 'Engine / Powertrain (ECM) — Ignition System', description_id: "Sirkuit Primer/Sekunder Ignition Coil 'D' (Silinder 4)", possible_causes: 'Ignition coil No.4 mati, soket koil kendor, atau kabel trigger IGT4 dari ECM putus.', severity_level: 'HIGH' },
-    P0560: { system: 'Engine / Powertrain (ECM) — Charging / Power', description_id: 'Tegangan Sistem Kelistrikan Tidak Normal (System Voltage Malfunction)', possible_causes: 'Aki soak, alternator overcharge/undercharge, atau kabel suplai utama E23-01 / backup E23-02 korosi.', severity_level: 'MEDIUM' },
-    P0562: { system: 'Engine / Powertrain (ECM) — Charging / Power', description_id: 'Tegangan Sistem Kelistrikan Terlalu Rendah (< 10.5V)', possible_causes: 'Alternator tidak mengisi, aki lemah, atau terminal massa mesin kendur.', severity_level: 'HIGH' },
-    P0563: { system: 'Engine / Powertrain (ECM) — Charging / Power', description_id: 'Tegangan Sistem Kelistrikan Terlalu Tinggi (> 16.0V)', possible_causes: 'IC Regulator alternator rusak (overcharging).', severity_level: 'HIGH' }
+    P0201: { system: 'Engine / Powertrain (ECM) · Fuel Injector', description_id: 'Sirkuit Injektor Silinder 1 Putus / Bermasalah', possible_causes: 'Koil injektor No.1 putus (normal 11.5-14.5 Ohm), soket injektor kendor, atau jalur pulsa ground ECM putus.', severity_level: 'HIGH' },
+    P0202: { system: 'Engine / Powertrain (ECM) · Fuel Injector', description_id: 'Sirkuit Injektor Silinder 2 Putus / Bermasalah', possible_causes: 'Koil injektor No.2 putus (normal 11.5-14.5 Ohm), soket injektor kendor, atau jalur pulsa ground ECM putus.', severity_level: 'HIGH' },
+    P0203: { system: 'Engine / Powertrain (ECM) · Fuel Injector', description_id: 'Sirkuit Injektor Silinder 3 Putus / Bermasalah', possible_causes: 'Koil injektor No.3 putus (normal 11.5-14.5 Ohm), soket injektor kendor, atau jalur pulsa ground ECM putus.', severity_level: 'HIGH' },
+    P0204: { system: 'Engine / Powertrain (ECM) · Fuel Injector', description_id: 'Sirkuit Injektor Silinder 4 Putus / Bermasalah', possible_causes: 'Koil injektor No.4 putus (normal 11.5-14.5 Ohm), soket injektor kendor, atau jalur pulsa ground ECM putus.', severity_level: 'HIGH' },
+    P0230: { system: 'Engine / Powertrain (ECM) · Fuel Pump', description_id: 'Sirkuit Primer Relay Pompa Bensin (Fuel Pump Primary Circuit)', possible_causes: 'Relay Fuel Pump rusak, sekering pompa bensin putus, atau jalur kontrol E23-15 (WHT/GRN) dari ECM putus.', severity_level: 'CRITICAL' },
+    P0351: { system: 'Engine / Powertrain (ECM) · Ignition System', description_id: "Sirkuit Primer/Sekunder Ignition Coil 'A' (Silinder 1)", possible_causes: 'Ignition coil No.1 mati, soket 3/4-pin koil kendor, atau kabel trigger IGT1 dari ECM putus.', severity_level: 'HIGH' },
+    P0352: { system: 'Engine / Powertrain (ECM) · Ignition System', description_id: "Sirkuit Primer/Sekunder Ignition Coil 'B' (Silinder 2)", possible_causes: 'Ignition coil No.2 mati, soket koil kendor, atau kabel trigger IGT2 dari ECM putus.', severity_level: 'HIGH' },
+    P0353: { system: 'Engine / Powertrain (ECM) · Ignition System', description_id: "Sirkuit Primer/Sekunder Ignition Coil 'C' (Silinder 3)", possible_causes: 'Ignition coil No.3 mati, soket koil kendor, atau kabel trigger IGT3 dari ECM putus.', severity_level: 'HIGH' },
+    P0354: { system: 'Engine / Powertrain (ECM) · Ignition System', description_id: "Sirkuit Primer/Sekunder Ignition Coil 'D' (Silinder 4)", possible_causes: 'Ignition coil No.4 mati, soket koil kendor, atau kabel trigger IGT4 dari ECM putus.', severity_level: 'HIGH' },
+    P0560: { system: 'Engine / Powertrain (ECM) · Charging / Power', description_id: 'Tegangan Sistem Kelistrikan Tidak Normal (System Voltage Malfunction)', possible_causes: 'Aki soak, alternator overcharge/undercharge, atau kabel suplai utama E23-01 / backup E23-02 korosi.', severity_level: 'MEDIUM' },
+    P0562: { system: 'Engine / Powertrain (ECM) · Charging / Power', description_id: 'Tegangan Sistem Kelistrikan Terlalu Rendah (< 10.5V)', possible_causes: 'Alternator tidak mengisi, aki lemah, atau terminal massa mesin kendur.', severity_level: 'HIGH' },
+    P0563: { system: 'Engine / Powertrain (ECM) · Charging / Power', description_id: 'Tegangan Sistem Kelistrikan Terlalu Tinggi (> 16.0V)', possible_causes: 'IC Regulator alternator rusak (overcharging).', severity_level: 'HIGH' }
   };
 
   const NO_DTC_TOKENS = new Set(['-', 'TIDAK', 'ADA', 'NONE', 'NIL', 'KOSONG']);
@@ -330,7 +330,7 @@
     if (sys.includes('pengapian') || reqCodes.some((c) => /^P030|^P035/.test(c))) {
       core = `Sistem pengapian (busi atau koil pemantik api) pada ${veh} terdeteksi tidak membakar bensin secara sempurna${codeTxt}, sehingga mesin terasa pincang/bergetar dan tenaga berkurang.`;
     } else if (sys.includes('udara') || reqCodes.some((c) => ['P0171', 'P0101', 'P0105', 'P0107', 'P0507'].includes(c))) {
-      core = `Aliran udara yang masuk ke mesin ${veh} tidak seimbang${codeTxt}—umumnya karena selang udara/vakum bocor, throttle kotor, atau sensor udara kotor sehingga mesin terasa brebet dan boros BBM.`;
+      core = `Aliran udara yang masuk ke mesin ${veh} tidak seimbang${codeTxt} - umumnya karena selang udara/vakum bocor, throttle kotor, atau sensor udara kotor sehingga mesin terasa brebet dan boros BBM.`;
     } else if (sys.includes('pendingin') || reqCodes.some((c) => /^P011|^P0128|^P048/.test(c))) {
       core = `Sistem pendingin mesin ${veh} (sensor suhu air atau kipas radiator) terdeteksi bermasalah${codeTxt}. Segera ditangani agar suhu mesin tetap aman dari overheat.`;
     }
@@ -481,7 +481,7 @@
       const isRearHo2s2 = hasAnyCode(dtcCodes, ['P0036', 'P0037', 'P0038', 'P0136', 'P0137', 'P0138', 'P0140', 'P0141']) || diagClean.includes('sensor 2') || diagClean.includes('belakang') || diagClean.includes('ho2s-2');
       return {
         diagnosis_title: isRearHo2s2
-          ? 'Gangguan Sensor Oksigen Belakang / HO2S-2 (Bank 1 Sensor 2 — 4-Pin C15)'
+          ? 'Gangguan Sensor Oksigen Belakang / HO2S-2 (Bank 1 Sensor 2 · 4-Pin C15)'
           : 'Gangguan A/F Sensor Depan / Bank 1 Sensor 1 (4-Pin JB420)',
         system_category: 'Bahan Bakar',
         group_category: 'Pembakaran',
@@ -512,16 +512,16 @@
             ],
         wiring_pinout: isRearHo2s2
           ? [
-              { pin: 'C37-57 (Pin 1)', signal: 'GRN — GND', function: 'Massa Sinyal HO2S-2 Belakang (< 0.3 V / < 1 Ω ke massa)' },
-              { pin: 'C37-11 (Pin 2)', signal: 'RED — O2 SIG', function: 'Sinyal Oksigen Hilir HO2S-2 (4.0–5.0 V bias IG ON · 0.10–0.90 V Idle Panas)' },
-              { pin: 'C37-47 (Pin 3)', signal: 'BLK/RED — HTR-', function: 'Kontrol Heater HO2S-2 PWM Low-Side dari ECM (10–14 V IG ON · Pulsa Idle)' },
-              { pin: 'O2 HTR RLY (Pin 4)', signal: 'PNK — HTR+', function: 'Suplai +12V Heater HO2S-2 dari HO2S Heater Relay (10–14 V IG ON)' }
+              { pin: 'C37-57 (Pin 1)', signal: 'GRN · GND', function: 'Massa Sinyal HO2S-2 Belakang (< 0.3 V / < 1 Ω ke massa)' },
+              { pin: 'C37-11 (Pin 2)', signal: 'RED · O2 SIG', function: 'Sinyal Oksigen Hilir HO2S-2 (4.0–5.0 V bias IG ON · 0.10–0.90 V Idle Panas)' },
+              { pin: 'C37-47 (Pin 3)', signal: 'BLK/RED · HTR-', function: 'Kontrol Heater HO2S-2 PWM Low-Side dari ECM (10–14 V IG ON · Pulsa Idle)' },
+              { pin: 'O2 HTR RLY (Pin 4)', signal: 'PNK · HTR+', function: 'Suplai +12V Heater HO2S-2 dari HO2S Heater Relay (10–14 V IG ON)' }
             ]
           : [
-              { pin: 'O2 HTR RLY (Pin 1)', signal: 'PNK — HO2S HTR+', function: 'Suplai +12V Heater A/F dari HO2S Heater Relay / Sekring #10 20A O2 HTR (10–14 V IG ON)' },
-              { pin: 'C37-32 (Pin 2)', signal: 'PNK/BLU — HO2S HTR-', function: 'Kontrol Heater A/F Sensor-1 Low-Side PWM dari ECM (10–14 V IG ON · Pulsa saat Idle)' },
-              { pin: 'C37-38 (Pin 3)', signal: 'WHT — A/F (+)', function: 'Sinyal Utama A/F Sensor-1 (+) ke ECM (3.0–3.2 V saat Idle Panas)' },
-              { pin: 'C37-37 (Pin 4)', signal: 'BLK — A/F (-)', function: 'Sinyal Referensi A/F Sensor-1 (−) ke ECM (2.6–2.8 V saat Idle Panas)' }
+              { pin: 'O2 HTR RLY (Pin 1)', signal: 'PNK · HO2S HTR+', function: 'Suplai +12V Heater A/F dari HO2S Heater Relay / Sekring #10 20A O2 HTR (10–14 V IG ON)' },
+              { pin: 'C37-32 (Pin 2)', signal: 'PNK/BLU · HO2S HTR-', function: 'Kontrol Heater A/F Sensor-1 Low-Side PWM dari ECM (10–14 V IG ON · Pulsa saat Idle)' },
+              { pin: 'C37-38 (Pin 3)', signal: 'WHT · A/F (+)', function: 'Sinyal Utama A/F Sensor-1 (+) ke ECM (3.0–3.2 V saat Idle Panas)' },
+              { pin: 'C37-37 (Pin 4)', signal: 'BLK · A/F (-)', function: 'Sinyal Referensi A/F Sensor-1 (−) ke ECM (2.6–2.8 V saat Idle Panas)' }
             ],
         step_by_step_repair: [
           '1. Periksa kabel dan soket 4-pin sensor O2/A-F di exhaust manifold dari leleh/terbakar akibat panas knalpot.',
@@ -739,17 +739,17 @@
           { parameter: 'Misfire Counter per Silinder (Idle/RPM Tinggi)', normal_range: '0 count', unit: 'hit' }
         ],
         wiring_pinout: [
-          { pin: 'IG-COIL (Pin 1)', signal: 'BLK/WHT — Suplai +12V IG1 Koil (Fuse IG COIL)', function: 'Suplai daya +10–14 V IG ON dari Fuse IG COIL di J/B (Bab 1H-2 Hal. 430; bukan dari ECM)' },
+          { pin: 'IG-COIL (Pin 1)', signal: 'BLK/WHT · Suplai +12V IG1 Koil (Fuse IG COIL)', function: 'Suplai daya +10–14 V IG ON dari Fuse IG COIL di J/B (Bab 1H-2 Hal. 430; bukan dari ECM)' },
           hasAnyCode(dtcCodes, ['P0301', 'P0351'])
-            ? { pin: 'C37-21 (Pin 2)', signal: 'BRN — Trigger ECM Koil Silinder #1', function: 'Sinyal pulsa 5V ECM ke igniter Koil #1 (0–0.6V IG ON, Pulsa Idle)' }
+            ? { pin: 'C37-21 (Pin 2)', signal: 'BRN · Trigger ECM Koil Silinder #1', function: 'Sinyal pulsa 5V ECM ke igniter Koil #1 (0–0.6V IG ON, Pulsa Idle)' }
             : hasAnyCode(dtcCodes, ['P0302', 'P0352'])
-            ? { pin: 'C37-20 (Pin 2)', signal: 'BRN/BLK — Trigger ECM Koil Silinder #2', function: 'Sinyal pulsa 5V ECM ke igniter Koil #2 (0–0.6V IG ON, Pulsa Idle)' }
+            ? { pin: 'C37-20 (Pin 2)', signal: 'BRN/BLK · Trigger ECM Koil Silinder #2', function: 'Sinyal pulsa 5V ECM ke igniter Koil #2 (0–0.6V IG ON, Pulsa Idle)' }
             : hasAnyCode(dtcCodes, ['P0303', 'P0353'])
-            ? { pin: 'C37-19 (Pin 2)', signal: 'BRN/WHT — Trigger ECM Koil Silinder #3', function: 'Sinyal pulsa 5V ECM ke igniter Koil #3 (0–0.6V IG ON, Pulsa Idle)' }
+            ? { pin: 'C37-19 (Pin 2)', signal: 'BRN/WHT · Trigger ECM Koil Silinder #3', function: 'Sinyal pulsa 5V ECM ke igniter Koil #3 (0–0.6V IG ON, Pulsa Idle)' }
             : hasAnyCode(dtcCodes, ['P0304', 'P0354'])
-            ? { pin: 'C37-18 (Pin 2)', signal: 'BRN/YEL — Trigger ECM Koil Silinder #4', function: 'Sinyal pulsa 5V ECM ke igniter Koil #4 (0–0.6V IG ON, Pulsa Idle)' }
-            : { pin: 'C37-21..18 (Pin 2)', signal: 'BRN / BRN-BLK / BRN-WHT / BRN-YEL — Trigger ECM Koil #1–#4', function: 'Tiap soket 3-pin koil menerima 1 kabel trigger ECM (#1 C37-21, #2 C37-20, #3 C37-19, #4 C37-18)' },
-          { pin: 'GND-ENG (Pin 3)', signal: 'BLK/ORN — Ground Massa Koil (Blok Mesin)', function: 'Massa langsung ke blok/kepala silinder mesin (< 0.3 V / < 1 Ohm — Bab 1H-2)' }
+            ? { pin: 'C37-18 (Pin 2)', signal: 'BRN/YEL · Trigger ECM Koil Silinder #4', function: 'Sinyal pulsa 5V ECM ke igniter Koil #4 (0–0.6V IG ON, Pulsa Idle)' }
+            : { pin: 'C37-21..18 (Pin 2)', signal: 'BRN / BRN-BLK / BRN-WHT / BRN-YEL · Trigger ECM Koil #1–#4', function: 'Tiap soket 3-pin koil menerima 1 kabel trigger ECM (#1 C37-21, #2 C37-20, #3 C37-19, #4 C37-18)' },
+          { pin: 'GND-ENG (Pin 3)', signal: 'BLK/ORN · Ground Massa Koil (Blok Mesin)', function: 'Massa langsung ke blok/kepala silinder mesin (< 0.3 V / < 1 Ohm · Bab 1H-2)' }
         ],
         step_by_step_repair: [
           '1. Lepas konektor dan baut 10 mm pengikat Ignition Coil, periksa karet selongsong (boot) koil dari retakan atau jejak loncatan bunga api putih.',
@@ -821,14 +821,14 @@
         ],
         wiring_pinout: (hasAnyCode(dtcCodes, ['P0340', 'P0341', 'P0342', 'P0343', 'P0344']) || (diagClean.includes('cmp') && !diagClean.includes('ckp')))
           ? [
-              { pin: 'GND BLOK (Pin 1)', signal: 'BLK/YEL — GND', function: 'Massa Sensor Hall-Effect CMP ke Blok Mesin (< 1 Ω)' },
-              { pin: 'C37-52 (Pin 2)', signal: 'WHT/RED — CMP SIG', function: 'Pulsa Digital Posisi Noken As (0–0.6 V ↔ 4–5 V saat Cranking/Idle)' },
-              { pin: 'MAIN RLY (Pin 3)', signal: 'BLU/BLK — +B 12V', function: 'Suplai +12V Main Relay untuk Sensor Hall-IC CMP (10–14 V IG ON)' }
+              { pin: 'GND BLOK (Pin 1)', signal: 'BLK/YEL · GND', function: 'Massa Sensor Hall-Effect CMP ke Blok Mesin (< 1 Ω)' },
+              { pin: 'C37-52 (Pin 2)', signal: 'WHT/RED · CMP SIG', function: 'Pulsa Digital Posisi Noken As (0–0.6 V ↔ 4–5 V saat Cranking/Idle)' },
+              { pin: 'MAIN RLY (Pin 3)', signal: 'BLU/BLK · +B 12V', function: 'Suplai +12V Main Relay untuk Sensor Hall-IC CMP (10–14 V IG ON)' }
             ]
           : [
-              { pin: 'GND BLOK (Pin 1)', signal: 'BLK — SHIELD', function: 'Pelindung Shield Anti-Noise Elektromagnetik ke Massa Blok #3 (< 1 Ω)' },
-              { pin: 'C37-36 (Pin 2)', signal: 'PNK — CKP (-)', function: 'Sinyal Induktif Poros Engkol CKP (−) ke ECM (Tahanan Pin 2↔3: 1.68–2.52 kΩ)' },
-              { pin: 'C37-51 (Pin 3)', signal: 'BLU — CKP (+)', function: 'Sinyal Induktif Poros Engkol CKP (+) ke ECM (> 0.5 V AC saat Cranking)' }
+              { pin: 'GND BLOK (Pin 1)', signal: 'BLK · SHIELD', function: 'Pelindung Shield Anti-Noise Elektromagnetik ke Massa Blok #3 (< 1 Ω)' },
+              { pin: 'C37-36 (Pin 2)', signal: 'PNK · CKP (-)', function: 'Sinyal Induktif Poros Engkol CKP (−) ke ECM (Tahanan Pin 2↔3: 1.68–2.52 kΩ)' },
+              { pin: 'C37-51 (Pin 3)', signal: 'BLU · CKP (+)', function: 'Sinyal Induktif Poros Engkol CKP (+) ke ECM (> 0.5 V AC saat Cranking)' }
             ],
         step_by_step_repair: [
           '1. Periksa soket 3-pin sensor CKP/CMP dari rembesan oli mesin atau kabel yang getas.',
@@ -877,15 +877,15 @@
           { parameter: 'Suhu ECT Aktivasi Kipas Low-Speed (Bab 1A-233)', normal_range: 'ON ≥ 97.5°C / OFF ≤ 93.0°C', unit: '°C' }
         ],
         wiring_pinout: [
-          { pin: 'IG1-FUSE (Koil +)', signal: 'BLK/WHT — Suplai +12V IG1 ke 3 Koil Relay Kipas', function: 'Suplai +10–14 V IG ON ke kumparan Relay Kipas No.1, No.2 & No.3 (Bab 1A-15 Item 46–48)' },
-          { pin: 'E23-46 (Relay #1)', signal: 'RED/BLK — Kontrol Massa Relay Kipas No.1 (Low)', function: 'Output kendali ground ECM ke koil Relay Kipas No.1 (10–14 V OFF, <1 V ON)' },
-          { pin: 'E23-47 (Relay #2)', signal: 'RED — Kontrol Massa Relay Kipas No.2 (High)', function: 'Output kendali ground ECM ke koil Relay Kipas No.2 (High Speed / A/C)' },
-          { pin: 'E23-48 (Relay #3)', signal: 'RED/YEL — Kontrol Massa Relay Kipas No.3 (Sub)', function: 'Output kendali ground ECM ke koil Relay Kipas No.3 (Sub Fan / A/C)' }
+          { pin: 'IG1-FUSE (Koil +)', signal: 'BLK/WHT · Suplai +12V IG1 ke 3 Koil Relay Kipas', function: 'Suplai +10–14 V IG ON ke kumparan Relay Kipas No.1, No.2 & No.3 (Bab 1A-15 Item 46–48)' },
+          { pin: 'E23-46 (Relay #1)', signal: 'RED/BLK · Kontrol Massa Relay Kipas No.1 (Low)', function: 'Output kendali ground ECM ke koil Relay Kipas No.1 (10–14 V OFF, <1 V ON)' },
+          { pin: 'E23-47 (Relay #2)', signal: 'RED · Kontrol Massa Relay Kipas No.2 (High)', function: 'Output kendali ground ECM ke koil Relay Kipas No.2 (High Speed / A/C)' },
+          { pin: 'E23-48 (Relay #3)', signal: 'RED/YEL · Kontrol Massa Relay Kipas No.3 (Sub)', function: 'Output kendali ground ECM ke koil Relay Kipas No.3 (Sub Fan / A/C)' }
         ],
         step_by_step_repair: [
           '1. Buka tutup Fuse & Relay Box di ruang mesin, periksa sekering utama Cooling Fan (30A/40A) dan sekering IG koil relay dari putus atau kaki gosong.',
           '2. Cabut Relay Kipas Radiator No. 1, ukur tahanan kumparan koil relay (terminal 85-86: normal 60 - 120 Ohm), lalu uji beri tegangan 12V untuk memastikan kontak 30-87 terhubung (< 0.5 Ohm).',
-          `3. Kunci kontak ON (mesin mati, AC OFF): ukur tegangan pada jalur kabel ${fanWire} (terminal ECM ${fanPin}) terhadap massa bodi — harus terbaca 10 - 14 V. Jika 0 V, jalur koil relay atau kabel ${fanWire} putus.`,
+          `3. Kunci kontak ON (mesin mati, AC OFF): ukur tegangan pada jalur kabel ${fanWire} (terminal ECM ${fanPin}) terhadap massa bodi · harus terbaca 10 - 14 V. Jika 0 V, jalur koil relay atau kabel ${fanWire} putus.`,
           '4. Uji langsung motor kipas radiator dengan memberi suplai 12V & massa sesaat pada konektor 2-pin motor kipas: pastikan kipas berputar kencang tanpa bunyi kasar (sikat karbon motor tidak habis).'
         ],
         relearn_reset_steps: [
@@ -1033,7 +1033,7 @@
         const [wColor, wFunc] = pinMap[pCode];
         out.push({
           pin: `${pCode} (Pin ${i + 1})`,
-          signal: `${wColor} — ${wFunc.slice(0, 42)}`,
+          signal: `${wColor} · ${wFunc.slice(0, 42)}`,
           function: wFunc
         });
       }
@@ -1052,7 +1052,7 @@
     if (specialist.system_category !== 'Umum') {
       if (primary.system && primary.system.includes('Vol ')) {
         const docTag = catEntry && catEntry.suzuki_doc_id ? ` [ID: ${catEntry.suzuki_doc_id}]` : '';
-        specialist.manual_book_section = `Buku Pedoman Resmi: ${primary.system}${docTag} — Kode DTC ${dtcStr}`;
+        specialist.manual_book_section = `Buku Pedoman Resmi: ${primary.system}${docTag} · Kode DTC ${dtcStr}`;
       }
       if (dtcEntries.length > 1) {
         const multiDesc = dtcEntries.map((d) => `${d.code} (${d.description_id})`).join('; ');
@@ -1101,8 +1101,8 @@
     }
     if (pinouts.length === 0) {
       pinouts = [
-        { pin: 'E23-01 (Pin 1)', signal: 'BLU/BLK — Main Power Supply', function: 'Suplai tegangan utama 10-14V IG ON dari Main Relay' },
-        { pin: 'C37-57 (Pin 2)', signal: 'GRY/GRN — Main Sensor Ground', function: 'Jalur massa referensi sensor/aktuator (< 0.3V)' }
+        { pin: 'E23-01 (Pin 1)', signal: 'BLU/BLK · Main Power Supply', function: 'Suplai tegangan utama 10-14V IG ON dari Main Relay' },
+        { pin: 'C37-57 (Pin 2)', signal: 'GRY/GRN · Main Sensor Ground', function: 'Jalur massa referensi sensor/aktuator (< 0.3V)' }
       ];
     }
 
@@ -1465,7 +1465,7 @@
 
     const topMatch = scoredItems[0] || null;
     const topHeadline = topMatch
-      ? `${topMatch.final_diagnosis} — ${topMatch.total_score}% (${topMatch.category_label}), referensi ${topMatch.case_code}, sistem ${topMatch.system_category}`
+      ? `${topMatch.final_diagnosis} · ${topMatch.total_score}% (${topMatch.category_label}), referensi ${topMatch.case_code}, sistem ${topMatch.system_category}`
       : 'Tidak ada kasus yang cocok';
     const directAdvice = (topMatch && topMatch.manual_advice)
       ? { ...topMatch.manual_advice }

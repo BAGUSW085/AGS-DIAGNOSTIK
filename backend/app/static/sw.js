@@ -1,7 +1,11 @@
-const CACHE_NAME = 'agos-smart-diagnostik-v2.3.1';
+const CACHE_NAME = 'agos-smart-diagnostik-v2.3.1-ui2';
 const CORE_ASSETS = [
   '/',
   '/manifest.json',
+  '/static/css/app.css',
+  '/static/css/fontawesome.min.css',
+  '/static/js/jb420-wiring-atlas.js',
+  '/static/js/jb420-cockpit-ui.js',
   '/static/icon-192.png',
   '/static/icon-512.png'
 ];
