@@ -15,35 +15,39 @@
   </script>
   <style>
     :root {
-      --bg: #0b0f17;
-      --surface: #111827;
-      --surface-2: #080c13;
-      --border: #263244;
-      --text: #f1f5f9;
-      --text-sec: #cbd5e1;
-      --muted: #94a3b8;
-      --primary: #0369a1;
-      --primary-hover: #075985;
-      --focus: #38bdf8;
-      --accent: #fbbf24;
-      --accent-ink: #020617;
+      /* KONSEP 1: INDUSTRIAL DARK TOOL */
+      --bg: #0c1017;
+      --surface: #151b26;
+      --surface-2: #080b10;
+      --border: #293548;
+      --text: #f3f4f6;
+      --text-sec: #d1d5db;
+      --muted: #9ca3af;
+      --primary: #f59e0b;
+      --primary-hover: #fbbf24;
+      --primary-fg: #0c1017;
+      --focus: #fbbf24;
+      --accent: #f59e0b;
+      --accent-ink: #0c1017;
       --danger: #be123c;
-      --success: #047857;
+      --success: #4ade80;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
     html.agos-light {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --border: #cbd5e1;
-      --text: #0f172a;
-      --text-sec: #334155;
-      --muted: #475569;
-      --primary: #0369a1;
-      --primary-hover: #075985;
-      --focus: #0369a1;
-      --accent: #f59e0b;
-      --accent-ink: #020617;
+      /* KONSEP 3: OEM SERVICE MANUAL MODERN */
+      --bg: #f7f4ec;
+      --surface: #fffdf8;
+      --surface-2: #f0ece1;
+      --border: #d6d3cb;
+      --text: #1c1917;
+      --text-sec: #292524;
+      --muted: #57534e;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-fg: #ffffff;
+      --focus: #0f766e;
+      --accent: #fef08a;
+      --accent-ink: #713f12;
       color-scheme: light;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -70,30 +74,31 @@
       background: var(--surface); border-bottom: 1px solid var(--border);
       flex-shrink: 0;
     }
+    html.agos-light .topbar { border-bottom: 2px solid #1c1917; }
     .topbar-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .brand-pill {
-      padding: 5px 10px; border-radius: 4px; font-weight: 800; font-size: 12px;
-      background: var(--primary); color: #fff; letter-spacing: 0.2px;
+      padding: 5px 10px; border-radius: 3px; font-weight: 800; font-size: 12px;
+      background: var(--primary); color: var(--primary-fg); letter-spacing: 0.2px;
       font-family: Consolas, "Roboto Mono", ui-monospace, monospace;
       font-variant-numeric: tabular-nums;
       margin: 0;
     }
     .btn {
-      padding: 6px 10px; min-height: 34px; border-radius: 6px; border: 1px solid var(--border);
+      padding: 6px 10px; min-height: 34px; border-radius: 4px; border: 1px solid var(--border);
       background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 600;
       cursor: pointer; transition: background 0.15s, border-color 0.15s;
       text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
     }
     .btn:hover { background: var(--border); }
-    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); font-weight: 700; }
     .btn-primary:hover { background: var(--primary-hover); }
-    .btn-amber { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
-    .btn-amber:hover { background: #f59e0b; }
-    .btn-active { background: var(--primary); border-color: var(--focus); color: #fff; }
+    .btn-amber { background: var(--accent); border-color: #a16207; color: var(--accent-ink); font-weight: 700; }
+    .btn-amber:hover { filter: brightness(0.96); }
+    .btn-active { background: var(--primary); border-color: var(--focus); color: var(--primary-fg); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+    .segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
     .segmented button { border: none; border-radius: 0; padding: 6px 10px; min-height: 34px; font-size: 12px; font-weight: 600; cursor: pointer; background: var(--surface-2); color: var(--muted); }
-    .segmented button.active { background: var(--primary); color: #fff; }
+    .segmented button.active { background: var(--primary); color: var(--primary-fg); font-weight: 700; }
 
     select, input[type="text"] {
       padding: 6px 8px; min-height: 34px; border-radius: 6px; border: 1px solid var(--border);
@@ -126,8 +131,9 @@
       border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
       cursor: pointer; white-space: nowrap;
     }
-    .step-pill.done { background: #1e3a8a; border-color: #3b82f6; color: #dbeafe; }
-    .step-pill.active { background: var(--primary); border-color: #60a5fa; color: #fff; }
+    .step-pill.done { background: #1e2736; border-color: #fbbf24; color: #fde68a; }
+    .step-pill.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); font-weight: 700; }
+    html.agos-light .step-pill.done { background: #ccfbf1; border-color: #0f766e; color: #115e59; }
 
     #ewd-viewport {
       flex: 1; position: relative; overflow: hidden; background: #ffffff;
@@ -283,19 +289,21 @@
     .safety-hv {
       background: rgba(190,18,60,0.22); border: 1px solid rgba(244,63,94,0.75); color: #fecdd3;
     }
-    html.agos-light .safety-ohm { background: #fef3c7; border-color: #d97706; color: #92400e; }
-    html.agos-light .safety-hv { background: #ffe4e6; border-color: #be123c; color: #9f1239; }
-    html.agos-light .stage-title, html.agos-light .wire-card-top, html.agos-light .as-val { color: #0f172a; }
-    html.agos-light .func-text, html.agos-light .dir-box { color: #334155; }
-    html.agos-light .as-lbl, html.agos-light .as-val.mono { color: #92400e; }
-    html.agos-light .note-box, html.agos-light .handoff-box { background: #e0f2fe; border-color: #0369a1; color: #0c4a6e; }
-    html.agos-light .mode-hint-bar { background: #e0f2fe; border-bottom-color: #7dd3fc; color: #0c4a6e; }
-    html.agos-light .color-pill { background: #e2e8f0; border-color: #94a3b8; color: #0f172a; }
-    html.agos-light .cat-POWER { background: #ffe4e6; color: #9f1239; border-color: #fb7185; }
-    html.agos-light .cat-INPUT { background: #e0f2fe; color: #0369a1; border-color: #38bdf8; }
-    html.agos-light .cat-OUTPUT { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
-    html.agos-light .cat-FEEDBACK { background: #e0f2fe; color: #075985; border-color: #7dd3fc; }
-    html.agos-light .cat-GROUND { background: #e2e8f0; color: #334155; border-color: #94a3b8; }
+    html.agos-light .safety-ohm { background: #fef08a; border-color: #a16207; color: #713f12; }
+    html.agos-light .safety-hv { background: #fee2e2; border-color: #dc2626; color: #991b1b; }
+    html.agos-light .stage-title, html.agos-light .wire-card-top, html.agos-light .as-val { color: #1c1917; }
+    html.agos-light .func-text, html.agos-light .dir-box { color: #292524; }
+    html.agos-light .anti-salah { background: #fef08a; border-color: #a16207; border-left: 3px solid #713f12; }
+    html.agos-light .as-lbl, html.agos-light .as-val.mono { color: #713f12; }
+    html.agos-light .note-box, html.agos-light .handoff-box { background: #ccfbf1; border-color: #0f766e; color: #115e59; }
+    html.agos-light .mode-hint-bar { background: #f0ece1; border-bottom-color: #d6d3cb; color: #1c1917; }
+    html.agos-light .color-pill { background: #f0ece1; border-color: #a8a29e; color: #1c1917; }
+    html.agos-light .cat-POWER { background: #fee2e2; color: #991b1b; border-color: #dc2626; }
+    html.agos-light .cat-INPUT { background: #ccfbf1; color: #115e59; border-color: #0f766e; }
+    html.agos-light .cat-OUTPUT { background: #fef08a; color: #713f12; border-color: #a16207; }
+    html.agos-light .cat-FEEDBACK { background: #ccfbf1; color: #115e59; border-color: #0f766e; }
+    html.agos-light .cat-GROUND { background: #e7e5e4; color: #292524; border-color: #a8a29e; }
+    #insp-stage-badge { background: var(--primary) !important; color: var(--primary-fg) !important; }
 
     /* Mode Tooltip Strip & Deep-link Chip */
     .mode-hint-bar {
@@ -390,7 +398,7 @@
     <header class="topbar">
       <div class="topbar-group">
         <a href="index.html" class="btn" title="Kembali ke Dashboard Utama AGOS">← Dashboard</a>
-        <h1 class="brand-pill">AGOS WIRING VIEWER v2.3.1</h1>
+        <h1 class="brand-pill">SEC 1A · AGOS WIRING v2.3.1</h1>
         <div class="segmented" role="tablist" aria-label="Mode Penampil Wiring">
           <button type="button" id="mode-btn-chains" class="active" onclick="switchAppMode('chains')">1. Alur Sinyal Berantai</button>
           <button type="button" id="mode-btn-toyota" onclick="switchAppMode('toyota')">2. Diagram Vektor OEM (.svgz · BYOD)</button>
@@ -609,7 +617,7 @@
       const isLight = document.documentElement.classList.contains('agos-light');
       const btn = document.getElementById('btn-ewd-theme');
       if (btn) {
-        btn.textContent = isLight ? 'Mode Gelap' : 'Mode Terang';
+        btn.textContent = isLight ? 'Industrial Gelap' : 'Manual OEM';
         btn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
       }
     }

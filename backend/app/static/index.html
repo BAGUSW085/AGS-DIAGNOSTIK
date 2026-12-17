@@ -44,17 +44,17 @@
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">AGOS DIAGNOSTIK</h1>
-              <span class="hidden xs:inline text-xs px-1.5 py-0.5 rounded bg-[#080c13] text-cyan-300 border border-slate-700 font-mono font-semibold shrink-0">v2.3.1 · JB420</span>
+              <span class="hidden xs:inline text-xs px-1.5 py-0.5 rounded bg-[#080c13] text-amber-300 border border-slate-700 font-mono font-bold shrink-0">SEC 1A · v2.3.1 · JB420</span>
             </div>
-            <p class="text-xs text-slate-400 truncate hidden md:block">Instrumen Diagnosa 3-Pilar · Suzuki Grand Vitara JB420 (2.0L J20A) &amp; Weighted CBR</p>
+            <p class="text-xs text-slate-400 truncate hidden md:block">Industrial Bench &amp; Manual OEM 3-Pilar · Suzuki Grand Vitara JB420 (2.0L J20A) &amp; Weighted CBR</p>
           </div>
         </div>
 
-        <!-- ACTION CLUSTER: MODE TERANG/GELAP + TEKS BESAR A+ + ORIENTASI + STATUS ENGINE -->
+        <!-- ACTION CLUSTER: SAKELAR INDUSTRIAL GELAP / MANUAL OEM TERANG + A+ + ORIENTASI + STATUS -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <button type="button" id="btn-toggle-theme" onclick="toggleWorkshopTheme()" class="flex items-center gap-1.5 text-xs font-semibold text-slate-200 bg-[#080c13] hover:bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-md shrink-0 active:scale-95 transition whitespace-nowrap" title="Ganti antara Mode Gelap Kolong Mobil dan Mode Terang Bengkel" aria-label="Ganti tema Gelap atau Terang">
-            <i id="icon-theme-mode" class="fa-solid fa-sun text-amber-400" aria-hidden="true"></i>
-            <span id="label-theme-mode" class="hidden sm:inline">Mode Terang</span>
+          <button type="button" id="btn-toggle-theme" onclick="toggleWorkshopTheme()" class="flex items-center gap-1.5 text-xs font-semibold text-slate-200 bg-[#080c13] hover:bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-md shrink-0 active:scale-95 transition whitespace-nowrap" title="Pindah antara Industrial Dark Tool (Kolong Mobil) dan OEM Service Manual (Kertas Terang)" aria-label="Ganti antara Industrial Gelap dan Manual OEM Terang">
+            <i id="icon-theme-mode" class="fa-solid fa-book-open text-amber-400" aria-hidden="true"></i>
+            <span id="label-theme-mode" class="hidden sm:inline">Manual OEM</span>
           </button>
           <button type="button" id="btn-toggle-senior-text" onclick="toggleSeniorTextMode()" class="flex items-center gap-1 text-xs font-bold text-amber-300 bg-amber-950/70 hover:bg-amber-900/80 border border-amber-500/60 px-2.5 py-1.5 rounded-md shrink-0 active:scale-95 transition whitespace-nowrap" title="Perbesar ukuran teks untuk kemudahan baca mekanik senior" aria-label="Perbesar ukuran teks">
             <i class="fa-solid fa-magnifying-glass-plus text-amber-400" aria-hidden="true"></i>
@@ -9683,10 +9683,10 @@
       const label = document.getElementById('label-theme-mode');
       const btn = document.getElementById('btn-toggle-theme');
       if (icon) {
-        icon.className = isLight ? 'fa-solid fa-moon text-brand-600' : 'fa-solid fa-sun text-amber-400';
+        icon.className = isLight ? 'fa-solid fa-moon text-brand-400' : 'fa-solid fa-book-open text-amber-400';
       }
       if (label) {
-        label.textContent = isLight ? 'Mode Gelap' : 'Mode Terang';
+        label.textContent = isLight ? 'Industrial Gelap' : 'Manual OEM';
       }
       if (btn) {
         btn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
