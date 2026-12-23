@@ -1,6 +1,6 @@
 {
-  "version": "3.0.0-f2",
+  "version": "3.0.0-f3",
   "build": "2026-12-23",
-  "cache_name": "agos-pwa-v3.0.0-f2",
-  "notes": "Web PWA statis 1 sumber (Vercel + cangkang Capacitor), Service Worker cache offline penuh, dan auto-update aman tanpa menimpa data kasus."
+  "cache_name": "agos-pwa-v3.0.0-f3",
+  "notes": "Desain ulang menu & tampilan v3.0: token tema tunggal (theme.css), pencarian global Multi-DTC + riwayat, nav bawah 3 pilar / rail kiri tablet, dan Pengaturan terpusat."
 }

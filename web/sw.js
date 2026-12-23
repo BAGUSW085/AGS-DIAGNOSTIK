@@ -7,7 +7,7 @@
  * - Tidak pernah menyentuh localStorage (data kasus bengkel tetap aman saat update).
  */
 
-const CACHE_NAME = 'agos-pwa-v3.0.0-f2';
+const CACHE_NAME = 'agos-pwa-v3.0.0-f3';
 
 const CORE_ASSETS = [
   '/',
@@ -18,6 +18,7 @@ const CORE_ASSETS = [
   '/icon-512.png',
   '/css/app.css',
   '/css/fontawesome.min.css',
+  '/css/theme.css',
   '/webfonts/fa-brands-400.woff2',
   '/webfonts/fa-regular-400.woff2',
   '/webfonts/fa-solid-900.woff2',

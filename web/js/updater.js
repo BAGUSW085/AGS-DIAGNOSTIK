@@ -10,7 +10,7 @@
 (function (global) {
   'use strict';
 
-  const APP_VERSION = '3.0.0-f2';
+  const APP_VERSION = '3.0.0-f3';
   const STORAGE_VERSION_KEY = 'agos_installed_version_v1';
   const BANNER_ID = 'agos-update-banner';
 
@@ -31,6 +31,10 @@
     const el = document.getElementById('server-status-text');
     if (el && text) {
       el.textContent = text;
+    }
+    const st = document.getElementById('settings-status-text');
+    if (st && text) {
+      st.textContent = text;
     }
   }
 

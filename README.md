@@ -50,7 +50,7 @@ python scripts/validate_dtc_data.py
 
 - [x] **Fase 1:** Branch `revolusi`, rapikan `docs/`, hapus POS, Flutter legacy, dan konfigurasi non-Vercel.
 - [x] **Fase 2:** Web PWA statis 1 sumber di `web/` (Service Worker + `version.json` + banner auto-update + deploy statis Vercel).
-- [ ] **Fase 3:** Desain ulang tampilan & menu (bar pencarian atas + navigasi bawah 3 pilar + `theme.css`).
+- [x] **Fase 3:** Desain ulang tampilan & menu (bar pencarian atas Multi-DTC + riwayat, navigasi bawah 3 pilar / rail kiri tablet, `theme.css`, dan Pengaturan terpusat).
 - [ ] **Fase 4:** Modularisasi `index.html` per pilar dan pembersihan kode ganda/legacy.
 - [ ] **Fase 5:** Cangkang APK Capacitor (`server.url`) tersambung web online dengan auto-update.
 - [ ] **Fase 6:** Fitur lanjutan opsional (share WhatsApp bahasa awam, foto kasus, lisensi ringan).

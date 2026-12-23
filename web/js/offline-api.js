@@ -45,7 +45,7 @@
         return makeJsonResponse({
           status: 'healthy',
           service: `Siap Offline · ${summaries.length || 8} Manual`,
-          version: '3.0.0-f2',
+          version: '3.0.0-f3',
           active_manuals_count: summaries.length || 8,
           jb420_catalog_loaded: true
         });

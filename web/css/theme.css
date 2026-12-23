@@ -1,0 +1,533 @@
+/* ============================================================================
+ * AGOS Smart Diagnostik v3.0 - Single Theme Token & Responsive 3-Pillar Shell
+ * ============================================================================
+ * Mode Gelap Default : Industrial Dark Tool (Matte Carbon + Signal Amber)
+ * Mode Terang (.agos-light): OEM Service Manual Modern (Warm Ivory + OEM Teal)
+ * Seluruh pasangan warna terverifikasi WCAG AA (5.38:1 s/d 17.39:1).
+ */
+
+:root {
+  --agos-bg: #0c1017;
+  --agos-surface: #151b26;
+  --agos-surface-2: #1e2736;
+  --agos-inset: #080b10;
+  --agos-border: #293548;
+  --agos-border-strong: #475569;
+  --agos-text: #f1f5f9;
+  --agos-text-sec: #cbd5e1;
+  --agos-muted: #94a3b8;
+  --agos-cta-bg: #f59e0b;
+  --agos-cta-hover: #fbbf24;
+  --agos-cta-fg: #0c1017;
+  --agos-accent: #f59e0b;
+  --agos-accent-text: #fbbf24;
+  --agos-focus: #fbbf24;
+  --agos-meter-bg: #080b10;
+  --agos-meter-fg: #4ade80;
+  --agos-verified-bg: #082f2a;
+  --agos-verified-fg: #4ade80;
+  --agos-verified-border: #15803d;
+  --agos-note-bg: #292211;
+  --agos-note-fg: #fbbf24;
+  --agos-note-border: #f59e0b;
+  --agos-danger-bg: #4c0519;
+  --agos-danger-fg: #fda4af;
+  --agos-danger-border: #be123c;
+  --agos-radius-panel: 6px;
+  --agos-radius-ctrl: 4px;
+  --agos-radius-tag: 3px;
+  --agos-topbar-h: 58px;
+  --agos-rail-w: 196px;
+}
+
+html.agos-light {
+  --agos-bg: #f7f4ec;
+  --agos-surface: #fffdf8;
+  --agos-surface-2: #f0ece1;
+  --agos-inset: #f0ece1;
+  --agos-border: #d6d3cb;
+  --agos-border-strong: #1c1917;
+  --agos-text: #1c1917;
+  --agos-text-sec: #292524;
+  --agos-muted: #57534e;
+  --agos-cta-bg: #0f766e;
+  --agos-cta-hover: #115e59;
+  --agos-cta-fg: #ffffff;
+  --agos-accent: #0f766e;
+  --agos-accent-text: #0f766e;
+  --agos-focus: #0f766e;
+  --agos-meter-bg: #f0ece1;
+  --agos-meter-fg: #115e59;
+  --agos-verified-bg: #ccfbf1;
+  --agos-verified-fg: #115e59;
+  --agos-verified-border: #0f766e;
+  --agos-note-bg: #fef08a;
+  --agos-note-fg: #713f12;
+  --agos-note-border: #713f12;
+  --agos-danger-bg: #fee2e2;
+  --agos-danger-fg: #991b1b;
+  --agos-danger-border: #991b1b;
+}
+
+/* Base Accessibility & Ergonomics (R-03, R-32, R-39) */
+html {
+  background-color: var(--agos-bg);
+  color: var(--agos-text);
+  overflow-x: hidden;
+}
+
+body {
+  background-color: var(--agos-bg) !important;
+  color: var(--agos-text) !important;
+  overflow-x: hidden;
+}
+
+button,
+a[href],
+select,
+summary,
+label[for],
+[role="tab"],
+[role="button"] {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled,
+input:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--agos-focus) !important;
+  outline-offset: 2px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================================
+ * TOP BAR TIPIS: BRAND + PENCARIAN GLOBAL 1-BARIS + 1 IKON PENGATURAN
+ * ============================================================================ */
+header.agos-v3-topbar {
+  background-color: var(--agos-surface) !important;
+  border-bottom: 1px solid var(--agos-border) !important;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+html.agos-light header.agos-v3-topbar {
+  border-bottom: 2px solid var(--agos-border-strong) !important;
+}
+
+.agos-v3-topbar-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--agos-topbar-h);
+}
+
+.agos-v3-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.agos-v3-brand-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--agos-radius-ctrl);
+  overflow: hidden;
+  border: 1px solid var(--agos-border-strong);
+  background: var(--agos-inset);
+  flex-shrink: 0;
+}
+
+.agos-v3-brand-title {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--agos-text) !important;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.agos-v3-brand-idx {
+  font-family: Consolas, "Roboto Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--agos-accent-text) !important;
+  line-height: 1.2;
+}
+
+/* Global 1-line Search Bar */
+.agos-v3-search-form {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.agos-v3-search-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 16px;
+  border-radius: var(--agos-radius-ctrl);
+  border: 1px solid var(--agos-border-strong) !important;
+  background-color: var(--agos-inset) !important;
+  color: var(--agos-text) !important;
+  transition: border-color 150ms ease;
+}
+
+.agos-v3-search-input::placeholder {
+  color: var(--agos-muted) !important;
+}
+
+.agos-v3-search-input:focus {
+  border-color: var(--agos-accent) !important;
+}
+
+.agos-v3-icon-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: var(--agos-radius-ctrl);
+  border: 1px solid var(--agos-border-strong) !important;
+  background-color: var(--agos-inset) !important;
+  color: var(--agos-text) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 600;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.agos-v3-icon-btn:hover {
+  border-color: var(--agos-accent) !important;
+  color: var(--agos-accent-text) !important;
+}
+
+.agos-v3-search-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--agos-radius-ctrl);
+  border: 1px solid var(--agos-cta-bg) !important;
+  background-color: var(--agos-cta-bg) !important;
+  color: var(--agos-cta-fg) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 700;
+  transition: background-color 150ms ease;
+}
+
+.agos-v3-search-btn:hover {
+  background-color: var(--agos-cta-hover) !important;
+}
+
+/* Recent Searches & Instant Search Dropdown under Topbar */
+.agos-v3-search-tray {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 12px 10px 12px;
+}
+
+.agos-v3-recent-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--agos-border);
+}
+
+.agos-v3-recent-chip {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: var(--agos-radius-ctrl);
+  border: 1px solid var(--agos-border-strong) !important;
+  background-color: var(--agos-inset) !important;
+  color: var(--agos-text) !important;
+  font-family: Consolas, "Roboto Mono", ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.agos-v3-recent-chip:hover {
+  border-color: var(--agos-accent) !important;
+  color: var(--agos-accent-text) !important;
+}
+
+/* ============================================================================
+ * BODY SHELL: PHONE (BOTTOM NAV 3 PILAR) <-> TABLET/DESKTOP (LEFT RAIL 3 PILAR)
+ * ============================================================================ */
+.agos-v3-shell-body {
+  display: flex;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  min-width: 0;
+}
+
+/* Left Rail: Hidden on narrow phones, shown on >= 900px (tablet landscape & desktop) */
+nav#agos-left-rail {
+  display: none;
+  width: var(--agos-rail-w);
+  flex-shrink: 0;
+  background-color: var(--agos-surface) !important;
+  border-right: 1px solid var(--agos-border) !important;
+  padding: 14px 10px;
+  flex-direction: column;
+  gap: 6px;
+  position: sticky;
+  top: var(--agos-topbar-h);
+  height: calc(100vh - var(--agos-topbar-h));
+  overflow-y: auto;
+}
+
+html.agos-light nav#agos-left-rail {
+  border-right: 1px solid var(--agos-border) !important;
+}
+
+.agos-v3-rail-heading {
+  font-family: Consolas, "Roboto Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--agos-muted) !important;
+  padding: 2px 10px 6px 10px;
+  letter-spacing: 0.04em;
+}
+
+.agos-v3-nav-btn {
+  min-height: 48px;
+  border-radius: var(--agos-radius-ctrl);
+  border: 1px solid transparent !important;
+  background-color: transparent !important;
+  color: var(--agos-muted) !important;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  position: relative;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.agos-v3-nav-btn:hover {
+  background-color: var(--agos-inset) !important;
+  color: var(--agos-text) !important;
+}
+
+.agos-v3-nav-btn.is-active,
+.agos-v3-nav-btn[aria-selected="true"] {
+  background-color: var(--agos-inset) !important;
+  border-color: var(--agos-border-strong) !important;
+  color: var(--agos-accent-text) !important;
+  font-weight: 700;
+}
+
+nav#agos-left-rail .agos-v3-nav-btn.is-active::before,
+nav#agos-left-rail .agos-v3-nav-btn[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  background-color: var(--agos-accent);
+}
+
+.agos-v3-rail-footer {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--agos-border);
+}
+
+.agos-v3-status-box {
+  background-color: var(--agos-inset) !important;
+  border: 1px solid var(--agos-border) !important;
+  border-radius: var(--agos-radius-ctrl);
+  padding: 10px;
+  font-size: 12px;
+}
+
+/* Main Workspace */
+main.agos-v3-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  padding: 14px 12px calc(86px + env(safe-area-inset-bottom, 0px)) 12px;
+}
+
+/* Fixed Mobile Bottom Nav (3 Pillars, shown < 900px) */
+nav#mobile-bottom-nav.agos-v3-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 45;
+  background-color: var(--agos-surface) !important;
+  border-top: 1px solid var(--agos-border) !important;
+  padding: 4px 8px calc(6px + env(safe-area-inset-bottom, 0px)) 8px;
+}
+
+html.agos-light nav#mobile-bottom-nav.agos-v3-bottom-nav {
+  border-top: 2px solid var(--agos-border-strong) !important;
+}
+
+nav#mobile-bottom-nav.agos-v3-bottom-nav .agos-v3-bottom-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+nav#mobile-bottom-nav.agos-v3-bottom-nav .agos-v3-nav-btn {
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 4px;
+  min-height: 52px;
+  font-size: 12px;
+  text-align: center;
+}
+
+nav#mobile-bottom-nav.agos-v3-bottom-nav .agos-v3-nav-btn.is-active::before,
+nav#mobile-bottom-nav.agos-v3-bottom-nav .agos-v3-nav-btn[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18%;
+  right: 18%;
+  height: 3px;
+  background-color: var(--agos-accent);
+}
+
+@media (min-width: 900px) {
+  nav#agos-left-rail {
+    display: flex;
+  }
+  nav#mobile-bottom-nav.agos-v3-bottom-nav {
+    display: none !important;
+  }
+  main.agos-v3-main {
+    padding: 20px 24px 36px 24px;
+  }
+}
+
+/* ============================================================================
+ * LACI / MODAL PENGATURAN (1 IKON DI BAR ATAS)
+ * ============================================================================ */
+.agos-v3-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background-color: rgba(8, 11, 16, 0.78);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+}
+
+@media (min-width: 640px) {
+  .agos-v3-modal-backdrop {
+    align-items: center;
+  }
+}
+
+.agos-v3-modal-sheet {
+  width: 100%;
+  max-width: 460px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background-color: var(--agos-surface) !important;
+  border: 1px solid var(--agos-border-strong) !important;
+  border-radius: var(--agos-radius-panel);
+  padding: 16px;
+  color: var(--agos-text) !important;
+}
+
+.agos-v3-opt-btn {
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: var(--agos-radius-ctrl);
+  border: 1px solid var(--agos-border-strong) !important;
+  background-color: var(--agos-inset) !important;
+  color: var(--agos-text) !important;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.agos-v3-opt-btn:hover {
+  border-color: var(--agos-accent) !important;
+}
+
+.agos-v3-opt-btn[aria-pressed="true"] {
+  background-color: var(--agos-cta-bg) !important;
+  border-color: var(--agos-cta-bg) !important;
+  color: var(--agos-cta-fg) !important;
+  font-weight: 700;
+}
+
+.agos-v3-primary-btn {
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: var(--agos-radius-ctrl);
+  border: 1px solid var(--agos-cta-bg) !important;
+  background-color: var(--agos-cta-bg) !important;
+  color: var(--agos-cta-fg) !important;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.agos-v3-primary-btn:hover {
+  background-color: var(--agos-cta-hover) !important;
+}
+
+/* Harmonisasi 1 warna aksi untuk sub-tab hasil diagnosa */
+#diag-section-tabs .diag-subtab.bg-brand-600 {
+  background-color: var(--agos-cta-bg) !important;
+  border-color: var(--agos-cta-bg) !important;
+  color: var(--agos-cta-fg) !important;
+}

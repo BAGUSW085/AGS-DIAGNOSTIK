@@ -12,13 +12,16 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   <title>AGOS Smart Diagnostik | Asisten Diagnosa ECU, DTC &amp; Wiring OEM</title>
-  <!-- Compiled Local Stylesheet & Local Font Awesome (100% Zero-CDN, Identik Web & APK Offline) -->
-    <link rel="stylesheet" href="css/app.css">
+  <!-- Compiled Local Stylesheet, Single Theme Token & Local Font Awesome (100% Zero-CDN) -->
+  <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/fontawesome.min.css">
+  <link rel="stylesheet" href="css/theme.css">
   <script>
     (function () {
       try {
-        if (localStorage.getItem('agos_theme') === 'light') {
+        const pref = localStorage.getItem('agos_theme') || 'dark';
+        const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        if (pref === 'light' || (pref === 'auto' && prefersLight)) {
           document.documentElement.classList.add('agos-light');
         }
         if (localStorage.getItem('agosSeniorText') === '1') {
@@ -28,64 +31,85 @@
     })();
   </script>
 </head>
-<body class="bg-[#0b0f17] text-slate-100 min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col">
 
-  <!-- TOP APPBAR & DESKTOP NAVIGATION HEADER (WORKSHOP DIAGNOSTIC INSTRUMENT · 3 PILAR) -->
-  <header class="bg-[#111827] border-b border-slate-700 sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-      <!-- ROW 1: BRAND LOGO + TITLE + ACTION CLUSTER (BERSIH & TANPA TERPOTONG) -->
-      <div class="agos-header-row h-14 sm:h-15 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-md overflow-hidden border border-slate-700 bg-[#080c13] flex items-center justify-center shrink-0">
-            <img src="icon-192.png" alt="Logo AGOS Smart Diagnostik" width="36" height="36" fetchpriority="high" class="w-full h-full object-cover">
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">AGOS DIAGNOSTIK</h1>
-              <span class="hidden xs:inline text-xs px-1.5 py-0.5 rounded bg-[#080c13] text-amber-300 border border-slate-700 font-mono font-bold shrink-0">SEC 1A · v3.0</span>
-            </div>
-            <p class="text-xs text-slate-400 truncate hidden lg:block">Bench &amp; Manual OEM 3-Pilar · Grand Vitara JB420 (J20A) &amp; Weighted CBR</p>
-          </div>
+  <!-- BAR ATAS TIPIS: LOGO + PENCARIAN GLOBAL 1-BARIS MULTI-DTC + 1 IKON PENGATURAN -->
+  <header class="agos-v3-topbar">
+    <div class="agos-v3-topbar-inner">
+      <div class="agos-v3-brand">
+        <div class="agos-v3-brand-logo">
+          <img src="icon-192.png" alt="Logo AGOS Smart Diagnostik" width="36" height="36" fetchpriority="high" class="w-full h-full object-cover">
         </div>
-
-        <!-- ACTION CLUSTER: SAKELAR INDUSTRIAL GELAP / MANUAL OEM + A+ + ORIENTASI + STATUS -->
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" id="btn-toggle-theme" onclick="toggleWorkshopTheme()" class="flex items-center gap-1.5 text-xs font-semibold text-slate-200 bg-[#080c13] hover:bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-md shrink-0 active:scale-95 transition whitespace-nowrap" title="Pindah antara Industrial Dark Tool (Kolong Mobil) dan OEM Service Manual (Kertas Terang)" aria-label="Ganti antara Industrial Gelap dan Manual OEM Terang">
-            <i id="icon-theme-mode" class="fa-solid fa-book-open text-amber-400" aria-hidden="true"></i>
-            <span id="label-theme-mode" class="hidden sm:inline">Manual OEM</span>
-          </button>
-          <button type="button" id="btn-toggle-senior-text" onclick="toggleSeniorTextMode()" class="flex items-center gap-1 text-xs font-bold text-amber-300 bg-amber-950/70 hover:bg-amber-900/80 border border-amber-500/60 px-2.5 py-1.5 rounded-md shrink-0 active:scale-95 transition whitespace-nowrap" title="Perbesar ukuran teks untuk kemudahan baca mekanik senior" aria-label="Perbesar ukuran teks">
-            <i class="fa-solid fa-magnifying-glass-plus text-amber-400" aria-hidden="true"></i>
-            <span id="label-senior-text">A+</span><span class="hidden md:inline"> Teks</span>
-          </button>
-          <button type="button" id="btn-toggle-orientation" onclick="toggleAppOrientation()" class="flex items-center gap-1.5 text-xs font-semibold text-cyan-300 bg-[#080c13] hover:bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-md shrink-0 active:scale-95 transition whitespace-nowrap" title="Putar layar Horizontal atau Vertikal" aria-label="Putar orientasi layar"><i class="fa-solid fa-mobile-screen-button rotate-90 text-cyan-300" id="icon-orientation" aria-hidden="true"></i><span id="label-orientation" class="hidden sm:inline">Horizontal</span></button>
-          <div class="hidden md:flex items-center gap-1.5 text-xs font-mono text-emerald-300 bg-[#080c13] border border-slate-700 px-2.5 py-1.5 rounded-md shrink-0 max-w-[260px]" role="status" aria-live="polite">
-            <span class="w-2 h-2 rounded-sm bg-emerald-400 shrink-0" aria-hidden="true"></span>
-            <span id="server-status-text" class="font-medium truncate">Engine Siap</span>
-          </div>
+        <div class="min-w-0">
+          <h1 class="agos-v3-brand-title">AGOS</h1>
+          <div class="agos-v3-brand-idx">SEC 1A · v3.0</div>
         </div>
       </div>
 
-      <!-- ROW 2: DESKTOP/TABLET NAVIGATION TABS · 3 PILAR UTAMA -->
-      <nav aria-label="Navigasi Utama 3 Pilar" class="hidden sm:flex items-center gap-2 overflow-x-auto no-scrollbar pb-3">
-        <button type="button" onclick="switchTab('diagnostic')" id="tab-btn-diagnostic" class="nav-tab shrink-0 px-4 py-2 text-xs sm:text-sm font-bold rounded-md text-white bg-brand-600 border border-brand-400 transition flex items-center gap-2 active:scale-95">
-          <i class="fa-solid fa-stethoscope text-xs" aria-hidden="true"></i>
-          <span>1. Diagnosis Cepat</span>
+      <!-- PENCARIAN GLOBAL 1-BARIS (MULTI-DTC, KODE MESIN, GEJALA + RIWAYAT) -->
+      <form id="global-search-form" class="agos-v3-search-form" role="search" aria-label="Pencarian cepat Multi-DTC atau gejala" onsubmit="event.preventDefault(); runExpressSearchInstant(document.getElementById('input-express-search').value, true);">
+        <label for="input-express-search" class="sr-only">Cari kode DTC atau gejala kendaraan</label>
+        <input
+          type="search"
+          id="input-express-search"
+          class="agos-v3-search-input"
+          autocomplete="off"
+          onfocus="toggleGlobalRecentBar(true)"
+          onclick="toggleGlobalRecentBar(true)"
+          oninput="runExpressSearchInstant(this.value)"
+          placeholder="Cari DTC / gejala (mis. P0101 P0116, brebet)..."
+        >
+        <button type="submit" class="agos-v3-search-btn" aria-label="Cari dan analisa sekarang">
+          <i class="fa-solid fa-magnifying-glass text-xs" aria-hidden="true"></i>
+          <span class="hidden sm:inline">Cari</span>
         </button>
-        <button type="button" onclick="switchTab('database')" id="tab-btn-database" class="nav-tab shrink-0 px-4 py-2 text-xs sm:text-sm font-medium rounded-md text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700 transition flex items-center gap-2 active:scale-95">
-          <i class="fa-solid fa-database text-xs text-cyan-300" aria-hidden="true"></i>
-          <span>2. Data Kasus Kemiripan (CBR)</span>
-        </button>
-        <button type="button" onclick="switchTab('manuals')" id="tab-btn-manuals" class="nav-tab shrink-0 px-4 py-2 text-xs sm:text-sm font-medium rounded-md text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700 transition flex items-center gap-2 active:scale-95">
-          <i class="fa-solid fa-diagram-project text-xs text-amber-400" aria-hidden="true"></i>
-          <span>3. Wiring Asli &amp; DTC (JB420)</span>
-        </button>
-      </nav>
+      </form>
+
+      <!-- 1 IKON PENGATURAN (TEMA, TEKS A+, ORIENTASI, UPDATE, EKSPOR) -->
+      <button type="button" id="btn-open-settings" onclick="openSettingsModal()" class="agos-v3-icon-btn" aria-label="Buka Pengaturan" aria-haspopup="dialog" title="Pengaturan tema, teks A+, pembaruan, dan cadangan data">
+        <i class="fa-solid fa-gear text-sm" aria-hidden="true"></i>
+        <span class="hidden md:inline">Pengaturan</span>
+      </button>
+    </div>
+
+    <!-- TRAY RIWAYAT TERAKHIR & DETEKSI INSTAN MULTI-DTC -->
+    <div id="global-search-tray" class="agos-v3-search-tray hidden">
+      <div id="global-recent-bar" class="agos-v3-recent-bar hidden">
+        <span class="text-xs font-bold" style="color:var(--agos-muted);">Terakhir:</span>
+        <div id="global-recent-chips" class="flex flex-wrap items-center gap-1.5"></div>
+        <button type="button" onclick="toggleGlobalRecentBar(false)" class="ml-auto text-xs font-semibold px-2.5 py-1 rounded" style="min-height:36px;color:var(--agos-muted);border:1px solid var(--agos-border);">Tutup</button>
+      </div>
+      <div id="express-search-results" class="hidden space-y-2 pt-2"></div>
     </div>
   </header>
 
-  <!-- MAIN CONTAINER (WITH BOTTOM SAFE PADDING FOR ANDROID BOTTOM NAVIGATION BAR) -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-4 pb-24 sm:py-6">
+  <!-- SHELL UTAMA: RAIL KIRI 3 PILAR (TABLET/DESKTOP >= 900px) + AREA KONTEN -->
+  <div class="agos-v3-shell-body">
+    <nav id="agos-left-rail" aria-label="Navigasi 3 Pilar Utama" role="tablist">
+      <div class="agos-v3-rail-heading">3 PILAR INTI</div>
+      <button type="button" role="tab" aria-selected="true" onclick="switchTab('diagnostic')" id="tab-btn-diagnostic" class="nav-tab agos-v3-nav-btn is-active">
+        <i class="fa-solid fa-stethoscope text-sm" aria-hidden="true"></i>
+        <span>Diagnosa</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" onclick="switchTab('database')" id="tab-btn-database" class="nav-tab agos-v3-nav-btn">
+        <i class="fa-solid fa-database text-sm" aria-hidden="true"></i>
+        <span>Kasus (CBR)</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" onclick="switchTab('manuals')" id="tab-btn-manuals" class="nav-tab agos-v3-nav-btn">
+        <i class="fa-solid fa-diagram-project text-sm" aria-hidden="true"></i>
+        <span>Wiring &amp; DTC</span>
+      </button>
+
+      <div class="agos-v3-rail-footer">
+        <div class="agos-v3-status-box" role="status" aria-live="polite">
+          <div class="font-bold" style="color:var(--agos-text);" id="server-status-text">Siap Offline</div>
+          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);">v3.0.0-f3 · 8 Manual</div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- MAIN CONTAINER (DENGAN PADDING AMAN UNTUK BOTTOM NAV HP) -->
+    <main class="agos-v3-main">
 
     <!-- ============================================================== -->
     <!-- TAB 1: DIAGNOSA BERBOBOT & SARAN MANUAL REPAIR BOOK (UTAMA)     -->
@@ -137,21 +161,7 @@
         </div>
       </details>
 
-      <!-- EXPRESS SEARCH: PENCARIAN KILAT 1 BARIS (FOKUS UTAMA TAB 1) -->
-      <div id="express-search-bar" class="bg-[#111827] border border-brand-600/80 rounded-lg p-3.5 sm:p-4 space-y-2.5">
-        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-          <div class="relative flex-1 min-w-0">
-            <label for="input-express-search" class="sr-only">Pencarian kilat kode DTC atau gejala kendaraan</label>
-            <i class="fa-solid fa-magnifying-glass text-amber-400 absolute left-3 top-1/2 -translate-y-1/2 text-xs" aria-hidden="true"></i>
-            <input type="text" id="input-express-search" oninput="runExpressSearchInstant(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();runExpressSearchInstant(this.value, true);}" placeholder="Cari cepat: Ketik Kode DTC / Gejala Grand Vitara (Contoh: J20A P0302, P0335 susah hidup, P0171 kurus, C1021 ABS)..." class="w-full bg-[#080c13] border border-slate-700 focus:border-brand-400 rounded-md pl-9 pr-3 py-2.5 text-sm text-white placeholder-slate-400 transition">
-          </div>
-          <button type="button" onclick="runExpressSearchInstant(document.getElementById('input-express-search').value, true)" class="px-4 py-2.5 rounded-md bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shrink-0 transition active:scale-95">
-            <i class="fa-solid fa-magnifying-glass-chart" aria-hidden="true"></i>
-            <span>Cari Kilat</span>
-          </button>
-        </div>
-        <div id="express-search-results" class="hidden space-y-2 pt-1"></div>
-      </div>
+      <!-- Pencarian global 1-baris (Multi-DTC & riwayat) kini aktif di bar atas pada semua 3 pilar -->
 
       <!-- FORM DIAGNOSA INPUT (DUAL-PANEL) -->
       <form id="form-diagnostic" novalidate onsubmit="event.preventDefault(); executeSearch();" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -1915,17 +1925,18 @@
     </section>
 
   </main>
+  </div>
 
   <!-- FOOTER RESMI 3 PILAR (WORKSHOP DIAGNOSTIC INSTRUMENT) -->
-  <footer class="border-t border-slate-700 bg-[#111827] text-slate-400 text-xs py-3 px-4 mb-16 sm:mb-0">
+  <footer class="border-t border-slate-700 bg-[#111827] text-slate-400 text-xs py-3 px-4 mb-16 lg:mb-0">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
       <div>
-        <strong class="text-slate-100">AGOS Smart Diagnostik v2.3.1</strong> · Instrumen 3 Pilar: Suzuki Grand Vitara JB420 (61 Foto Wiring OEM) &amp; Weighted CBR
+        <strong class="text-slate-100">AGOS Smart Diagnostik v3.0</strong> · Instrumen 3 Pilar: Diagnosa Cepat, Kasus Mirip (CBR), dan Wiring Asli OEM (61 Foto HD)
       </div>
       <div class="flex items-center gap-3">
-        <button type="button" onclick="switchTab('manuals')" class="text-amber-300 hover:text-amber-200 font-semibold py-1">Atlas Wiring JB420</button>
+        <button type="button" onclick="switchTab('manuals')" class="text-amber-300 hover:text-amber-200 font-semibold py-1">Wiring &amp; DTC OEM</button>
         <span aria-hidden="true">·</span>
-        <a href="ewd_viewer.html" class="text-cyan-300 hover:text-cyan-200 font-semibold py-1">Wiring Viewer Layar Penuh</a>
+        <a href="ewd_viewer.html" class="text-amber-300 hover:text-amber-200 font-semibold py-1">Wiring Viewer Layar Penuh</a>
       </div>
     </div>
   </footer>
@@ -2116,23 +2127,91 @@
     <div id="modal-svg-zoom-legend" class="hidden shrink-0 max-h-[34vh] overflow-y-auto bg-[#111827] border-t border-slate-700 px-3.5 py-2.5 text-xs text-slate-200 space-y-1.5"></div>
   </div>
 
-  <!-- FIXED MOBILE BOTTOM NAVIGATION BAR (3 PILAR UTAMA) -->
-  <nav id="mobile-bottom-nav" aria-label="Navigasi Mobile 3 Pilar" class="sm:hidden fixed bottom-0 inset-x-0 bg-[#111827] border-t border-slate-700 z-40 px-2 pt-1.5">
-    <div class="grid grid-cols-3 gap-1.5 max-w-md mx-auto">
-      <button type="button" onclick="switchTab('diagnostic')" id="mob-tab-btn-diagnostic" class="mob-nav-tab flex flex-col items-center justify-center py-2 rounded-md text-white bg-brand-600 border border-brand-400 font-bold transition active:scale-95">
-        <i class="fa-solid fa-stethoscope text-base mb-0.5" aria-hidden="true"></i>
-        <span class="text-xs tracking-tight">1. Diagnosa</span>
+  <!-- FIXED MOBILE BOTTOM NAVIGATION BAR (3 PILAR UTAMA · OTOMATIS HILANG DI >= 900px) -->
+  <nav id="mobile-bottom-nav" aria-label="Navigasi Bawah 3 Pilar" role="tablist" class="agos-v3-bottom-nav">
+    <div class="agos-v3-bottom-grid">
+      <button type="button" role="tab" aria-selected="true" onclick="switchTab('diagnostic')" id="mob-tab-btn-diagnostic" class="mob-nav-tab agos-v3-nav-btn is-active">
+        <i class="fa-solid fa-stethoscope text-base" aria-hidden="true"></i>
+        <span>Diagnosa</span>
       </button>
-      <button type="button" onclick="switchTab('database')" id="mob-tab-btn-database" class="mob-nav-tab flex flex-col items-center justify-center py-2 rounded-md text-slate-300 hover:text-white font-medium transition active:scale-95">
-        <i class="fa-solid fa-database text-base mb-0.5" aria-hidden="true"></i>
-        <span class="text-xs tracking-tight">2. Data Kasus</span>
+      <button type="button" role="tab" aria-selected="false" onclick="switchTab('database')" id="mob-tab-btn-database" class="mob-nav-tab agos-v3-nav-btn">
+        <i class="fa-solid fa-database text-base" aria-hidden="true"></i>
+        <span>Kasus</span>
       </button>
-      <button type="button" onclick="switchTab('manuals')" id="mob-tab-btn-manuals" class="mob-nav-tab flex flex-col items-center justify-center py-2 rounded-md text-slate-300 hover:text-white font-medium transition active:scale-95">
-        <i class="fa-solid fa-diagram-project text-base mb-0.5" aria-hidden="true"></i>
-        <span class="text-xs tracking-tight">3. Wiring JB420</span>
+      <button type="button" role="tab" aria-selected="false" onclick="switchTab('manuals')" id="mob-tab-btn-manuals" class="mob-nav-tab agos-v3-nav-btn">
+        <i class="fa-solid fa-diagram-project text-base" aria-hidden="true"></i>
+        <span>Wiring &amp; DTC</span>
       </button>
     </div>
   </nav>
+
+  <!-- MODAL PENGATURAN TERPUSAT (1 IKON DI BAR ATAS: TEMA, A+, ORIENTASI, UPDATE, EKSPOR) -->
+  <div id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title" class="agos-v3-modal-backdrop hidden" onclick="if(event.target.id==='modal-settings') closeSettingsModal();">
+    <div class="agos-v3-modal-sheet space-y-4">
+      <div class="flex items-center justify-between gap-2 pb-2.5" style="border-bottom:1px solid var(--agos-border);">
+        <div>
+          <h2 id="settings-modal-title" class="text-base font-extrabold m-0" style="color:var(--agos-text);">Pengaturan AGOS</h2>
+          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);" id="settings-status-text">v3.0.0-f3 · Siap Offline</div>
+        </div>
+        <button type="button" onclick="closeSettingsModal()" class="agos-v3-opt-btn" aria-label="Tutup Pengaturan">Tutup</button>
+      </div>
+
+      <!-- 1. TEMA TAMPILAN (OTOMATIS IKUTI HP / GELAP / MANUAL OEM TERANG) -->
+      <div class="space-y-2">
+        <div class="text-xs font-bold" style="color:var(--agos-muted);">TEMA TAMPILAN</div>
+        <div class="grid grid-cols-3 gap-2" role="group" aria-label="Pilih mode tema tampilan">
+          <button type="button" id="theme-opt-auto" onclick="setWorkshopThemeMode('auto')" class="agos-v3-opt-btn" aria-pressed="false">Ikuti HP</button>
+          <button type="button" id="theme-opt-dark" onclick="setWorkshopThemeMode('dark')" class="agos-v3-opt-btn" aria-pressed="true">Gelap</button>
+          <button type="button" id="theme-opt-light" onclick="setWorkshopThemeMode('light')" class="agos-v3-opt-btn" aria-pressed="false">Terang OEM</button>
+        </div>
+      </div>
+
+      <!-- 2. UKURAN TEKS (MEKANIK SENIOR A+) -->
+      <div class="space-y-2">
+        <div class="text-xs font-bold" style="color:var(--agos-muted);">UKURAN TEKS (MEKANIK SENIOR)</div>
+        <div class="grid grid-cols-2 gap-2" role="group" aria-label="Pilih ukuran teks">
+          <button type="button" id="senior-opt-normal" onclick="setSeniorTextMode(false)" class="agos-v3-opt-btn" aria-pressed="true">Normal</button>
+          <button type="button" id="senior-opt-large" onclick="setSeniorTextMode(true)" class="agos-v3-opt-btn" aria-pressed="false">Besar (A+)</button>
+        </div>
+      </div>
+
+      <!-- 3. ORIENTASI LAYAR (HP / APK) -->
+      <div class="space-y-2">
+        <div class="text-xs font-bold" style="color:var(--agos-muted);">ORIENTASI LAYAR</div>
+        <button type="button" id="btn-toggle-orientation" onclick="toggleAppOrientation()" class="agos-v3-opt-btn w-full" aria-label="Putar orientasi layar">
+          <i class="fa-solid fa-mobile-screen-button rotate-90" id="icon-orientation" aria-hidden="true"></i>
+          <span id="label-orientation">Putar ke Horizontal</span>
+        </button>
+      </div>
+
+      <!-- 4. PEMBARUAN OTOMATIS & CACHE OFFLINE -->
+      <div class="p-3 rounded space-y-2" style="background:var(--agos-inset);border:1px solid var(--agos-border);">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold" style="color:var(--agos-text);">Pembaruan Web &amp; APK</span>
+          <span class="font-mono text-xs font-bold" style="color:var(--agos-accent-text);">v3.0.0-f3</span>
+        </div>
+        <p class="text-xs m-0 leading-relaxed" style="color:var(--agos-muted);">
+          Pembaruan ditarik otomatis dari web online lalu disimpan untuk kerja offline. Data kasus lokal bengkel tidak ikut terhapus.
+        </p>
+        <button type="button" onclick="if(window.AgosUpdater){window.AgosUpdater.checkNow(true);}" class="agos-v3-primary-btn w-full">
+          <i class="fa-solid fa-arrows-rotate text-xs" aria-hidden="true"></i>
+          <span>Cek Pembaruan Sekarang</span>
+        </button>
+      </div>
+
+      <!-- 5. CADANGAN DATA & MODE KEPALA BENGKEL -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="closeSettingsModal(); exportCasesToExcel();" class="agos-v3-opt-btn w-full">
+          <i class="fa-solid fa-file-excel text-xs" aria-hidden="true"></i>
+          <span>Ekspor Kasus Excel</span>
+        </button>
+        <button type="button" onclick="closeSettingsModal(); openAdminSecurityModal('kelola PIN dan cadangan data');" class="agos-v3-opt-btn w-full">
+          <i class="fa-solid fa-shield-halved text-xs" aria-hidden="true"></i>
+          <span>PIN &amp; Backup Bengkel</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL: PASANG APLIKASI ANDROID (APK/PWA) & BAGIKAN KE MEKANIK -->
   <div id="modal-app-install" role="dialog" aria-modal="true" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-3 sm:p-4 hidden">
@@ -4033,10 +4112,72 @@
       '3ZR': { brand: 'Toyota', model: 'Corolla Altis', year: 2012, pack: 'toyota_corolla_camry_alphard_2004_2015', caseKey: '' }
     };
 
+    const RECENT_SEARCH_KEY = 'agos_recent_searches_v1';
+    const DEFAULT_RECENT_SEARCHES = ['P0030', 'P0101 P0116', 'P0335 mati panas', 'P0171'];
+
+    function getRecentSearches() {
+      try {
+        const raw = localStorage.getItem(RECENT_SEARCH_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (Array.isArray(parsed) && parsed.length) return parsed.slice(0, 6);
+      } catch (_) {}
+      return DEFAULT_RECENT_SEARCHES.slice();
+    }
+
+    function saveRecentSearch(query) {
+      const clean = String(query || '').trim();
+      if (clean.length < 2) return;
+      const cur = getRecentSearches().filter(item => item.toLowerCase() !== clean.toLowerCase());
+      cur.unshift(clean);
+      try { localStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify(cur.slice(0, 6))); } catch (_) {}
+    }
+
+    function syncGlobalSearchTrayVisibility() {
+      const tray = document.getElementById('global-search-tray');
+      const rec = document.getElementById('global-recent-bar');
+      const res = document.getElementById('express-search-results');
+      if (!tray) return;
+      const showRec = rec && !rec.classList.contains('hidden');
+      const showRes = res && !res.classList.contains('hidden') && res.innerHTML.trim() !== '';
+      tray.classList.toggle('hidden', !(showRec || showRes));
+    }
+
+    function toggleGlobalRecentBar(show) {
+      const rec = document.getElementById('global-recent-bar');
+      const chips = document.getElementById('global-recent-chips');
+      if (!rec || !chips) return;
+      if (show) {
+        const list = getRecentSearches();
+        chips.innerHTML = list.map(q =>
+          `<button type="button" onclick="applyRecentSearchChip('${esc(q).replace(/'/g, '&#39;')}')" class="agos-v3-recent-chip">${esc(q)}</button>`
+        ).join('');
+        rec.classList.remove('hidden');
+      } else {
+        rec.classList.add('hidden');
+      }
+      syncGlobalSearchTrayVisibility();
+    }
+
+    function applyRecentSearchChip(q) {
+      const inp = document.getElementById('input-express-search');
+      if (inp) inp.value = q;
+      toggleGlobalRecentBar(false);
+      runExpressSearchInstant(q, true);
+    }
+
+    function closeGlobalSearchTray() {
+      const rec = document.getElementById('global-recent-bar');
+      const res = document.getElementById('express-search-results');
+      if (rec) rec.classList.add('hidden');
+      if (res) res.classList.add('hidden');
+      syncGlobalSearchTrayVisibility();
+    }
+
     function parseExpressQuery(raw) {
       const q = String(raw || '').trim();
-      const dtcMatch = q.match(/\b([PBCU][0-9A-F]{4})\b/i);
-      const dtc = dtcMatch ? dtcMatch[1].toUpperCase() : '';
+      const dtcList = Array.from(new Set((q.toUpperCase().match(/\b([PBCU][0-9A-F]{4})\b/g) || [])));
+      const dtc = dtcList[0] || '';
+      const dtcJoined = dtcList.join(', ');
       let engKey = '';
       let meta = null;
       const upper = q.toUpperCase();
@@ -4053,7 +4194,7 @@
         else if (low.includes('innova')) { engKey = '1TR-FE'; meta = EXPRESS_ENGINE_HINTS['1TR']; }
         else if (low.includes('camry')) { engKey = '2AZ-FE'; meta = EXPRESS_ENGINE_HINTS['2AZ']; }
       }
-      return { q, dtc, engKey, meta };
+      return { q, dtc, dtcList, dtcJoined, engKey, meta };
     }
 
     function runExpressSearchInstant(raw, autoRunDiag = false) {
@@ -4063,15 +4204,19 @@
       if (!parsed.q || parsed.q.length < 2) {
         host.classList.add('hidden');
         host.innerHTML = '';
+        syncGlobalSearchTrayVisibility();
         return;
       }
 
       const packs = (globalInstalledPacksCache && globalInstalledPacksCache.length) ? globalInstalledPacksCache : BUILTIN_MANUAL_PACKS;
       const matchedPack = parsed.meta ? packs.find(p => p.pack_id === parsed.meta.pack) : null;
       const qLow = parsed.q.toLowerCase();
-      const dtcLow = parsed.dtc ? parsed.dtc.toLowerCase() : '';
-      const dtcFilteredCases = dtcLow
-        ? (allCasesCache || []).filter(c => `${c.dtc || ''} ${c.final_diagnosis || ''}`.toLowerCase().includes(dtcLow))
+      const dtcLowList = parsed.dtcList.map(c => c.toLowerCase());
+      const dtcFilteredCases = dtcLowList.length
+        ? (allCasesCache || []).filter(c => {
+            const hay = `${c.dtc || ''} ${c.final_diagnosis || ''}`.toLowerCase();
+            return dtcLowList.some(code => hay.includes(code));
+          })
         : [];
       const basePool = dtcFilteredCases.length ? dtcFilteredCases : (allCasesCache || []).filter(c => {
         const hay = `${c.brand} ${c.model} ${c.engine_code || ''} ${c.dtc || ''} ${c.complaint} ${c.symptom} ${c.final_diagnosis}`.toLowerCase();
@@ -4081,7 +4226,7 @@
         const scoreItem = (c) => {
           const hay = `${c.brand} ${c.model} ${c.engine_code || ''} ${c.dtc || ''}`.toLowerCase();
           let s = 0;
-          if (dtcLow && (c.dtc || '').toLowerCase().includes(dtcLow)) s += 50;
+          dtcLowList.forEach(code => { if ((c.dtc || '').toLowerCase().includes(code)) s += 50; });
           if (parsed.engKey && hay.includes(parsed.engKey.toLowerCase())) s += 30;
           if (parsed.meta && hay.includes((parsed.meta.model || '').toLowerCase())) s += 15;
           return s;
@@ -4089,9 +4234,10 @@
         return scoreItem(b) - scoreItem(a);
       }).slice(0, 2);
 
-      const titleLabel = parsed.dtc
-        ? `Deteksi Instan Kode ${parsed.dtc}${parsed.meta ? ` · ${parsed.meta.brand} ${parsed.meta.model} (${parsed.engKey})` : ''}`
-        : `Pencarian Kilat: "${parsed.q}"${parsed.meta ? ` · ${parsed.meta.brand} ${parsed.meta.model} (${parsed.engKey})` : ''}`;
+      const multiLabel = parsed.dtcList.length > 1
+        ? `Multi-DTC (${parsed.dtcList.length} Kode): ${parsed.dtcJoined}`
+        : (parsed.dtc ? `Deteksi Instan Kode ${parsed.dtc}` : `Pencarian Kilat: "${parsed.q}"`);
+      const titleLabel = `${multiLabel}${parsed.meta ? ` · ${parsed.meta.brand} ${parsed.meta.model} (${parsed.engKey})` : ''}`;
 
       const subInfo = matchedPack
         ? `Paket Manual OEM Aktif: ${matchedPack.title} (${matchedPack.dtc_count} DTC · ${matchedPack.pinout_count} Pinout)`
@@ -4099,7 +4245,7 @@
 
       const topCaseHtml = matchedCases.map(c => `
         <div class="text-xs bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2">
-          <span><strong class="text-cyan-300 font-mono">${esc(c.case_code)}</strong> · ${esc(c.brand)} ${esc(c.model)} (${esc(c.year || '-')}) · <strong class="text-white">${esc(c.final_diagnosis)}</strong></span>
+          <span><strong class="text-amber-300 font-mono">${esc(c.case_code)}</strong> · ${esc(c.brand)} ${esc(c.model)} (${esc(c.year || '-')}) · <strong class="text-white">${esc(c.final_diagnosis)}</strong></span>
           <span class="text-amber-300 font-mono text-xs">${esc(c.dtc || '-')}</span>
         </div>
       `).join('');
@@ -4108,32 +4254,41 @@
         ? (parsed.dtc === 'P0107' && parsed.engKey === 'K14B' ? 'ertiga_map' : parsed.meta.caseKey)
         : '';
 
+      const multiQuickWiringHtml = parsed.dtcList.length > 1
+        ? `<div class="flex flex-wrap items-center gap-1.5 pt-1">
+             <span class="text-xs text-slate-400">Wiring per kode:</span>
+             ${parsed.dtcList.map(c => `<button type="button" onclick="closeGlobalSearchTray(); if(typeof openJb420AtlasByDtc==='function'){openJb420AtlasByDtc('${esc(c)}','flow');}else{openInteractiveWiringViewer('${esc(c)}','${esc(parsed.engKey)}','${esc(caseParam)}');}" class="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-mono text-xs font-bold">${esc(c)}</button>`).join('')}
+           </div>`
+        : '';
+
       host.innerHTML = `
-        <div class="bg-slate-950/95 border border-cyan-500/45 rounded-md p-3 space-y-2.5">
+        <div class="bg-slate-950/95 border border-slate-700 rounded-md p-3 space-y-2.5">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <div class="text-xs font-bold text-white flex items-center gap-1.5">
-                <i class="fa-solid fa-gauge-high text-amber-400"></i> ${esc(titleLabel)}
+                <i class="fa-solid fa-gauge-high text-amber-400" aria-hidden="true"></i> ${esc(titleLabel)}
               </div>
               <div class="text-xs text-slate-400 mt-0.5">${esc(subInfo)}</div>
             </div>
-            <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700">Instan &lt; 100ms</span>
+            <button type="button" onclick="closeGlobalSearchTray()" class="text-xs font-semibold px-2.5 py-1 rounded border border-slate-700 text-slate-300 hover:text-white" aria-label="Tutup hasil cepat">Tutup</button>
           </div>
           ${topCaseHtml}
+          ${multiQuickWiringHtml}
           <div class="flex flex-wrap gap-2 pt-0.5">
-            <button type="button" onclick="applyExpressSearchToForm(true, 'standar')" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
-              <i class="fa-solid fa-plug"></i> Lihat Pinout &amp; Nilai Ukur
+            <button type="button" onclick="applyExpressSearchToForm(true, 'inti')" class="px-3 py-2 rounded-md bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
+              <i class="fa-solid fa-stethoscope" aria-hidden="true"></i> Analisa Diagnosa
             </button>
-            <button type="button" onclick="if(typeof openJb420AtlasByDtc==='function'){openJb420AtlasByDtc('${esc(parsed.dtc || parsed.q)}','flow');}else{openInteractiveWiringViewer('${esc(parsed.dtc)}','${esc(parsed.engKey)}','${esc(caseParam)}');}" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
-              <i class="fa-solid fa-diagram-project"></i> Buka Foto &amp; Alur Wiring
+            <button type="button" onclick="applyExpressSearchToForm(true, 'standar')" class="px-3 py-2 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+              <i class="fa-solid fa-plug" aria-hidden="true"></i> Pinout &amp; Nilai Ukur
             </button>
-            <button type="button" onclick="applyExpressSearchToForm(false)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
-              <i class="fa-solid fa-pen-to-square"></i> Isi ke Form Lengkap
+            <button type="button" onclick="closeGlobalSearchTray(); if(typeof openJb420AtlasByDtc==='function'){openJb420AtlasByDtc('${esc(parsed.dtc || parsed.q)}','flow');}else{openInteractiveWiringViewer('${esc(parsed.dtc)}','${esc(parsed.engKey)}','${esc(caseParam)}');}" class="px-3 py-2 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
+              <i class="fa-solid fa-diagram-project" aria-hidden="true"></i> Foto &amp; Wiring OEM
             </button>
           </div>
         </div>
       `;
       host.classList.remove('hidden');
+      syncGlobalSearchTrayVisibility();
 
       if (autoRunDiag) {
         applyExpressSearchToForm(true, 'inti');
@@ -4144,6 +4299,9 @@
       const raw = document.getElementById('input-express-search')?.value || '';
       const parsed = parseExpressQuery(raw);
       if (!parsed.q) return;
+      saveRecentSearch(parsed.q);
+      closeGlobalSearchTray();
+      switchTab('diagnostic');
       if (parsed.meta) {
         document.getElementById('input-brand').value = parsed.meta.brand;
         document.getElementById('input-model').value = parsed.meta.model;
@@ -4152,9 +4310,9 @@
       } else if (!document.getElementById('input-year').value) {
         document.getElementById('input-year').value = '2016';
       }
-      if (parsed.dtc) document.getElementById('input-dtc').value = parsed.dtc;
+      if (parsed.dtcJoined) document.getElementById('input-dtc').value = parsed.dtcJoined;
       document.getElementById('input-complaint').value = parsed.q;
-      document.getElementById('input-symptom').value = parsed.dtc ? `Kode error ${parsed.dtc} terdeteksi · ${parsed.q}` : parsed.q;
+      document.getElementById('input-symptom').value = parsed.dtcJoined ? `Kode error ${parsed.dtcJoined} terdeteksi · ${parsed.q}` : parsed.q;
       updateContextualDatalists();
       scheduleVehicleResolution();
       if (runSearch) {
@@ -4169,13 +4327,9 @@
 
     function switchTab(tabName) {
       document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
-      document.querySelectorAll('.nav-tab').forEach(el => {
-        el.classList.remove('bg-brand-600', 'border-brand-400', 'text-white', 'font-bold');
-        el.classList.add('text-slate-300', 'border-slate-700');
-      });
-      document.querySelectorAll('.mob-nav-tab').forEach(el => {
-        el.classList.remove('text-white', 'bg-brand-600', 'border', 'border-brand-400', 'font-bold');
-        el.classList.add('text-slate-300', 'font-medium');
+      document.querySelectorAll('.nav-tab, .mob-nav-tab').forEach(el => {
+        el.classList.remove('is-active');
+        el.setAttribute('aria-selected', 'false');
       });
 
       const activeContent = document.getElementById(`tab-content-${tabName}`);
@@ -4183,15 +4337,12 @@
       const activeMobBtn = document.getElementById(`mob-tab-btn-${tabName}`);
       if (activeContent) activeContent.classList.remove('hidden');
       if (activeBtn) {
-        activeBtn.classList.remove('text-slate-300', 'text-slate-400', 'border-slate-700');
-        activeBtn.classList.add('bg-brand-600', 'border-brand-400', 'text-white', 'font-bold');
-        try {
-          activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-        } catch (e) {}
+        activeBtn.classList.add('is-active');
+        activeBtn.setAttribute('aria-selected', 'true');
       }
       if (activeMobBtn) {
-        activeMobBtn.classList.remove('text-slate-300', 'text-slate-400', 'font-medium');
-        activeMobBtn.classList.add('text-white', 'bg-brand-600', 'border', 'border-brand-400', 'font-bold');
+        activeMobBtn.classList.add('is-active');
+        activeMobBtn.setAttribute('aria-selected', 'true');
       }
 
       if (tabName === 'database') loadAllCases();
@@ -9157,21 +9308,20 @@
     // -------------------------------------------------------------
     function syncSeniorTextUI() {
       const on = document.documentElement.classList.contains('agos-senior-text');
-      const btn = document.getElementById('btn-toggle-senior-text');
-      const lbl = document.getElementById('label-senior-text');
-      if (btn) {
-        btn.className = on
-          ? 'flex items-center gap-1 text-xs sm:text-xs font-extrabold text-slate-950 bg-amber-400 hover:bg-amber-300 border border-amber-300 px-2.5 py-1.5 rounded shrink-0 active:scale-95 transition whitespace-nowrap  '
-          : 'flex items-center gap-1 text-xs sm:text-xs font-bold text-amber-300 bg-amber-950/70 hover:bg-amber-900/80 border border-amber-500/60 px-2.5 py-1.5 rounded shrink-0 active:scale-95 transition whitespace-nowrap';
-      }
-      if (lbl) lbl.textContent = on ? 'A+ ON' : 'A+';
+      const optNormal = document.getElementById('senior-opt-normal');
+      const optLarge = document.getElementById('senior-opt-large');
+      if (optNormal) optNormal.setAttribute('aria-pressed', String(!on));
+      if (optLarge) optLarge.setAttribute('aria-pressed', String(on));
+    }
+
+    function setSeniorTextMode(enable) {
+      document.documentElement.classList.toggle('agos-senior-text', Boolean(enable));
+      try { localStorage.setItem('agosSeniorText', enable ? '1' : '0'); } catch (e) {}
+      syncSeniorTextUI();
     }
 
     function toggleSeniorTextMode() {
-      const next = !document.documentElement.classList.contains('agos-senior-text');
-      document.documentElement.classList.toggle('agos-senior-text', next);
-      try { localStorage.setItem('agosSeniorText', next ? '1' : '0'); } catch (e) {}
-      syncSeniorTextUI();
+      setSeniorTextMode(!document.documentElement.classList.contains('agos-senior-text'));
     }
 
     // Inisialisasi Mode Teks Besar dari penyimpanan lokal (jika pernah diaktifkan mekanik)
@@ -9689,32 +9839,67 @@
       }
     }
 
-    // ---------- SAKELAR TEMA WORKSHOP (DARK COCKPIT <-> DAYLIGHT MODE) & KEYBOARD ESCAPE (R-21, R-32, R-34) ----------
+    // ---------- PENGATURAN TEMA (IKUTI HP / GELAP / TERANG OEM) & MODAL PENGATURAN ----------
+    function getStoredThemePref() {
+      try {
+        const v = localStorage.getItem('agos_theme');
+        if (v === 'auto' || v === 'dark' || v === 'light') return v;
+      } catch (_) {}
+      return 'dark';
+    }
+
+    function applyWorkshopThemePref(pref) {
+      const prefersLight = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+      const useLight = pref === 'light' || (pref === 'auto' && prefersLight);
+      document.documentElement.classList.toggle('agos-light', useLight);
+      syncWorkshopThemeUI();
+    }
+
     function syncWorkshopThemeUI() {
-      const isLight = document.documentElement.classList.contains('agos-light');
-      const icon = document.getElementById('icon-theme-mode');
-      const label = document.getElementById('label-theme-mode');
-      const btn = document.getElementById('btn-toggle-theme');
-      if (icon) {
-        icon.className = isLight ? 'fa-solid fa-moon text-brand-400' : 'fa-solid fa-book-open text-amber-400';
-      }
-      if (label) {
-        label.textContent = isLight ? 'Industrial Gelap' : 'Manual OEM';
-      }
-      if (btn) {
-        btn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
-      }
+      const pref = getStoredThemePref();
+      ['auto', 'dark', 'light'].forEach((m) => {
+        const el = document.getElementById('theme-opt-' + m);
+        if (el) el.setAttribute('aria-pressed', String(pref === m));
+      });
+    }
+
+    function setWorkshopThemeMode(mode) {
+      const valid = (mode === 'auto' || mode === 'dark' || mode === 'light') ? mode : 'dark';
+      try { localStorage.setItem('agos_theme', valid); } catch (e) {}
+      applyWorkshopThemePref(valid);
     }
 
     function toggleWorkshopTheme() {
-      const nextLight = !document.documentElement.classList.contains('agos-light');
-      document.documentElement.classList.toggle('agos-light', nextLight);
-      try { localStorage.setItem('agos_theme', nextLight ? 'light' : 'dark'); } catch (e) {}
+      const isLight = document.documentElement.classList.contains('agos-light');
+      setWorkshopThemeMode(isLight ? 'dark' : 'light');
+    }
+
+    if (window.matchMedia) {
+      const _mqLight = window.matchMedia('(prefers-color-scheme: light)');
+      if (_mqLight && typeof _mqLight.addEventListener === 'function') {
+        _mqLight.addEventListener('change', () => {
+          if (getStoredThemePref() === 'auto') applyWorkshopThemePref('auto');
+        });
+      }
+    }
+
+    function openSettingsModal() {
       syncWorkshopThemeUI();
+      syncSeniorTextUI();
+      if (typeof syncOrientationButtonUI === 'function') syncOrientationButtonUI();
+      const stEl = document.getElementById('settings-status-text');
+      const mainSt = document.getElementById('server-status-text');
+      if (stEl && mainSt) stEl.textContent = mainSt.textContent;
+      document.getElementById('modal-settings')?.classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('modal-settings')?.classList.add('hidden');
     }
 
     function closeTopmostAgosModal() {
       const modals = [
+        ['modal-settings', () => closeSettingsModal()],
         ['modal-svg-zoom', () => closeAgosSvgZoomModal()],
         ['modal-jb420-photo-fullscreen', () => closeJb420PhotoFullscreen()],
         ['modal-engine-picker', () => closeEnginePickerModal()],
@@ -9730,6 +9915,11 @@
           return true;
         }
       }
+      const tray = document.getElementById('global-search-tray');
+      if (tray && !tray.classList.contains('hidden')) {
+        closeGlobalSearchTray();
+        return true;
+      }
       return false;
     }
 
@@ -9741,7 +9931,7 @@
       }
     });
 
-    syncWorkshopThemeUI();
+    applyWorkshopThemePref(getStoredThemePref());
 
     function testCaseFromTable(id) {
       const c = allCasesCache.find(x => x.id === id);
