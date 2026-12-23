@@ -10,28 +10,37 @@ Aplikasi diagnostik otomotif **3 Pilar Inti** (offline-first, Zero-Hallucination
 
 > Fitur administrasi bengkel/POS berada di luar ruang lingkup produk (lihat [docs/RULES.md](docs/RULES.md) Pasal 5) dan telah dihapus.
 
-## Struktur Proyek (Fase 1 — Branch `revolusi`)
+## Struktur Proyek (Fase 2 — Branch `revolusi`)
 
 ```text
 .
-├─ api/                 # Entrypoint Vercel (aktif hingga migrasi statis di Fase 2)
-├─ backend/             # Backend & aset web saat ini (disederhanakan di Fase 2)
-├─ android_offline/     # Sumber Capacitor Android (akan jadi cangkang web di Fase 5)
+├─ web/                 # SATU-SATUNYA sumber aplikasi PWA statis (Vercel + APK Capacitor)
+│  ├─ index.html        # Aplikasi 3 Pilar (Zero-Backend, Zero-CDN)
+│  ├─ ewd_viewer.html   # Wiring Viewer alur sinyal & BYOD lokal
+│  ├─ manifest.json     # Web App Manifest (3 Pilar shortcuts)
+│  ├─ sw.js             # Service Worker cache offline penuh (app shell + 61 foto OEM + 7 packs)
+│  ├─ version.json      # Penanda versi untuk auto-update tanpa ribet
+│  ├─ css/ & webfonts/  # Tailwind compiled + Font Awesome lokal
+│  ├─ js/               # Mesin diagnosa CBR, manual search, multi-model, updater.js
+│  ├─ data/             # Katalog OEM & 7 paket manual multi-model
+│  └─ img/jb420_wiring/ # 61 foto HD wiring asli OEM (WebP)
+├─ android_offline/     # Persiapan cangkang APK Capacitor (disambungkan ke web di Fase 5)
+├─ backend/ & api/      # Referensi legacy (diabaikan Vercel, dibersihkan setelah Fase 4)
 ├─ scripts/             # QA Gate wajib: validate_dtc_data.py
-├─ docs/                # Dokumentasi proyek
-│  ├─ RULES.md          # Aturan Zero-Hallucination & Scope Guardrail
-│  ├─ DESIGN.md         # Sistem desain Industrial Dark Tool + OEM Service Manual
-│  ├─ skripsi/          # Materi & template skripsi (tracked)
-│  ├─ bisnis/           # Proposal & presentasi bisnis/PKM (tracked)
-│  ├─ audits/           # Catatan audit UI/anti-slop
-│  └─ archive/          # Catatan progres & prompt versi sebelumnya
-├─ vercel.json          # Konfigurasi deployment Vercel
+├─ docs/                # RULES.md, DESIGN.md, skripsi, bisnis, audits, archive
+├─ vercel.json          # Deploy statis murni ke Vercel dari folder `web/`
 └─ README.md
 ```
 
-## Validasi Wajib (QA Gate Pasal 4)
+## Cara Menjalankan Lokal & Validasi Wajib
 
-Setiap perubahan data DTC, pinout, wiring, atau UI wajib lulus:
+Jalankan web statis secara lokal tanpa Python backend:
+
+```bash
+python -m http.server 8080 --directory web
+```
+
+Validasi wajib sebelum commit/deploy (QA Gate Pasal 4):
 
 ```bash
 python scripts/validate_dtc_data.py
@@ -40,8 +49,8 @@ python scripts/validate_dtc_data.py
 ## Roadmap Revolusi
 
 - [x] **Fase 1:** Branch `revolusi`, rapikan `docs/`, hapus POS, Flutter legacy, dan konfigurasi non-Vercel.
-- [ ] **Fase 2:** Web PWA statis 1 sumber di `web/` (Service Worker + `version.json` + deploy statis Vercel).
+- [x] **Fase 2:** Web PWA statis 1 sumber di `web/` (Service Worker + `version.json` + banner auto-update + deploy statis Vercel).
 - [ ] **Fase 3:** Desain ulang tampilan & menu (bar pencarian atas + navigasi bawah 3 pilar + `theme.css`).
-- [ ] **Fase 4:** Modularisasi `index.html` per pilar dan pembersihan kode ganda.
+- [ ] **Fase 4:** Modularisasi `index.html` per pilar dan pembersihan kode ganda/legacy.
 - [ ] **Fase 5:** Cangkang APK Capacitor (`server.url`) tersambung web online dengan auto-update.
 - [ ] **Fase 6:** Fitur lanjutan opsional (share WhatsApp bahasa awam, foto kasus, lisensi ringan).

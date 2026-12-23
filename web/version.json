@@ -1,0 +1,6 @@
+{
+  "version": "3.0.0-f2",
+  "build": "2026-12-23",
+  "cache_name": "agos-pwa-v3.0.0-f2",
+  "notes": "Web PWA statis 1 sumber (Vercel + cangkang Capacitor), Service Worker cache offline penuh, dan auto-update aman tanpa menimpa data kasus."
+}

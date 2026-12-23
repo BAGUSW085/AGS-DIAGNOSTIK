@@ -27,14 +27,18 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+WEB_PWA = ROOT / "web"
 WEB_STATIC = ROOT / "backend" / "app" / "static"
 OFFLINE_WWW = ROOT / "android_offline" / "www"
+CATALOG_PWA = WEB_PWA / "data" / "jb420_catalog.json"
 CATALOG_WEB = ROOT / "backend" / "app" / "jb420_extracted_catalog.json"
 CATALOG_OFFLINE = OFFLINE_WWW / "data" / "jb420_catalog.json"
-ATLAS_JS = WEB_STATIC / "js" / "jb420-wiring-atlas.js"
+ATLAS_JS = (WEB_PWA / "js" / "jb420-wiring-atlas.js") if (WEB_PWA / "js" / "jb420-wiring-atlas.js").exists() else (WEB_STATIC / "js" / "jb420-wiring-atlas.js")
+PWA_INDEX = WEB_PWA / "index.html"
 WEB_INDEX = WEB_STATIC / "index.html"
 OFFLINE_INDEX = OFFLINE_WWW / "index.html"
 DIAG_SERVICE = ROOT / "backend" / "app" / "services" / "diagnostic_service.py"
+PWA_ENGINE = WEB_PWA / "js" / "engine.js"
 OFFLINE_ENGINE = OFFLINE_WWW / "js" / "engine.js"
 
 OBSOLETE_TEXT_ONLY_FILES = [
@@ -122,11 +126,12 @@ def main() -> int:
     errors: list[str] = []
     warnings: list[str] = []
 
-    if not CATALOG_WEB.exists():
-        print(f"[FATAL] Catalog tidak ditemukan: {CATALOG_WEB}")
+    primary_catalog = CATALOG_PWA if CATALOG_PWA.exists() else CATALOG_WEB
+    if not primary_catalog.exists():
+        print(f"[FATAL] Catalog tidak ditemukan: {primary_catalog}")
         return 1
 
-    data = json.loads(CATALOG_WEB.read_text(encoding="utf-8"))
+    data = json.loads(primary_catalog.read_text(encoding="utf-8"))
     catalog = data.get("dtc_catalog", [])
     registry = data.get("wiring_diagrams", {})
 
@@ -135,10 +140,11 @@ def main() -> int:
     if not registry:
         errors.append("wiring_diagrams (Shared Wiring Asset Registry) kosong!")
 
-    web_html = WEB_INDEX.read_text(encoding="utf-8") if WEB_INDEX.exists() else ""
+    primary_index = PWA_INDEX if PWA_INDEX.exists() else WEB_INDEX
+    web_html = primary_index.read_text(encoding="utf-8") if primary_index.exists() else ""
     ui_wire_counts = parse_ui_wiring_circuit_wire_counts(web_html)
     if not ui_wire_counts:
-        errors.append("Gagal mem-parsing WIRING_CIRCUITS dari backend/app/static/index.html!")
+        errors.append(f"Gagal mem-parsing WIRING_CIRCUITS dari {primary_index}!")
 
     # ── CHECK 1 & 2 & 3 & 4: AUDIT SELURUH 207 DTC ─────────────────────────────
     seen_codes: set[str] = set()
@@ -166,10 +172,13 @@ def main() -> int:
         else:
             if any(obs in img_path for obs in OBSOLETE_TEXT_ONLY_FILES):
                 errors.append(f"[{code}] oem_wiring_image masih menunjuk ke halaman text-only lama: {img_path}")
+            pwa_file = WEB_PWA / img_path
             web_file = WEB_STATIC / img_path
             off_file = OFFLINE_WWW / img_path
-            if not web_file.exists() or web_file.stat().st_size == 0:
-                errors.append(f"[{code}] File gambar Web tidak ditemukan/kosong: {web_file}")
+            if WEB_PWA.exists() and (not pwa_file.exists() or pwa_file.stat().st_size == 0):
+                errors.append(f"[{code}] File gambar PWA (web/) tidak ditemukan/kosong: {pwa_file}")
+            if WEB_STATIC.exists() and (not web_file.exists() or web_file.stat().st_size == 0):
+                errors.append(f"[{code}] File gambar Web legacy tidak ditemukan/kosong: {web_file}")
             if OFFLINE_WWW.exists() and (not off_file.exists() or off_file.stat().st_size == 0):
                 errors.append(f"[{code}] File gambar Offline tidak ditemukan/kosong: {off_file}")
 
@@ -250,7 +259,10 @@ def main() -> int:
 
     # ── CHECK 6: ZERO 6-PIN A/F HALLUCINATION (`af_6w`) & ZERO OBSOLETE FILES ──
     scan_targets = [
-        ("index.html (Web)", WEB_INDEX),
+        ("index.html (PWA web/)", PWA_INDEX),
+        ("engine.js (PWA web/)", PWA_ENGINE),
+        ("jb420_catalog.json (PWA web/)", CATALOG_PWA),
+        ("index.html (Web legacy)", WEB_INDEX),
         ("index.html (Offline)", OFFLINE_INDEX),
         ("jb420-wiring-atlas.js", ATLAS_JS),
         ("diagnostic_service.py", DIAG_SERVICE),
@@ -270,7 +282,11 @@ def main() -> int:
                 errors.append(f"[TEXT-ONLY ASSET] Referensi file text-only lama '{obs}' masih ada di {label}!")
 
     # Pastikan 5 file text-only lama juga sudah terhapus fisik dari disk
-    for folder_lbl, base_dir in [("Web", WEB_STATIC / "img" / "jb420_wiring"), ("Offline", OFFLINE_WWW / "img" / "jb420_wiring")]:
+    for folder_lbl, base_dir in [
+        ("PWA web/", WEB_PWA / "img" / "jb420_wiring"),
+        ("Web legacy", WEB_STATIC / "img" / "jb420_wiring"),
+        ("Offline", OFFLINE_WWW / "img" / "jb420_wiring"),
+    ]:
         for obs in OBSOLETE_TEXT_ONLY_FILES:
             if (base_dir / obs).exists():
                 errors.append(f"[CLEANUP] File text-only lama masih ada di {folder_lbl}: {base_dir / obs}")
@@ -282,10 +298,13 @@ def main() -> int:
         if not atlas_imgs:
             errors.append("Tidak ditemukan daftar gambar pada jb420-wiring-atlas.js!")
         for rel in atlas_imgs:
+            pf = WEB_PWA / rel
             wf = WEB_STATIC / rel
             of = OFFLINE_WWW / rel
-            if not wf.exists() or wf.stat().st_size == 0:
-                errors.append(f"[ATLAS] Foto Web hilang/kosong: {rel}")
+            if WEB_PWA.exists() and (not pf.exists() or pf.stat().st_size == 0):
+                errors.append(f"[ATLAS] Foto PWA (web/) hilang/kosong: {rel}")
+            if WEB_STATIC.exists() and (not wf.exists() or wf.stat().st_size == 0):
+                errors.append(f"[ATLAS] Foto Web legacy hilang/kosong: {rel}")
             if OFFLINE_WWW.exists() and (not of.exists() or of.stat().st_size == 0):
                 errors.append(f"[ATLAS] Foto Offline hilang/kosong: {rel}")
         # Cek typo ECT di Atlas
@@ -293,7 +312,66 @@ def main() -> int:
         if ect_block_m and "C37-56" in ect_block_m.group(0):
             errors.append("[ATLAS gv_ect] Typo pin C37-56 masih ada di jb420-wiring-atlas.js (wajib C37-24)!")
 
-    # ── CHECK 8: PARITAS OFFLINE APK & ZERO-CDN ────────────────────────────────
+    # ── CHECK 8: PARITAS PWA WEB, ZERO-CDN, SERVICE WORKER & AUTO-UPDATER ──────
+    if WEB_PWA.exists():
+        # Zero-CDN di web/index.html & web/ewd_viewer.html
+        for pwa_html_file in (PWA_INDEX, WEB_PWA / "ewd_viewer.html"):
+            if pwa_html_file.exists():
+                p_txt = pwa_html_file.read_text(encoding="utf-8")
+                for forbidden in ("cdn.tailwindcss.com", "cdnjs.cloudflare.com", "fonts.googleapis.com", "api.qrserver.com"):
+                    if forbidden in p_txt:
+                        errors.append(f"[PWA ZERO-CDN] URL CDN eksternal terdeteksi di {pwa_html_file.name}: {forbidden}")
+
+        # Validasi manifest.json, version.json, sw.js, updater.js sinkron 100%
+        manifest_path = WEB_PWA / "manifest.json"
+        version_path = WEB_PWA / "version.json"
+        sw_path = WEB_PWA / "sw.js"
+        updater_path = WEB_PWA / "js" / "updater.js"
+        for req_file in (manifest_path, version_path, sw_path, updater_path):
+            if not req_file.exists() or req_file.stat().st_size == 0:
+                errors.append(f"[PWA] Berkas wajib tidak ditemukan/kosong: {req_file}")
+
+        if manifest_path.exists():
+            try:
+                json.loads(manifest_path.read_text(encoding="utf-8"))
+            except Exception as exc:
+                errors.append(f"[PWA] web/manifest.json bukan JSON valid: {exc}")
+
+        if version_path.exists() and sw_path.exists() and updater_path.exists():
+            ver_obj = json.loads(version_path.read_text(encoding="utf-8"))
+            ver_str = str(ver_obj.get("version") or "").strip()
+            cache_str = str(ver_obj.get("cache_name") or "").strip()
+            sw_txt = sw_path.read_text(encoding="utf-8")
+            upd_txt = updater_path.read_text(encoding="utf-8")
+
+            m_cache = re.search(r"const\s+CACHE_NAME\s*=\s*['\"]([^'\"]+)['\"]", sw_txt)
+            if not m_cache or m_cache.group(1) != cache_str:
+                errors.append(
+                    f"[PWA VERSION] CACHE_NAME di web/sw.js ({m_cache.group(1) if m_cache else 'N/A'}) "
+                    f"!= cache_name di web/version.json ({cache_str})!"
+                )
+            m_ver = re.search(r"const\s+APP_VERSION\s*=\s*['\"]([^'\"]+)['\"]", upd_txt)
+            if not m_ver or m_ver.group(1) != ver_str:
+                errors.append(
+                    f"[PWA VERSION] APP_VERSION di web/js/updater.js ({m_ver.group(1) if m_ver else 'N/A'}) "
+                    f"!= version di web/version.json ({ver_str})!"
+                )
+
+            # Pastikan seluruh path precache di CORE_ASSETS & WARM_ASSETS ada fisiknya di web/
+            sw_paths = re.findall(r"'(/[^']+)'", sw_txt)
+            checked_sw_assets = 0
+            for sp in sw_paths:
+                if sp in ("/", "/wiring-viewer", "/version.json"):
+                    continue
+                if sp.startswith("/api/"):
+                    continue
+                asset_file = WEB_PWA / sp.lstrip("/")
+                if not asset_file.exists() or asset_file.stat().st_size == 0:
+                    errors.append(f"[PWA SW ASSET] Path precache di web/sw.js tidak ditemukan di web/: {sp}")
+                checked_sw_assets += 1
+            if checked_sw_assets < 80:
+                errors.append(f"[PWA SW ASSET] Jumlah aset precache di web/sw.js terlalu sedikit ({checked_sw_assets})!")
+
     if CATALOG_OFFLINE.exists():
         off_data = json.loads(CATALOG_OFFLINE.read_text(encoding="utf-8"))
         if len(off_data.get("dtc_catalog", [])) != len(catalog):

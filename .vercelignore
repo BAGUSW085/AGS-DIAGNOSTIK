@@ -10,7 +10,9 @@
 **/*.pyc
 **/*.pyo
 
-# Non-Web Folders (APK, Docs, Raw Manuals, Binaries, Archives, Proposals)
+# Non-Web Folders (Backend Legacy, APK, Docs, Raw Manuals, Binaries, Archives, Proposals)
+api/
+backend/
 android_offline/
 bin/
 docs/
@@ -22,9 +24,7 @@ output_studi_kasus/
 project_bengkel_masa_depan_siap_pakai/
 projects/
 scripts/
-backend/tools/
 **/local_ewd_cache/
-backend/local_ewd_cache/
 
 # Large / Unused Files
 *.apk
