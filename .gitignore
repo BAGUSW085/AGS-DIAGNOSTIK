@@ -4,10 +4,11 @@
 **/__pycache__/
 **/*.pyc
 
-# Flutter build artifacts
-frontend/build/
-frontend/.dart_tool/
-frontend/.flutter-plugins*
+# Binary APK (dirilis melalui GitHub Releases, bukan git tracking)
+*.apk
+
+# Microsoft Office temporary lock files
+~$*
 
 # Local archive / raw large PDFs & OEM EWD cache (HKI / local-only)
 project_bengkel_masa_depan_siap_pakai/

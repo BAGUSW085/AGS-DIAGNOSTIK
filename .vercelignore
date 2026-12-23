@@ -10,10 +10,10 @@
 **/*.pyc
 **/*.pyo
 
-# Non-Web Folders (APK Offline, Flutter Mobile, Raw Manuals, Binaries, Archives, Proposals)
+# Non-Web Folders (APK, Docs, Raw Manuals, Binaries, Archives, Proposals)
 android_offline/
 bin/
-frontend/
+docs/
 google_flow_assets/
 manual repair suzuki vitara/
 manual repair toyota/
@@ -38,10 +38,7 @@ backend/local_ewd_cache/
 *.pdf
 *.zip
 *.log
-Dockerfile
-.dockerignore
-railway.json
-render.yaml
+~$*
 /bengkel.db
 /bengkel_masa_depan.db
 backend/bengkel.db

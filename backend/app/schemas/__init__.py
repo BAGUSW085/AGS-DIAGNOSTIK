@@ -1,5 +1,5 @@
 """
-Pydantic schemas package.
+Pydantic schemas package (3 Pilar Inti AGOS Smart Diagnostik).
 """
 
 from app.schemas.user import UserBase, UserCreate, UserUpdate, UserResponse
@@ -19,18 +19,6 @@ from app.schemas.manual import (
     DTCCodeBase, DTCCodeCreate, DTCCodeResponse,
     SensorSpecBase, SensorSpecCreate, SensorSpecResponse,
 )
-from app.schemas.workshop import (
-    WorkOrderBase, WorkOrderCreate, WorkOrderUpdate, WorkOrderResponse,
-    WorkOrderItemBase, WorkOrderItemCreate, WorkOrderItemResponse,
-)
-from app.schemas.inventory import (
-    SparepartBase, SparepartCreate, SparepartUpdate, SparepartResponse,
-    StockMovementBase, StockMovementCreate, StockMovementResponse,
-)
-from app.schemas.transaction import (
-    TransactionBase, TransactionCreate, TransactionResponse,
-    TransactionItemBase, TransactionItemCreate, TransactionItemResponse,
-)
 
 __all__ = [
     "UserBase", "UserCreate", "UserUpdate", "UserResponse",
@@ -44,10 +32,4 @@ __all__ = [
     "WiringDiagramBase", "WiringDiagramCreate", "WiringDiagramResponse",
     "DTCCodeBase", "DTCCodeCreate", "DTCCodeResponse",
     "SensorSpecBase", "SensorSpecCreate", "SensorSpecResponse",
-    "WorkOrderBase", "WorkOrderCreate", "WorkOrderUpdate", "WorkOrderResponse",
-    "WorkOrderItemBase", "WorkOrderItemCreate", "WorkOrderItemResponse",
-    "SparepartBase", "SparepartCreate", "SparepartUpdate", "SparepartResponse",
-    "StockMovementBase", "StockMovementCreate", "StockMovementResponse",
-    "TransactionBase", "TransactionCreate", "TransactionResponse",
-    "TransactionItemBase", "TransactionItemCreate", "TransactionItemResponse",
 ]

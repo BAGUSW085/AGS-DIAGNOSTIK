@@ -1,11 +1,11 @@
 """
-FastAPI Main Application Entrypoint - Project Bengkel Masa Depan
-================================================================
-Menyatukan seluruh router:
-- Auth, Vehicles & Admin Ingest (`core_auth_deps.py` / `auth_vehicle_router.py`)
-- Pilar 1: Smart Fault Diagnostic & EMA Self-Learning (`diagnostic_router.py`)
-- Pilar 2: AI Repair Manual, 189 DTC JB420, Sensor Spec & Pinout ECU (`manual_wiring_service.py`)
-- Pilar 3: POS Kasir (PPN 11%) & Work Order Auto Stock Deduction (`pos_workorder_service.py`)
+FastAPI Main Application Entrypoint - AGOS Smart Diagnostik (3 Pilar Inti)
+==========================================================================
+Menyatukan seluruh router aktif sesuai 3 pilar proyek:
+- Auth & Kendaraan (`auth_vehicle_router.py`)
+- Pilar 1: Diagnosis Cepat & Multi-DTC (`diagnostic_router.py`)
+- Pilar 2: Data Kasus Kemiripan / Weighted CBR (`diagnostic_router.py`, `cases_alias_router`)
+- Pilar 3: Wiring Asli OEM & Kode DTC (`manual_wiring_service.py`, `ewd_viewer_service.py`)
 
 Cara menjalankan server dev lokal:
     uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
@@ -104,20 +104,16 @@ async def lifespan(app: FastAPI):
                         is_already_seeded,
                         seed_customers_and_vehicles,
                         seed_diagnostic_knowledge_base,
-                        seed_inventory_and_sample_work_order,
                         seed_manuals_dtc_and_wiring,
                         seed_users,
                     )
 
                     async with session.begin():
                         if not await is_already_seeded(session):
-                            u_map = await seed_users(session)
+                            await seed_users(session)
                             v_map = await seed_customers_and_vehicles(session)
                             await seed_diagnostic_knowledge_base(session, v_map)
                             await seed_manuals_dtc_and_wiring(session)
-                            await seed_inventory_and_sample_work_order(
-                                session, u_map, v_map
-                            )
                 except Exception as e_seed:
                     logger.warning("Auto-seed data umum dilewati: %s", e_seed)
 
@@ -145,7 +141,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Izinkan akses dari Flutter Android APK / Web
+# Izinkan akses dari Android APK (Capacitor) / Web
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -218,8 +214,8 @@ async def health_check() -> dict:
         "total_mapped_dtcs": total_dtcs,
         "total_mapped_pinouts": total_pins,
         "pillars": [
-            "1. Smart Fault Diagnostic Multi-Merek (66 Generasi · 174 Kode Mesin Asia/Eropa/China · Bensin/Diesel/Hybrid/EV)",
-            f"2. AI Repair Manual & Wiring Assistant ({len(packs)} Buku Manual Resmi · {total_dtcs}+ DTC · {total_pins}+ Pinout)",
-            "3. Workshop Tech Suite (Fuel Trim, MAP Vakum, Voltage Drop, DLC 16-Pin & Quick DTC Decoder Terikat Manual)",
+            "1. Diagnosis Cepat Multi-DTC & Multi-Merek (66 Generasi · 174 Kode Mesin)",
+            "2. Data Kasus Kemiripan Bengkel (Weighted CBR + Sinkronisasi Excel)",
+            f"3. Wiring Asli OEM & Kode DTC ({len(packs)} Buku Manual Resmi · {total_dtcs}+ DTC · {total_pins}+ Pinout)",
         ],
     }
