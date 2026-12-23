@@ -154,6 +154,8 @@
     const store = await global.AgosDataStore.ensureLoaded();
     const query = String(payload.query || '').trim();
     const detectedDtcs = extractDtcFromText(query, payload.dtc_code);
+    if(/C10|U1073|U1100|E03|\bABS\b|wheel speed/i.test(query+' '+detectedDtcs) && (!payload.pack_id||payload.pack_id==='suzuki_jb420_builtin'))
+      return {query,detected_dtc_codes:detectedDtcs,synthesized_guidance:"Informasi terminal ABS E03 ditahan karena sumber berbeda. Periksa manual asli sesuai varian sebelum pengukuran.",matched_dtc_details:[],matched_sensor_specs:[],matched_wiring_diagrams:[],matched_manual_sections:[]};
     const dtcDetails = lookupDtcCodes(store, detectedDtcs);
     const catMap = store.dtcCatalogMap;
 
@@ -293,11 +295,7 @@
       }
 
       const moduleStdMap = {
-        abs:
-          '[SPESIFIKASI STANDAR MODUL ABS / HECU (Vol 1 Bab 4E Hal. 636-649)]\n' +
-          '• Tegangan Suplai IG1 (E03-07) & +B Solenoid/Motor (E03-13, E03-26): 10.0 - 14.0 V\n' +
-          '• Tahanan Ground Modul ABS (E03-01 & E03-14): < 1.0 Ohm ke bodi\n' +
-          '• Celah Wheel Speed Sensor: Rapat pada knuckle tanpa serbuk besi pada rotor magnetik',
+        abs: 'Informasi terminal ABS E03 ditahan untuk pemeriksaan manual asli.',
         tcm:
           '[SPESIFIKASI STANDAR MODUL TRANSMISI OTOMATIS TCM (Vol 2 Bab 5A Hal. 102-104)]\n' +
           '• Suplai Daya Utama TCM IG ON (E92-06) & Backup +B (E92-22): 10.0 - 14.0 V\n' +

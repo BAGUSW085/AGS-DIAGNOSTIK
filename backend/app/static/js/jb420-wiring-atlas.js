@@ -602,17 +602,7 @@
         { img: 'img/jb420_wiring/v2_f2_abs_p2_9a87.webp', label: 'F-2 ABS Lembar 2 — 4× Sensor Roda (9A-87)', source: 'Vol 2 Bab 9A-87 (F-2 Lembar 2/2 — 4 Wheel Speed Sensor ABS)' },
         { img: 'img/jb420_wiring/v1_abs_4e4.webp', label: 'Diagram Sirkuit ABS (Vol 1 · 4E-4)', source: 'Vol 1 Bab 4E-4 (Diagram Sirkuit ABS · S5JB0A4502002)' }
       ],
-      stages: [
-        { step: 1, tag: 'POWER', title: '3 Jalur Sekring ABS (50A, 30A, 10A)', from: 'Sekring 50A ABS1, 30A ABS2 & 10A ABS', via: 'WHT/BLU, WHT/RED & GRN/ORN', to: 'ABS E03-1, E03-14 & E03-7', wire: 'WHT/BLU', desc: 'Motor pompa, solenoid katup, dan logika komputer ABS masing-masing dilindungi sekring terpisah.' },
-        { step: 2, tag: 'INPUT', title: '4× Wheel Speed Sensor & Saluran CAN', from: '4 Sensor Roda (FR, FL, RR, RL) & CAN', via: 'Konektor E03 (Pin 8/10 & 12/6 CAN)', to: 'ABS Control Module E03', wire: 'RED', desc: 'Membaca kecepatan putaran keempat roda untuk mencegah roda terkunci saat rem mendadak.' },
-        { step: 3, tag: 'GROUND', title: '2 Jalur Massa Utama ABS', from: 'ABS E03-13 & E03-26', via: '2 Kabel BLK Tebal', to: 'Titik Ground #10', wire: 'BLK', desc: 'Jalur balik arus besar motor pompa hidrolik ABS.' }
-      ],
-      wires: [
-        { colorCode: 'WHT/BLU', from: 'Sekring #21 (50A ABS1)', to: 'ABS E03 Pin 1', dir: 'power', role: 'Daya utama motor pompa ABS (C1061)', func: 'Menyuplai arus besar ke motor pompa hidrolik ABS.', keyState: 'Selalu Ada (+B)', probe: 'Merah (+) E03-1 · Hitam (−) Massa', spec: '10 – 14 V DC', faultHint: 'Jika 0V → periksa sekring #21 (50A) pada Kotak Sikring No.2.' },
-        { colorCode: 'WHT/RED', from: 'Sekring #20 (30A ABS2)', to: 'ABS E03 Pin 14', dir: 'power', role: 'Daya solenoid katup ABS (C1063)', func: 'Menyuplai daya untuk 8 katup inlet/outlet hidrolik ABS.', keyState: 'Selalu Ada (+B)', probe: 'Merah (+) E03-14 · Hitam (−) Massa', spec: '10 – 14 V DC', faultHint: 'Putus sekring 30A memicu C1057 / C1063.' },
-        { colorCode: 'GRN/ORN', from: 'Sekring #30 (10A ABS · E82-24)', to: 'ABS E03 Pin 7', dir: 'power', role: 'Suplai IG ON logika modul ABS', func: 'Menghidupkan mikroprosesor ABS saat kunci kontak ON.', keyState: 'IG ON', probe: 'Merah (+) E03-7 · Hitam (−) Massa', spec: '10 – 14 V DC', faultHint: 'Jika 0V → lampu ABS menyala terus & scanner gagal masuk modul ABS.' },
-        { colorCode: 'BLK', from: 'ABS E03 Pin 13 & Pin 26', to: 'Titik Ground #10', dir: 'ground', role: 'Ground daya pompa & logika ABS', func: 'Menjaga arus kerja pompa ABS stabil.', keyState: 'IG OFF (Mode Ohm)', probe: 'E03-13 & E03-26 ↔ Ground #10', spec: '< 1 Ω', faultHint: 'Cek juga tahanan 4 sensor roda di Lembar 2 (9A-87) bila muncul C1021–C1036.' }
-      ]
+      stages: [], wires: []
     },
     {
       id: 'gv_mod_srs',
@@ -789,7 +779,7 @@
       category: 'base',
       badge: '9A-24 · TITIK GROUND',
       title: 'Peta Lokasi Titik Ground (Massa) Bodi & Blok Mesin',
-      subtitle: 'Lokasi Fisik Baut Ground #1 s/d #12 (Ground #5 Pengapian, #10 ABS, Ground ECM)',
+      subtitle: 'Lokasi Fisik Baut Ground #1 s/d #12 (Ground #5 Pengapian, Ground ECM)',
       dtcs: ['9A-24', 'GROUND', 'MASSA'],
       isNonWiring: false,
       safetyGuard: 'ohm',
@@ -798,12 +788,10 @@
       ],
       stages: [
         { step: 1, tag: 'GROUND', title: 'Ground Ruang Mesin & Blok Silinder (#1–#5)', from: 'Terminal (−) Aki → Bodi & Blok Mesin', via: 'Titik Ground #5 (Koil & ECM)', to: 'Sistem Pengapian & Sensor Mesin', wire: 'BLK/ORN', desc: 'Baut massa ruang mesin yang berkarat/kendor pasca turun mesin sering memicu misfire & DTC palsu.' },
-        { step: 2, tag: 'GROUND', title: 'Ground Sasis Depan (#10 — ABS)', from: 'Modul ABS E03-13 & E03-26', via: 'Kabel BLK Tebal', to: 'Titik Ground #10', wire: 'BLK', desc: 'Harus bersih dari cat/karat agar motor pompa ABS menarik arus penuh tanpa voltage drop.' },
-        { step: 3, tag: 'GROUND', title: 'Ground Kabin & Belakang', from: 'Dashboard (BCM/SDM/HVAC) & Tangki BBM', via: 'Baut Massa Pilar & Lantai', to: 'Sasis Bodi', wire: 'BLK', desc: 'Uji tegangan jatuh (Voltage Drop) saat beban aktif wajib < 0,2 V.' }
+        { step: 2, tag: 'GROUND', title: 'Ground Kabin & Belakang', from: 'Dashboard (BCM/SDM/HVAC) & Tangki BBM', via: 'Baut Massa Pilar & Lantai', to: 'Sasis Bodi', wire: 'BLK', desc: 'Uji tegangan jatuh (Voltage Drop) saat beban aktif wajib < 0,2 V.' }
       ],
       wires: [
         { colorCode: 'BLK/ORN', from: 'Titik Ground #5 (Blok Mesin / Kepala Silinder)', to: 'Koil Pengapian C40–C43, Noise Filter & ECM', dir: 'ground', role: 'Massa utama sistem pengapian & ECM', func: 'Menjadi jalur balik arus primer koil dan referensi ground daya ECM.', keyState: 'IG OFF (Ohm) / IG ON (Volt Drop)', probe: 'Baut Ground #5 ↔ Aki (−)', spec: 'Tahanan < 1 Ω · Voltage Drop < 0,2 V', faultHint: 'Baut Ground #5 lupa dikencangkan pasca servis mesin langsung memicu misfire P0300!' },
-        { colorCode: 'BLK', from: 'Titik Ground #10 (Sasis Depan) & Kabin', to: 'Modul ABS E03-13/26, BCM, SDM & Tangki', dir: 'ground', role: 'Massa daya pompa ABS & modul kabin', func: 'Menutup jalur arus besar motor pompa ABS dan modul elektronik bodi.', keyState: 'IG OFF (Ohm) / Beban ON (Volt Drop)', probe: 'Baut Ground #10 ↔ Aki (−)', spec: 'Tahanan < 1 Ω · Voltage Drop < 0,2 V saat beban ON', faultHint: 'Bersihkan permukaan baut dan lug kabel dari cat/karat dengan amplas halus + contact cleaner.' }
       ]
     },
     {

@@ -631,6 +631,9 @@ class ManualAndWiringService:
         - Jika `payload.pack_id == 'universal'`, memprioritaskan Katalog Universal OBD-II & Modern.
         """
         detected_dtcs = cls._extract_dtc_from_text(payload.query, payload.dtc_code)
+        if (not payload.pack_id or payload.pack_id=="suzuki_jb420_builtin") and re.search(r"C10|U1073|U1100|E03|\bABS\b|wheel speed", payload.query+" "+str(detected_dtcs), re.I):
+            return RAGAssistantResponse(query=payload.query, detected_dtc_codes=detected_dtcs, synthesized_guidance="Informasi terminal ABS E03 ditahan karena sumber berbeda. Periksa manual asli sesuai varian sebelum pengukuran.",
+                                        matched_dtc_details=[], matched_sensor_specs=[], matched_wiring_diagrams=[], matched_manual_sections=[])
         req_pack_id = str(payload.pack_id or "").strip()
 
         # Mode Terisolasi Paket Manual Kustom (Ertiga Gen 1 atau manual baru di masa depan)
@@ -818,12 +821,7 @@ class ManualAndWiringService:
                     sensor_kw = "can"
 
             module_std_map = {
-                "abs": (
-                    "[SPESIFIKASI STANDAR MODUL ABS / HECU (Vol 1 Bab 4E Hal. 636-649)]\n"
-                    "• Tegangan Suplai IG1 (E03-07) & +B Solenoid/Motor (E03-13, E03-26): 10.0 - 14.0 V\n"
-                    "• Tahanan Ground Modul ABS (E03-01 & E03-14): < 1.0 Ohm ke bodi\n"
-                    "• Celah Wheel Speed Sensor: Rapat pada knuckle tanpa serbuk besi pada rotor magnetik"
-                ),
+                "abs": "Informasi terminal ABS E03 ditahan untuk pemeriksaan manual asli.",
                 "tcm": (
                     "[SPESIFIKASI STANDAR MODUL TRANSMISI OTOMATIS TCM (Vol 2 Bab 5A Hal. 102-104)]\n"
                     "• Suplai Daya Utama TCM IG ON (E92-06) & Backup +B (E92-22): 10.0 - 14.0 V\n"

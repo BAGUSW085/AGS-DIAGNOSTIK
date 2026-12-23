@@ -908,32 +908,9 @@ PROFILES: dict[str, dict] = {
     "abs_ebd": {
         "sim_circuit_key": "dynamic",
         "atlas_module_id": "gv_mod_abs",
-        "repair_options": [
-            {
-                "tag": "Opsi 1 • Utama (Bersihkan Sensor Roda & Ring Encoder)",
-                "title": "Bersihkan Ujung Wheel Speed Sensor & Ring Magnetik Bearing dari Serbuk Besi",
-                "desc": "Serbuk besi kampas rem menempel di magnet sensor atau bearing roda oblak adalah penyebab paling umum DTC C10xx. Bersihkan & cek celah dudukan knuckle.",
-            },
-            {
-                "tag": "Opsi 2 • Cek Kabel Roda & Ganti Wheel Speed Sensor",
-                "title": "Periksa Kabel Sensor Roda (Area Belok/Suspensi) & Ganti Sensor Jika Putus",
-                "desc": "Kabel sensor roda depan sering putus di dalam karena sering menekuk saat belok; ukur sinyal/kontinuitas dari soket ABS E03 dan ganti sensor jika rusak.",
-            },
-            {
-                "tag": "Opsi 3 • Sekering ABS, Ground & Modul Hidrolik",
-                "title": "Periksa Sekering ABS 40A/25A/15A, Ground E03-01 & Lakukan Uji Jalan",
-                "desc": "Pastikan suplai +B (E03-13/26) & IG1 (E03-07) normal 10–14V, hapus DTC, dan jalankan mobil > 20 km/jam untuk memverifikasi lampu ABS padam.",
-            },
-        ],
-        "static_specs": [
-            {"parameter": "Suplai Daya Modul ABS E03-07 (IG1) & E03-13/26 (+B)", "normal_range": "10.0 – 14.0", "unit": "V DC"},
-            {"parameter": "Tahanan Ground Bodi Modul ABS E03-01 (Kunci OFF)", "normal_range": "< 1.0", "unit": "Ohm"},
-            {"parameter": "Kontinuitas Kabel Sensor Roda ke Soket Modul ABS E03", "normal_range": "< 2.0 (Tidak korslet massa)", "unit": "Ohm"},
-        ],
-        "idle_standards": [
-            {"parameter": "Tegangan Kerja Modul ABS Saat Mesin Idle", "normal_range": "13.5 – 14.5", "unit": "V DC"},
-            {"parameter": "Status Lampu Indikator ABS & Rem di Speedometer (Setelah Start)", "normal_range": "Menyala 2 detik lalu PADAM", "unit": "Indikator"},
-        ],
+        "repair_options": [],
+        "static_specs": [],
+        "idle_standards": [],
         "scanner_standards": [
             {"parameter": "WHEEL SPEED FL / FR / RL / RR (Berhenti → Jalan 20 km/jam)", "normal_range": "0 km/jam (Diam) · Ke-4 roda sama saat lurus (±1 km/jam)", "unit": "km/jam"},
             {"parameter": "ABS MOTOR RELAY & VALVE RELAY (Idle)", "normal_range": "OFF (Motor) · ON (Valve Standby)", "unit": "Status"},
@@ -1762,63 +1739,21 @@ def pick_wiring_ref_id(code: str, pkey: str, sys_cat: str) -> str:
     return "WIRING_ECM_POWER_OEM"
 
 
-def build_connector_from_dynamic_pinouts(code: str, sys_cat: str, desc: str, raw_pinouts: list[dict]) -> dict:
-    """Bangun objek connector terverifikasi dari daftar pinout modul (TCM/ABS/SRS/HVAC/BCM/ICM/KSCM/ECM) dengan maksimal 6 pin unik bersih."""
-    cleaned: list[dict] = []
-    seen_terms: set[str] = set()
-    for p in (raw_pinouts or []):
-        if not isinstance(p, dict):
-            continue
-        raw_p = clean_pdf_text(str(p.get("pin", "")))
-        if not raw_p or "Konektor Sirkuit" in raw_p:
-            continue
-        ecm_code = raw_p.split(" ")[0].strip()
-        if ecm_code in seen_terms:
-            continue
-        seen_terms.add(ecm_code)
-        sig = clean_pdf_text(str(p.get("signal", "")))
-        fn = clean_pdf_text(str(p.get("function", ""))) or sig or f"Terminal {ecm_code}"
-        col_m = re.match(r'^([A-Z]{2,3}(?:/[A-Z]{2,3})?)', sig)
-        wcol = col_m.group(1) if col_m else "WHT"
-        src_t = "ground" if re.search(r'ground|massa|gnd|g47-20|e03-01|e92-01|c37-57|c37-15|c37-29|c37-48', f"{ecm_code} {sig} {fn}", re.I) else (
-            "power" if re.search(r'\+12v|\+b|power|suplai|ig1|e23-01|e23-02|e23-29|g47-16|e03-07|e92-06', f"{ecm_code} {sig} {fn}", re.I) else "ecm"
-        )
-        cleaned.append({
-            "pin": len(cleaned) + 1,
-            "terminal": ecm_code[:10],
-            "ecm_pin": ecm_code[:12],
-            "wire_color": wcol,
-            "source_type": src_t,
-            "function": fn,
-        })
-        if len(cleaned) >= 6:
-            break
+def mark_pending(entry):
+    code = entry["code"]
+    entry["verification_status"] = "UNVERIFIED"
+    abs_hold = code.startswith("C10") or code in ("U1073", "U1100") or "E03-" in str(entry)
+    if abs_hold or entry.get("sim_circuit_key") == "dynamic":
+        entry.update(review_required="ABS_E03" if abs_hold else "PARTIAL_WIRING",
+                     connector=None, wiring_pinout=[])
+    if abs_hold:
+        entry.update(standard_specs=[], idle_standards=[], curated_repair_options=[],
+                     common_causes="", recommended_fix="", repair_steps=[], remedies=[])
 
-    if not cleaned:
-        cleaned = [
-            {"pin": 1, "terminal": "E23-01", "ecm_pin": "E23-01", "wire_color": "BLU/BLK", "source_type": "power", "function": "Suplai Daya Utama +12V IG ON (10–14 V)"},
-            {"pin": 2, "terminal": "C37-57", "ecm_pin": "C37-57", "wire_color": "GRY/GRN", "source_type": "ground", "function": "Massa Referensi Modul Kontrol (< 0.3 V)"},
-        ]
 
-    n = len(cleaned)
-    lay = "2x2" if n == 4 else ("2x3" if n == 6 else f"1x{n}")
-    mod_lbl = (
-        "SDM Air Bag (G47)" if code.startswith("B10") else
-        "Modul ABS (E03)" if code.startswith("C10") else
-        "Modul TCM A/T (E92/E93)" if re.match(r"^P0[789]|^P1[678]|^P27", code) and "tcm" in (sys_cat + desc).lower() else
-        "Modul HVAC Auto A/C (G52)" if code.startswith("B15") else
-        "Modul BCM (G30/G31)" if code.startswith("B11") else
-        "Modul KSCM Smart Key (G44)" if code.startswith("KLS") else
-        "Modul ICM Immobilizer (G24)" if code.startswith("P16") else
-        "Fuel Level Sender (R02/R03)" if code in ("P0462", "P0463") else
-        "ECM / Modul Terkait (E23/C37)"
-    )
-    return {
-        "connector_code": f"{mod_lbl} ({n}-Pin)",
-        "pin_count": n,
-        "layout": lay,
-        "pins": cleaned,
-    }
+def build_connector_from_dynamic_pinouts(code, sys_cat, desc, raw_pinouts):
+    # A circuit extract does not establish a physical connector layout.
+    return None
 
 
 def connector_to_wiring_pinout_rows(conn: dict) -> list[dict]:
@@ -1966,7 +1901,7 @@ def main() -> None:
         entry["atlas_module_id"] = w_asset["atlas_module_id"]
         entry["atlas_photo_index"] = int(w_asset.get("atlas_photo_index", 0))
         entry["manual_page_ref"] = w_asset["manual_page_ref"]
-        entry["verification_status"] = "VERIFIED_OEM"
+        entry["verification_status"] = "UNVERIFIED"
 
         # 3. FR-02 & FR-03: Single Source of Truth Connector Spec (100% Data-Driven, Zero Guessing!)
         if sim_key in OEM_CONNECTOR_TEMPLATES:
@@ -1980,9 +1915,9 @@ def main() -> None:
         else:
             conn = build_connector_from_dynamic_pinouts(code, sys_cat, desc, entry.get("wiring_pinout") or [])
 
-        assert conn["pin_count"] == len(conn["pins"]), f"Pin count mismatch on {code}: {conn}"
+        if conn: assert conn["pin_count"] == len(conn["pins"]), f"Pin count mismatch on {code}: {conn}"
         entry["connector"] = conn
-        entry["wiring_pinout"] = connector_to_wiring_pinout_rows(conn)
+        entry["wiring_pinout"] = connector_to_wiring_pinout_rows(conn) if conn else []
 
         # Set curated, realistic workshop repair_options (Option 1 = component service/clean/test!)
         entry["curated_repair_options"] = prof["repair_options"]
@@ -2013,6 +1948,9 @@ def main() -> None:
         # 3. Scanner OBD-II Live Data & Active Test standards (Bab 1A-34..36)
         entry["scanner_standards"] = [dict(x) for x in prof["scanner_standards"]]
 
+        mark_pending(entry)
+
+    data["module_pinouts"]["ABS_E03"] = {}
     # Finalize synchronized shared_with_dtcs on both registry and each DTC entry
     for ref_id, dtc_list in mapped_dtcs_by_ref.items():
         registry_out[ref_id]["shared_with_dtcs"] = dtc_list

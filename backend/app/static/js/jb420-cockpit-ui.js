@@ -261,7 +261,7 @@
         actuatorType: 'rotor',
         actuatorParam: isFault ? 0 : kmh * 35,
         metric1: { lbl: 'RODA FL/FR/RL/RR', val: isFault ? 'FR 0 km/j !' : `${kmh} km/j` },
-        metric2: { lbl: 'SUPLAI E03-07', val: isIgOn ? '12.4 V' : '14.1 V' },
+        metric2: { lbl: 'ABS', val: 'Menunggu verifikasi' },
         metric3: { lbl: 'LAMPU ABS', val: isFault ? 'MENYALA !' : 'PADAM OK' }
       };
     }
@@ -975,6 +975,11 @@
     const mod = getActiveModule();
     const host = document.getElementById('jb420-stage-host');
     if (!mod || !host) return;
+    if(mod.id==='gv_mod_abs'){
+      host.innerHTML='<div class="pilot">Informasi terminal ABS E03 ditahan karena sumber berbeda. Periksa manual asli sesuai varian sebelum pengukuran.</div>'+(mod.photos||[]).map(ph=>`<figure><img style="max-width:100%" src="${_esc(resolveImgUrl(ph.img))}"><figcaption>${_esc(ph.label)}</figcaption></figure>`).join('');
+      return;
+    }
+
 
     const dtcBadges = (mod.dtcs || []).map(c =>
       `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/40 font-mono text-xs font-bold">${_esc(c)}</span>`

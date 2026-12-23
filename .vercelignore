@@ -45,3 +45,14 @@ render.yaml
 /bengkel.db
 /bengkel_masa_depan.db
 backend/bengkel.db
+
+# Publikasi hanya melalui build-vercel.mjs, api/riset.mjs dan lib/simulasi.mjs
+backend/
+web/manual-lokal/
+*.db
+*.sqlite
+*.sqlite3
+.env*
+dist/
+docs/
+requirements.txt

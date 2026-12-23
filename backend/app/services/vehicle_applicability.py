@@ -1500,7 +1500,7 @@ def resolve_vehicle_applicability(
                 resolved_generation_label=gen_lbl,
                 resolved_engine_label=eng_lbl,
                 coverage_level="EXACT_OEM_MANUAL",
-                is_pinout_verified=True,
+                is_pinout_verified=False,
                 is_transition_year=is_transition,
                 transition_candidates=transition_candidates,
                 available_engine_choices=engine_chips,
@@ -1525,8 +1525,8 @@ def resolve_vehicle_applicability(
     is_jb420_j20a = (
         chosen_gen is not None
         and chosen_gen["generation_id"] == "suzuki_jb420"
-        and (not matched_variant or matched_variant["code"] == "J20A")
-        and (year is None or year <= 2015)
+        and re.search(r"\bJ20A\b", engine_code or "", re.I)
+        and year is not None and 2006 <= year <= 2015
     )
     if is_jb420_j20a:
         return (
@@ -1543,7 +1543,7 @@ def resolve_vehicle_applicability(
                 resolved_generation_label="Grand Vitara Gen 2 (JB420)",
                 resolved_engine_label="J20A (2.0L Bensin)",
                 coverage_level="EXACT_OEM_MANUAL",
-                is_pinout_verified=True,
+                is_pinout_verified=False,
                 is_transition_year=False,
                 transition_candidates=[],
                 available_engine_choices=engine_chips,

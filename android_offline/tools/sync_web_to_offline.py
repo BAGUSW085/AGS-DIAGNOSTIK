@@ -111,7 +111,7 @@ def replace_slot(html: str, start_marker: str, end_marker: str, replacement: str
 
 def sync_static_assets() -> None:
     """Pastikan skrip JS lokal & Font Awesome identik di APK Offline."""
-    js_files = ("jb420-wiring-atlas.js", "jb420-cockpit-ui.js", "xlsx.full.min.js")
+    js_files = ("pustaka.js", "pdfjs-local.js", "pilot.js", "jb420-wiring-atlas.js", "jb420-cockpit-ui.js", "xlsx.full.min.js")
     out_js_dir = OFFLINE_WWW_DIR / "js"
     out_js_dir.mkdir(parents=True, exist_ok=True)
     for fname in js_files:
@@ -123,6 +123,8 @@ def sync_static_assets() -> None:
     web_app_css = WEB_STATIC_DIR / "css" / "app.css"
     off_css_dir = OFFLINE_WWW_DIR / "css"
     off_css_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(WEB_STATIC_DIR / "css/pustaka.css", off_css_dir / "pustaka.css")
+    shutil.copy2(WEB_STATIC_DIR / "css/pilot.css", off_css_dir / "pilot.css")
     if web_app_css.exists():
         shutil.copy2(web_app_css, off_css_dir / "app.css")
 
@@ -146,6 +148,10 @@ def sync() -> None:
     html = html.replace("if ('serviceWorker' in navigator)", "if (false && 'serviceWorker' in navigator)")
     html = re.sub(r'https://api\.qrserver\.com/[^"\'`\s]+', 'icon-192.png', html)
 
+    html = html.replace("/static/js/pilot.js", "js/pilot.js").replace("/static/css/pilot.css", "css/pilot.css")
+
+    from mechanic import profile
+    html = profile(html)
     # 3. Hard Audit 100% True Offline (gagal cepat bila ada CDN eksternal atau CSS hilang)
     errors = []
     if 'href="css/app.css"' not in html:

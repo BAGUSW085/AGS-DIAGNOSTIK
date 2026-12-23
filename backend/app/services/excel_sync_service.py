@@ -1,10 +1,7 @@
 """
 Auto-Sync Excel (.xlsx) Service untuk Basis Pengetahuan Kasus CBR (REQ-13)
 ==========================================================================
-Menyinkronkan seluruh kasus terselesaikan (`HistoricalCase`) secara atomik
-ke file `DATA_KASUS_AGOS.xlsx` memakai `openpyxl` dengan 12 kolom baku PRD v2.2.0
-(+ metadata pelengkap agar round-trip Ekspor <-> Impor 100% lossless).
-
+Ekspor 24 kolom. Impor kasus baru sebagai draf tanpa menimpa ID yang ada.
 Aman untuk lingkungan lokal (Windows/Linux) maupun serverless read-only (Vercel `/tmp`).
 """
 
@@ -24,15 +21,17 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import HistoricalCase
+from app.services.case_policy import status as case_status, DEMO
+import math
 
 logger = logging.getLogger(__name__)
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 WORKSPACE_ROOT = BACKEND_DIR.parent
-LOCAL_EXCEL_PATH = WORKSPACE_ROOT / "DATA_KASUS_AGOS.xlsx"
+LOCAL_EXCEL_PATH = WORKSPACE_ROOT / "hasil_sinkronisasi" / "DATA_KASUS_AGOS.xlsx"
 TMP_EXCEL_PATH = Path("/tmp/DATA_KASUS_AGOS.xlsx")
 
-# 12 Kolom Baku PRD v2.2.0 + 4 Kolom Pelengkap (Lossless Round-Trip)
+# 16 kolom dasar, tujuh pembacaan scanner dan satu catatan pemeriksaan
 EXCEL_HEADERS = [
     "id_kasus",
     "tanggal_selesai",
@@ -50,6 +49,7 @@ EXCEL_HEADERS = [
     "gejala",
     "nama_mekanik",
     "sistem",
+    'stft', 'ltft', 'rpm', 'o2_voltage', 'map_kpa', 'maf_gps', 'ect_c', 'inspection_findings',
 ]
 
 
@@ -111,14 +111,15 @@ def build_excel_workbook_from_cases(cases: list[HistoricalCase]) -> Workbook:
                 c.dtc or "Tidak ada",
                 c.final_diagnosis or "",
                 c.repair_action or "",
-                (c.verification_status or "TERVERIFIKASI").upper(),
+                case_status(c),
                 c.symptom or "",
                 c.mechanic_name or "",
                 c.system_category or "Umum",
+                c.stft, c.ltft, c.rpm, c.o2_voltage, c.map_kpa, c.maf_gps, c.ect_c, c.inspection_findings,
             ]
         )
 
-    col_widths = [12, 14, 15, 14, 18, 13, 8, 12, 34, 16, 36, 40, 16, 32, 18, 14]
+    col_widths = [12, 14, 15, 14, 18, 13, 8, 12, 34, 16, 36, 40, 16, 32, 18, 14, 12, 12, 12, 18, 12, 12, 12, 54]
     for idx, w in enumerate(col_widths, start=1):
         col_letter = ws.cell(row=1, column=idx).column_letter
         ws.column_dimensions[col_letter].width = w
@@ -169,7 +170,7 @@ async def export_cases_excel_bytes(session: AsyncSession) -> bytes:
 async def import_cases_from_excel_bytes(
     session: AsyncSession, raw_bytes: bytes
 ) -> dict[str, Any]:
-    """Mengimpor kasus dari file .xlsx (12 kolom baku PRD v2.2.0) ke SQLite lalu auto-sync."""
+    """Mengimpor kasus dari file .xlsx (kolom lama atau 24 kolom versi uji) ke SQLite lalu auto-sync."""
     wb = load_workbook(filename=io.BytesIO(raw_bytes), data_only=True)
     ws = wb.active
 
@@ -192,7 +193,7 @@ async def import_cases_from_excel_bytes(
     by_code: dict[str, HistoricalCase] = {
         (c.case_code or "").upper(): c for c in existing_rows
     }
-    max_num = len(existing_rows)
+    max_num = 19  # K019 dicadangkan untuk draf di buku kerja sumber.
     for code in by_code:
         m = re.match(r"^K(\d+)$", code)
         if m:
@@ -231,53 +232,46 @@ async def import_cases_from_excel_bytes(
         dtc = str(get_val(row, "kode_dtc", "dtc") or "Tidak ada").strip() or "Tidak ada"
         gejala = str(get_val(row, "gejala", "symptom") or keluhan).strip()
         status_ver = str(get_val(row, "status_verifikasi", "verification_status") or "DRAFT").strip().upper()
-        if status_ver not in {"TERVERIFIKASI", "DRAFT"}:
-            status_ver = "TERVERIFIKASI" if "VERIF" in status_ver else "DRAFT"
+        if raw_code in by_code or DEMO.fullmatch(raw_code) or status_ver == "SIMULATION":
+            skipped += 1
+            continue
+        def numeric(name):
+            try:
+                val = float(str(get_val(row, name)).replace(",", "."))
+                return val if math.isfinite(val) else None
+            except ValueError:
+                return None
+        status_ver = "DRAFT"
         mekanik = str(get_val(row, "nama_mekanik", "mechanic_name") or "").strip() or None
         sistem = str(get_val(row, "sistem", "system_category") or "Umum").strip() or "Umum"
 
-        if raw_code in by_code:
-            obj = by_code[raw_code]
-            obj.brand = merek
-            obj.model = model
-            obj.year = tahun if tahun is not None else obj.year
-            obj.engine_code = kode_mesin or obj.engine_code
-            obj.odometer_km = km if km is not None else obj.odometer_km
-            obj.license_plate = nopol or obj.license_plate
-            obj.mechanic_name = mekanik or obj.mechanic_name
-            obj.complaint = keluhan or obj.complaint
-            obj.symptom = gejala or obj.symptom
-            obj.dtc = dtc
-            obj.final_diagnosis = diagnosis or obj.final_diagnosis
-            obj.repair_action = tindakan or obj.repair_action
-            obj.verification_status = status_ver
-            obj.system_category = sistem
-            updated += 1
-        else:
-            obj = HistoricalCase(
-                case_code=raw_code,
-                brand=merek,
-                model=model,
-                year=tahun,
-                engine_capacity="-",
-                engine_code=kode_mesin,
-                odometer_km=km,
-                license_plate=nopol,
-                mechanic_name=mekanik,
-                verification_status=status_ver,
-                complaint=keluhan or diagnosis,
-                symptom=gejala or keluhan or diagnosis,
-                dtc=dtc,
-                inspection_findings=f"Impor Excel ({raw_code}): {gejala or keluhan}",
-                final_diagnosis=diagnosis or keluhan,
-                repair_action=tindakan or "Lihat catatan perbaikan Excel",
-                system_category=sistem,
-                group_category="Pendukung" if sistem in {"Pendingin", "Pelumasan", "Kelistrikan", "Emisi"} else "Pembakaran",
-                manual_book_ref=f"Impor Excel DATA_KASUS_AGOS.xlsx ({raw_code})",
-            )
-            session.add(obj)
-            by_code[raw_code] = obj
-            imported += 1
+        obj = HistoricalCase(
+            case_code=raw_code,
+            brand=merek,
+            model=model,
+            year=tahun,
+            engine_capacity="-",
+            engine_code=kode_mesin,
+            odometer_km=km,
+            license_plate=nopol,
+            mechanic_name=mekanik,
+            verification_status=status_ver,
+            complaint=keluhan or diagnosis,
+            symptom=gejala or keluhan or diagnosis,
+            dtc=dtc,
+            inspection_findings=str(get_val(row, "inspection_findings", "hasil_pemeriksaan")),
+            stft=numeric("stft"), ltft=numeric("ltft"), rpm=numeric("rpm"),
+            o2_voltage=str(get_val(row, "o2_voltage")).strip() or None,
+            map_kpa=numeric("map_kpa"), maf_gps=numeric("maf_gps"), ect_c=numeric("ect_c"),
+            final_diagnosis=diagnosis or keluhan,
+            repair_action=tindakan or "Lihat catatan perbaikan Excel",
+            system_category=sistem,
+            group_category="Pendukung" if sistem in {"Pendingin", "Pelumasan", "Kelistrikan", "Emisi"} else "Pembakaran",
+            manual_book_ref=f"Impor Excel DATA_KASUS_AGOS.xlsx ({raw_code})",
+        )
+        session.add(obj)
+        by_code[raw_code] = obj
+        imported += 1
 
     await session.commit()
     await sync_cases_to_excel(session)

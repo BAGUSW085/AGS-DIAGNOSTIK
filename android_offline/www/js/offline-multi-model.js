@@ -733,7 +733,7 @@
           resolved_generation_label: genLbl,
           resolved_engine_label: engLbl,
           coverage_level: 'EXACT_OEM_MANUAL',
-          is_pinout_verified: true,
+          is_pinout_verified: false,
           is_transition_year: isTransition,
           transition_candidates: transitionCandidates,
           available_engine_choices: engineChips,
@@ -747,7 +747,7 @@
       };
     }
 
-    const isJb420 = chosenGen && chosenGen.generation_id === 'suzuki_jb420' && (!matchedVar || matchedVar.code === 'J20A') && (yr === null || yr <= 2015);
+    const isJb420 = chosenGen && chosenGen.generation_id === 'suzuki_jb420' && /\bJ20A\b/i.test(engineCode||'') && yr>=2006 && yr<=2015;
     if (isJb420) {
       return {
         appInfo: {
@@ -763,7 +763,7 @@
           resolved_generation_label: 'Grand Vitara Gen 2 (JB420)',
           resolved_engine_label: 'J20A (2.0L Bensin)',
           coverage_level: 'EXACT_OEM_MANUAL',
-          is_pinout_verified: true,
+          is_pinout_verified: false,
           is_transition_year: false,
           transition_candidates: [],
           available_engine_choices: engineChips,
@@ -1026,316 +1026,6 @@
     return cleanAndDedupePackPins(matched, packId).slice(0, 6);
   }
 
-  async function enhanceOfflineSearchResultAsync(req, rawRes) {
-    const resolved = resolveVehicleApplicability(req.brand, req.model, req.year, req.engine_code);
-    let customPack = resolved.customPack;
-    if (customPack && customPack.pack_id && !Array.isArray(customPack.dtc_catalog)) {
-      const full = await ensureOfflinePackLoaded(customPack.pack_id);
-      if (full) customPack = full;
-    }
-    return enhanceOfflineSearchResult(req, rawRes, resolved.appInfo, customPack);
-  }
-
-  function enhanceOfflineSearchResult(req, rawRes, preAppInfo, preCustomPack) {
-    let appInfo = preAppInfo;
-    let customPack = preCustomPack;
-    if (!appInfo) {
-      const resv = resolveVehicleApplicability(req.brand, req.model, req.year, req.engine_code);
-      appInfo = resv.appInfo;
-      customPack = resv.customPack;
-    }
-    if (customPack && customPack.pack_id && !Array.isArray(customPack.dtc_catalog)) {
-      const loaded = getLoadedPackSync(customPack.pack_id);
-      if (loaded) customPack = loaded;
-    }
-    const fuel = appInfo.resolved_fuel_type || 'Bensin';
-    const isDiesel = String(fuel).toLowerCase() === 'diesel';
-    const adaptiveLive = evaluateAdaptiveLiveData(req);
-    const reqCodes = extractReqDtcs(req.dtc);
-
-    // Filter ranked_matches untuk kesesuaian bahan bakar
-    const compatMatches = (rawRes.ranked_matches || []).filter((m) =>
-      isFuelCompatible(`${m.final_diagnosis} ${m.repair_action} ${m.complaint} ${m.symptom}`, fuel)
-    );
-
-    const out = {
-      ...rawRes,
-      ranked_matches: compatMatches,
-      vehicle_applicability: appInfo
-    };
-
-    // 1. Cek apakah ada DTC di Custom Pack atau Katalog Modern (Diesel/Turbo/VVT/Hybrid/EV/CAN)
-    let matchedModern = null;
-    let matchedCustomDtc = null;
-    if (reqCodes.length) {
-      const firstCode = reqCodes[0];
-      if (customPack && Array.isArray(customPack.dtc_catalog)) {
-        const cand = customPack.dtc_catalog.find((d) => String(d.code || '').toUpperCase() === firstCode) || null;
-        if (cand) {
-          const candTxt = `${cand.description_id || ''} ${cand.common_causes || ''} ${(cand.repair_steps || []).join(' ')} ${(cand.wiring_pinout || []).map((w) => w.pin).join(' ')}`;
-          const isErtigaK14bOnly = isDiesel && String(customPack.pack_id || '') === 'suzuki_ertiga_gen1_2012_2017' && /\b(k14b|c01-|koil|busi|ignition\s*coil)\b/i.test(candTxt);
-          if (!isErtigaK14bOnly && isFuelCompatible(candTxt, fuel)) {
-            matchedCustomDtc = cand;
-          }
-        }
-      }
-      if (!matchedCustomDtc) {
-        const mh = lookupModernDtc(firstCode, fuel);
-        const jbExists = global.AGOS_OFFLINE_DATA && global.AGOS_OFFLINE_DATA.dtc_codes &&
-          global.AGOS_OFFLINE_DATA.dtc_codes.some((d) => String(d.code || '').toUpperCase() === firstCode);
-        if (mh && (fuel === 'Diesel' || fuel === 'EV' || fuel === 'Hybrid' || !jbExists)) {
-          matchedModern = mh;
-        }
-      }
-    }
-
-    if (matchedCustomDtc) {
-      const c = matchedCustomDtc.code.toUpperCase();
-      const effEng = appInfo.engine_code || req.engine_code || '';
-      const engNorm = normCode(effEng);
-      let dtcPins = Array.isArray(matchedCustomDtc.wiring_pinout) ? [...matchedCustomDtc.wiring_pinout] : [];
-      if (engNorm && engNorm.length >= 3 && dtcPins.length) {
-        const engFiltered = dtcPins.filter((p) => normCode(p.pin || '').includes(engNorm));
-        if (engFiltered.length) {
-          dtcPins = engFiltered;
-        } else if (dtcPins.some((p) => String(p.pin || '').includes('['))) {
-          const smartEngPins = selectCustomPackPins(customPack, [c], `${matchedCustomDtc.description_id || ''} ${matchedCustomDtc.common_causes || ''}`, effEng, fuel);
-          if (smartEngPins.length) dtcPins = smartEngPins;
-        }
-      }
-      if (!dtcPins.length) {
-        dtcPins = selectCustomPackPins(customPack, [c], `${matchedCustomDtc.description_id || ''} ${matchedCustomDtc.common_causes || ''}`, effEng, fuel);
-      }
-      if (isDiesel) {
-        dtcPins = dtcPins.filter((p) => !/\b(igt\d|igf|koil|busi|k14b|c01-)\b/i.test(`${p.pin} ${p.signal} ${p.function}`));
-      }
-      dtcPins = cleanAndDedupePackPins(dtcPins, customPack.pack_id);
-      const hasVerifiedPins = dtcPins.length > 0;
-      out.top_case_code = `MANUAL-${c}`;
-      out.top_diagnosis = `${cleanCustomPdfStr(matchedCustomDtc.description_id || c)} (DTC ${c})`;
-      out.top_score_percent = 94.0;
-      out.top_category_label = 'SANGAT MIRIP';
-      out.top_headline = `${out.top_diagnosis} — 94.0% (Paket Manual Kustom Terverifikasi)`;
-      out.direct_manual_advice = {
-        diagnosis_title: cleanCustomPdfStr(matchedCustomDtc.description_id || c),
-        system_category: 'Manual Kustom',
-        group_category: customPack.title || 'Manual Kustom',
-        manual_book_section: `${customPack.title || 'Manual Kustom'} — Kode ${c}`,
-        cause_summary: cleanCustomPdfStr(Array.isArray(matchedCustomDtc.common_causes) ? matchedCustomDtc.common_causes.join('; ') : String(matchedCustomDtc.common_causes || '-')),
-        cause_items: [{ category: 'Manual Kustom', detail: cleanCustomPdfStr(String(matchedCustomDtc.common_causes || matchedCustomDtc.description_id || '-')) }],
-        repair_options: matchedCustomDtc.repair_options || [{ title: cleanCustomPdfStr((matchedCustomDtc.repair_steps && matchedCustomDtc.repair_steps[0]) || 'Ikuti langkah SOP manual kustom'), tag: 'Manual Kustom', priority: 'UTAMA', why: 'Sesuai paket manual terverifikasi.', verify: 'DTC hilang setelah uji jalan.' }],
-        step_by_step_repair: (matchedCustomDtc.repair_steps || []).map(cleanCustomPdfStr),
-        sensor_standards: matchedCustomDtc.standard_specs || [],
-        wiring_pinout: hasVerifiedPins ? dtcPins : [{ pin: `Soket Komponen ${c}`, signal: `${customPack.brand} ${customPack.model}`, function: 'Pinout rinci kode ini belum terpetakan otomatis — verifikasi soket fisik memakai multitester.' }],
-        relearn_reset_steps: [`1. Hapus DTC ${c} via scanner & lakukan test drive.`],
-        is_pinout_verified: hasVerifiedPins,
-        active_pack_id: appInfo.active_pack_id,
-        safety_warning: appInfo.safety_warning_desc,
-        hv_safety_warning: appInfo.hv_safety_warning,
-        is_low_confidence_fallback: false,
-        adaptive_live_findings: adaptiveLive
-      };
-      return out;
-    }
-
-    if (matchedModern) {
-      const c = matchedModern.code;
-      const causes = String(matchedModern.root_causes || '').split(';').map((s) => s.trim()).filter(Boolean);
-      const customPins = customPack
-        ? selectCustomPackPins(customPack, [c], `${matchedModern.title_id || ''} ${matchedModern.system_category || ''}`, appInfo.engine_code || req.engine_code, fuel)
-        : [];
-      const hasVerifiedCustomPins = customPins.length > 0;
-      out.top_case_code = `MANUAL-${c}`;
-      out.top_diagnosis = `${matchedModern.title_id} (DTC ${c})`;
-      out.top_score_percent = 94.0;
-      out.top_category_label = 'SANGAT MIRIP';
-      out.top_headline = `${out.top_diagnosis} — 94.0% (Katalog Universal ${fuel} / Modern OBD-II)`;
-      out.direct_manual_advice = {
-        diagnosis_title: matchedModern.title_id,
-        system_category: matchedModern.system_category || 'Kelistrikan',
-        group_category: `Universal ${fuel}`,
-        manual_book_section: hasVerifiedCustomPins
-          ? `${customPack.title} + Katalog Modern ${fuel} — Kode ${c}`
-          : `Katalog Universal ${fuel} / Modern OBD-II — Kode ${c}`,
-        cause_summary: matchedModern.root_causes || '-',
-        cause_items: causes.slice(0, 6).map((d, i) => ({ category: i === 0 ? 'Prioritas Utama' : (i === 1 ? 'Kemungkinan Tinggi' : 'Cek Pendukung'), detail: d })),
-        repair_options: matchedModern.repair_options || [],
-        step_by_step_repair: matchedModern.repair_steps || [],
-        sensor_standards: matchedModern.standard_specs || [],
-        wiring_pinout: hasVerifiedCustomPins
-          ? customPins
-          : ((matchedModern.requires_hv_safety || fuel === 'EV')
-            ? [{ pin: 'Konektor HV / BMS (Wajib APD 1000V)', signal: 'Baterai HV / Inverter / CAN', function: 'Cek via Scanner BMS & Insulation Tester 500V (Jangan tusuk kabel oranye!)' }]
-            : [{ pin: `Soket Komponen ${c}`, signal: `Sirkuit ${matchedModern.system_category} (${fuel})`, function: 'Manual pinout OEM untuk varian mesin ini belum tersedia — ukur fisik dengan multitester.' }]),
-        relearn_reset_steps: [`1. Hapus DTC ${c} dengan scanner.`, '2. Lakukan learning/kalibrasi sistem terkait lalu uji jalan.'],
-        is_pinout_verified: hasVerifiedCustomPins,
-        active_pack_id: hasVerifiedCustomPins ? appInfo.active_pack_id : 'universal',
-        safety_warning: hasVerifiedCustomPins ? appInfo.safety_warning_desc : (appInfo.safety_warning_desc || `Catatan: Pinout OEM khusus varian mesin ${appInfo.engine_code || fuel} belum tersedia di paket manual ini — verifikasi soket fisik dengan multitester.`),
-        hv_safety_warning: (matchedModern.requires_hv_safety || appInfo.is_high_voltage) ? appInfo.hv_safety_warning : null,
-        is_low_confidence_fallback: false,
-        adaptive_live_findings: adaptiveLive
-      };
-      return out;
-    }
-
-    // 2. Confidence Cutoff (< 25%) jika tidak ada kecocokan kuat / kompatibel
-    const topCompat = compatMatches[0] || null;
-    const isManualFromRaw = String(out.top_case_code || '').startsWith('MANUAL-') && isFuelCompatible(out.top_diagnosis, fuel);
-    if (!isManualFromRaw && (!topCompat || Number(topCompat.total_score || 0) < 25.0)) {
-      const dtcTxt = reqCodes.length ? ` (${reqCodes.join(', ')})` : '';
-      const safeTitle = fuel === 'EV'
-        ? `Kasus Baru EV / Kode Belum Terpetakan${dtcTxt} — Panduan Pemeriksaan Awal Aman`
-        : (fuel === 'Diesel'
-          ? `Kasus Baru Diesel / Kode Belum Terpetakan${dtcTxt} — Panduan Pemeriksaan Awal Common-Rail`
-          : `Kasus Baru / Kode Belum Terpetakan${dtcTxt} — Panduan Pemeriksaan Awal Sistematis`);
-      const safeOpts = fuel === 'EV'
-        ? [
-            { title: 'Cek Tegangan Aki 12V Aux, Sekering Utama & Scan Modul BMS/VCU', tag: 'Langkah Aman #1', priority: 'UTAMA', why: 'Mayoritas gangguan gagal READY EV berasal dari aki 12V atau komunikasi BMS.', verify: 'Aki 12V ≥ 12.4V & BMS merespons.' },
-            { title: 'Periksa Live Data BMS: SoC (%), Delta Sel (mV) & Tahanan Isolasi HV (MOhm)', tag: 'Wajib APD HV 1000V', priority: 'UTAMA', why: 'Mendeteksi cell imbalance atau kebocoran isolasi tegangan tinggi.', verify: 'Delta sel < 50 mV & Isolasi > 10 MOhm.' }
-          ]
-        : (fuel === 'Diesel'
-          ? [
-              { title: 'Cek Filter Solar, Masuk Angin & Live Data Fuel Rail Pressure', tag: 'Langkah Utama Diesel', priority: 'UTAMA', why: 'Suplai solar & tekanan common-rail adalah penyebab utama drop tenaga diesel.', verify: 'Tekanan rail idle 30–45 MPa stabil.' },
-              { title: 'Periksa Selang Intercooler/Turbo, Kerja VNT & Katup EGR', tag: 'Udara & Turbo', priority: 'SEKUNDER', why: 'Kebocoran boost atau EGR macet memicu asap hitam & ngempos.', verify: 'Jalur boost kedap & EGR responsif.' }
-            ]
-          : [
-              { title: 'Periksa Live Data Sensor Utama (STFT/LTFT, MAP/MAF, ECT, O2) & Aki/Ground', tag: 'Langkah Pertama', priority: 'UTAMA', why: 'Memastikan arah diagnosa berbasis data sebelum mengganti komponen.', verify: 'Pengisian 13.8–14.4V & data sensor wajar.' },
-              { title: 'Cek Fisik Konektor, Kebocoran Vakum, Busi/Koil & Tekanan BBM', tag: 'Verifikasi Fisik', priority: 'SEKUNDER', why: 'Menangkap penyebab paling umum di lapangan secara cepat.', verify: 'Mesin normal lalu simpan kasus ke database.' }
-            ]);
-      out.top_case_code = 'BELUM-TERPETAKAN';
-      out.top_diagnosis = safeTitle;
-      out.top_score_percent = topCompat ? topCompat.total_score : 0;
-      out.top_category_label = 'PERLU PEMERIKSAAN AWAL';
-      out.top_headline = `${safeTitle} — Kecocokan historis rendah (${out.top_score_percent}%), gunakan panduan cek awal aman.`;
-      out.direct_manual_advice = {
-        diagnosis_title: safeTitle,
-        system_category: fuel === 'EV' ? 'Kelistrikan' : (fuel === 'Diesel' ? 'Bahan Bakar' : 'Umum'),
-        group_category: `Pemeriksaan Awal (${fuel})`,
-        manual_book_section: `Mode Pemeriksaan Awal Aman — ${appInfo.resolved_generation_label}`,
-        cause_summary: `Belum ada kecocokan kuat (< 25%) pada database lokal untuk ${appInfo.resolved_generation_label}. Lakukan pemeriksaan sistematis sesuai jenis mesin ${fuel}.`,
-        cause_items: [{ category: 'Status Database', detail: `Kasus baru / DTC belum terdaftar untuk ${appInfo.resolved_generation_label} (${fuel}).` }],
-        repair_options: safeOpts,
-        step_by_step_repair: ['1. Baca seluruh DTC & Freeze Frame dari scanner.', `2. Lakukan pemeriksaan dasar aman khusus ${fuel}.`, '3. Setelah sembuh, klik Simpan Kasus agar AI offline mempelajarinya.'],
-        sensor_standards: [],
-        wiring_pinout: [{ pin: 'Soket Fisik Terkait', signal: `Pengukuran Aman (${fuel})`, function: 'Ukur langsung menggunakan multitester.' }],
-        relearn_reset_steps: ['1. Reset DTC setelah perbaikan dan simpan kasus baru.'],
-        is_pinout_verified: false,
-        active_pack_id: 'universal',
-        safety_warning: appInfo.safety_warning_desc,
-        hv_safety_warning: appInfo.hv_safety_warning,
-        is_low_confidence_fallback: true,
-        adaptive_live_findings: adaptiveLive
-      };
-      return out;
-    }
-
-    // 3. Terapkan guardrail wiring & isolasi pinout asli paket kustom (ZERO false verified=True pada fallback JB420!)
-    const adv = { ...(out.direct_manual_advice || {}) };
-    adv.active_pack_id = appInfo.active_pack_id || 'universal';
-    adv.adaptive_live_findings = adaptiveLive;
-    adv.hv_safety_warning = appInfo.hv_safety_warning || adv.hv_safety_warning || null;
-
-    if (customPack && appInfo.active_pack_id !== 'suzuki_jb420_builtin') {
-      const diagContext = `${adv.diagnosis_title || ''} ${out.top_diagnosis || ''} ${req.complaint || ''} ${req.symptom || ''}`;
-      const matchedPackPins = selectCustomPackPins(customPack, reqCodes, diagContext, appInfo.engine_code || req.engine_code, fuel);
-      if (matchedPackPins.length) {
-        adv.wiring_pinout = matchedPackPins;
-        adv.manual_book_section = `${customPack.title || `${customPack.brand} ${customPack.model}`} (Pinout OEM Terverifikasi)`;
-        adv.is_pinout_verified = true;
-        adv.safety_warning = appInfo.safety_warning_desc;
-        adv.repair_options = (adv.repair_options || []).map((o) => ({
-          ...o,
-          title: stripJb420Pins(o.title),
-          why: stripJb420Pins(o.why),
-          verify: stripJb420Pins(o.verify)
-        }));
-        adv.step_by_step_repair = (adv.step_by_step_repair || []).map(stripJb420Pins);
-      } else {
-        // ZERO kebocoran false verified=True! Jika tidak ada pinout asli utk mesin/BBM ini (mis. Ertiga D13A Diesel), tandai unverified!
-        adv.is_pinout_verified = false;
-        adv.active_pack_id = 'universal';
-        adv.safety_warning = `⚠️ Pinout OEM spesifik untuk ${appInfo.brand} ${appInfo.model} (${appInfo.engine_code || fuel}) pada kasus ini belum tersedia dalam paket manual — diagram di bawah hanya ILUSTRASI UMUM (Ref. JB420), JANGAN jumper sebelum ukur fisik!`;
-        adv.repair_options = (adv.repair_options || []).map((o) => ({
-          ...o,
-          title: stripJb420Pins(o.title),
-          why: stripJb420Pins(o.why),
-          verify: stripJb420Pins(o.verify)
-        }));
-        adv.step_by_step_repair = (adv.step_by_step_repair || []).map(stripJb420Pins);
-        adv.wiring_pinout = (adv.wiring_pinout || []).map((w) => ({
-          ...w,
-          function: String(w.function || '').includes('[Contoh Ref') ? w.function : `[Contoh Ref. JB420 — Cek Soket Fisik] ${w.function || ''}`
-        }));
-      }
-    } else if (!appInfo.is_pinout_verified) {
-      adv.is_pinout_verified = false;
-      adv.safety_warning = appInfo.safety_warning_desc;
-      adv.repair_options = (adv.repair_options || []).map((o) => ({
-        ...o,
-        title: stripJb420Pins(o.title),
-        why: stripJb420Pins(o.why),
-        verify: stripJb420Pins(o.verify)
-      }));
-      adv.step_by_step_repair = (adv.step_by_step_repair || []).map(stripJb420Pins);
-      adv.wiring_pinout = (adv.wiring_pinout || []).map((w) => ({
-        ...w,
-        function: String(w.function || '').includes('[Contoh Ref') ? w.function : `[Contoh Ref. JB420 — Cek Soket Fisik] ${w.function || ''}`
-      }));
-    } else {
-      adv.is_pinout_verified = true;
-      adv.safety_warning = appInfo.safety_warning_desc;
-    }
-
-    // Pastikan 3-tier standards (Statis + Idle + Scanner) selalu terisi di mode offline
-    if ((!Array.isArray(adv.idle_standards) || adv.idle_standards.length === 0) && reqCodes.length && global.AGOS_OFFLINE_DATA && global.AGOS_OFFLINE_DATA.jb420_catalog) {
-      const catArr = global.AGOS_OFFLINE_DATA.jb420_catalog.dtc_catalog || global.AGOS_OFFLINE_DATA.jb420_catalog || [];
-      const foundCat = Array.isArray(catArr) ? catArr.find((d) => reqCodes.includes(String(d.code || '').toUpperCase())) : null;
-      if (foundCat) {
-        if (Array.isArray(foundCat.idle_standards) && foundCat.idle_standards.length) adv.idle_standards = foundCat.idle_standards.map((x) => ({ ...x }));
-        if (Array.isArray(foundCat.scanner_standards) && foundCat.scanner_standards.length) adv.scanner_standards = foundCat.scanner_standards.map((x) => ({ ...x }));
-        if (!adv.sim_circuit_key && foundCat.sim_circuit_key) adv.sim_circuit_key = String(foundCat.sim_circuit_key);
-        if (!adv.atlas_module_id && foundCat.atlas_module_id) adv.atlas_module_id = String(foundCat.atlas_module_id);
-      }
-    }
-    if (!Array.isArray(adv.idle_standards) || adv.idle_standards.length === 0) {
-      adv.idle_standards = fuel === 'EV'
-        ? [
-            { parameter: 'Tegangan Aki 12V Aux Saat Mode READY (DC-DC Aktif)', normal_range: '13.6 – 14.5 V', unit: 'V DC' },
-            { parameter: 'Tahanan Isolasi Sistem HV (Insulation Tester 500V)', normal_range: '> 10 MΩ (Wajib APD 1000V)', unit: 'MΩ' }
-          ]
-        : (fuel === 'Diesel'
-          ? [
-              { parameter: 'Tekanan Common-Rail Bahan Bakar Saat Idle Panas', normal_range: '30 – 45 MPa (300 – 450 bar)', unit: 'MPa' },
-              { parameter: 'Putaran Mesin Idle Panas & Pengisian Alternator', normal_range: '700 – 800 RPM · 13.5 – 14.5 V', unit: 'RPM / V' }
-            ]
-          : [
-              { parameter: 'Putaran Mesin Idle Tanpa Beban (Panas Kerja 80–90°C)', normal_range: '650 – 750 ± 50 RPM', unit: 'RPM' },
-              { parameter: 'Tegangan Pengisian Alternator Saat Idle', normal_range: '13.5 – 14.5 V (Stabil)', unit: 'V DC' },
-              { parameter: 'Vakum Intake Manifold / Tegangan Sensor MAP Saat Idle', normal_range: '24 – 38 kPa (~1.1 – 1.5 V)', unit: 'kPa / V' }
-            ]);
-    }
-    if (!Array.isArray(adv.scanner_standards) || adv.scanner_standards.length === 0) {
-      adv.scanner_standards = fuel === 'EV'
-        ? [
-            { parameter: 'HV BATTERY CELL VOLTAGE DELTA (Live Data BMS)', normal_range: '< 50 mV antar sel', unit: 'mV' },
-            { parameter: 'HV BATTERY SOC / SOH & SUHU PACK', normal_range: '20 – 100% · 20 – 45 °C', unit: '% / °C' }
-          ]
-        : (fuel === 'Diesel'
-          ? [
-              { parameter: 'FUEL RAIL PRESSURE ACTUAL vs TARGET (Idle)', normal_range: '30 – 45 MPa (Selisih < ±3 MPa)', unit: 'MPa' },
-              { parameter: 'INJECTOR FEEDBACK / CORRECTION VOLUME', normal_range: '–2.5 s/d +2.5 mm³/st', unit: 'mm³/st' }
-            ]
-          : [
-              { parameter: 'COOLANT TEMP (ECT · Bab 1A-34 Idle Panas)', normal_range: '80 – 100 °C', unit: '°C' },
-              { parameter: 'SHORT FT B1 (STFT) & LONG FT B1 (LTFT · Bab 1A-35)', normal_range: '–10% s/d +10% (Ambang ±20%)', unit: '%' },
-              { parameter: 'MAF & MAP Saat Idle Panas (Bab 1A-34/35)', normal_range: '1.0 – 4.0 g/s · 24 – 38 kPa', unit: 'g/s · kPa' }
-            ]);
-    }
-
-    out.direct_manual_advice = adv;
-    return out;
-  }
-
   global.AgosOfflineMultiModel = {
     getGenerations,
     getEngineDirectory,
@@ -1352,7 +1042,6 @@
     getSecurityStatus,
     resolveVehicleApplicability,
     lookupModernDtc,
-    enhanceOfflineSearchResult,
-    enhanceOfflineSearchResultAsync
+    isFuelCompatible, evaluateAdaptiveLiveData
   };
 })(typeof window !== 'undefined' ? window : globalThis);

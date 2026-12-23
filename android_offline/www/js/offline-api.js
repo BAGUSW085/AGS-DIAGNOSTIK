@@ -45,7 +45,7 @@
         return makeJsonResponse({
           status: 'healthy',
           service: `Offline v2.3.1 · ${summaries.length || 8} Manual`,
-          version: '2.2.0-offline',
+          version: '3.3.0-uji1',
           active_manuals_count: summaries.length || 8,
           jb420_catalog_loaded: true
         });
@@ -53,10 +53,7 @@
 
       // 2. POST /api/v1/diagnostics/search-case
       if (path.endsWith('/diagnostics/search-case') && method === 'POST') {
-        const raw = await global.AgosDiagnosticEngine.searchWeightedCases(bodyObj);
-        const result = mm
-          ? await mm.enhanceOfflineSearchResultAsync(bodyObj, raw)
-          : raw;
+        const result = await global.AgosDiagnosticEngine.searchWeightedCases(bodyObj);
         return makeJsonResponse(result, 200);
       }
 
@@ -211,37 +208,11 @@
       }
       if (path.endsWith('/admin/backup') && method === 'GET' && mm) {
         if (!mm.verifyPin(readHeaderPin(options))) return makeJsonResponse({ detail: 'PIN Kepala Bengkel diperlukan.' }, 401);
-        const cases = await global.AgosDataStore.getAllCases();
-        const packs = mm.loadCustomPacks();
-        return makeJsonResponse({
-          backup_format: 'agos_smart_diagnostik_backup_v1',
-          exported_at: new Date().toISOString(),
-          total_cases: cases.length,
-          total_custom_packs: packs.length,
-          historical_cases: cases,
-          custom_manual_packs: packs
-        }, 200);
+        return makeJsonResponse(global.AgosDataStore.backup());
       }
-      if (path.endsWith('/admin/restore') && method === 'POST' && mm) {
-        if (!mm.verifyPin(readHeaderPin(options))) return makeJsonResponse({ detail: 'PIN Kepala Bengkel diperlukan.' }, 401);
-        let addedCases = 0;
-        const existing = await global.AgosDataStore.getAllCases();
-        const existingCodes = new Set(existing.map((c) => c.case_code));
-        for (const item of (bodyObj.historical_cases || [])) {
-          if (item && item.case_code && !existingCodes.has(item.case_code)) {
-            await global.AgosDataStore.addCase(item);
-            existingCodes.add(item.case_code);
-            addedCases++;
-          }
-        }
-        let restoredPacks = 0;
-        for (const p of (bodyObj.custom_manual_packs || [])) {
-          if (p && p.brand && p.model) {
-            mm.saveCustomPack(p);
-            restoredPacks++;
-          }
-        }
-        return makeJsonResponse({ status: 'success', added_cases: addedCases, restored_packs: restoredPacks, message: `Restore offline selesai: ${addedCases} kasus & ${restoredPacks} paket manual.` }, 200);
+      if (path.endsWith('/admin/restore') && method==='POST' && mm) {
+        if (!mm.verifyPin(readHeaderPin(options))) return makeJsonResponse({detail:'PIN diperlukan.'},401);
+        return makeJsonResponse(await global.AgosDataStore.restore(bodyObj));
       }
 
       return makeJsonResponse({ detail: 'Endpoint offline tidak dikenali: ' + path }, 404);

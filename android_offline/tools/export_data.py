@@ -30,56 +30,12 @@ def export_all() -> None:
     conn.row_factory = sqlite3.Row
     cur = conn.cursor()
 
-    # 1. Historical Cases (baca HISTORICAL_CASES_DATA via AST tanpa butuh library eksternal)
-    import ast
-    seed_src = (BACKEND_DIR / "app" / "db" / "seed_historical_cases.py").read_text(encoding="utf-8")
-    seed_tree = ast.parse(seed_src)
-    HISTORICAL_CASES_DATA = []
-    for node in seed_tree.body:
-        if isinstance(node, ast.Assign):
-            for t in node.targets:
-                if isinstance(t, ast.Name) and t.id == "HISTORICAL_CASES_DATA":
-                    HISTORICAL_CASES_DATA = ast.literal_eval(node.value)
-                    break
-
-    db_cases = [dict(r) for r in cur.execute("SELECT * FROM historical_cases ORDER BY id").fetchall()]
-    by_code: dict[str, dict] = {}
-    next_id = 1
-    for seed_item in HISTORICAL_CASES_DATA:
-        c_code = seed_item["case_code"]
-        by_code[c_code] = {
-            "id": next_id,
-            **seed_item,
-            "created_at": "2026-11-03 11:22:31",
-        }
-        next_id += 1
-
-    for row in db_cases:
-        c_code = row["case_code"]
-        by_code[c_code] = row
-
-    # Urutkan berdasarkan case_code (K001 .. K018) dan beri id berurutan
-    sorted_cases = sorted(by_code.values(), key=lambda x: x["case_code"])
-    for idx, item in enumerate(sorted_cases, start=1):
-        item["id"] = idx
-
-    # 2. DTC Codes
-    dtc_codes = [
-        dict(r)
-        for r in cur.execute(
-            "SELECT id, code, system, description_id, possible_causes, severity_level, "
-            "system_category, common_causes, recommended_fix FROM dtc_codes ORDER BY code"
-        ).fetchall()
-    ]
-
-    # 3. Wiring Diagrams
-    wiring_diagrams = [
-        dict(r)
-        for r in cur.execute(
-            "SELECT id, brand, model, year_range, system_name, ecu_connector_code, "
-            "pinout_json, ground_locations, diagram_image_url FROM wiring_diagrams ORDER BY id"
-        ).fetchall()
-    ]
+    # Kasus riset dan simulasi tetap di web administrator.
+    sorted_cases = []
+    def public_catalog(filename):
+        return json.loads((ROOT_DIR/"web/data"/filename).read_text(encoding="utf-8"))
+    dtc_codes = public_catalog("dtc_codes.json")
+    wiring_diagrams = public_catalog("wiring_diagrams.json")
 
     # 4. Sensor Specs
     sensor_specs = [

@@ -1073,7 +1073,7 @@
         if (catEntry.wiring_cross_ref_note) specialist.wiring_cross_ref_note = String(catEntry.wiring_cross_ref_note);
         specialist.atlas_photo_index = Number(catEntry.atlas_photo_index || 0);
         if (catEntry.manual_page_ref) specialist.manual_page_ref = String(catEntry.manual_page_ref);
-        specialist.verification_status = String(catEntry.verification_status || 'VERIFIED_OEM');
+        specialist.verification_status = String(catEntry.verification_status || 'UNVERIFIED');
         if (catEntry.connector) specialist.connector = JSON.parse(JSON.stringify(catEntry.connector));
         if (Array.isArray(catEntry.wiring_pinout) && catEntry.wiring_pinout.length > 0) {
           specialist.wiring_pinout = catEntry.wiring_pinout.map((p) => ({
@@ -1230,308 +1230,75 @@
     };
   }
 
+
+  // Mode uji dipilih secara eksplisit. Riwayat dan manual tidak bersaing.
+  function isDemo(c) {
+    return /^(?:GV(?:0[1-9]|1[0-7])|K0(?:0[1-9]|10|1[2-8]))$/i.test(String(c.case_code || '').trim()) || c.verification_status === 'SIMULATION';
+  }
+  function validateRequest(req) {
+    const codes = [], bad = [];
+    const raw=String(req.dtc||'').trim().toUpperCase();
+    for (const token of (/^(TIDAK ADA|NONE|-)$/.test(raw)?'':raw).split(/[,;\s/]+/).filter(Boolean)) {
+      const m=token.match(/^([PCBU][0-9A-F]{4})(?:-?[0-9A-F]{2})?$|^(KLS-\d{1,2})$/);
+      if (!m) bad.push(token);
+      else codes.push(m[1]||m[2]);
+    }
+    const symptoms=[req.complaint,req.symptom].some(x=>
+      String(x||'').replace(/\b(?:[PCBU][0-9A-F]{4}(?:-?[0-9A-F]{2})?|KLS-\d{1,2}|kode|error|eror|dtc|terdeteksi|scanner|scan)\b/gi,'').replace(/[^0-9a-z]/gi,'').length>=3);
+    const engine=String(req.engine_code||'').trim().toUpperCase();
+    let state='READY';
+    if(bad.length) state='INVALID_DTC';
+    else if (/jb420|grand vitara/i.test(req.model||'') && ((engine && !/\bJ20A\b/.test(engine)) || (req.year && (req.year<2006 || req.year>2015)))) state='CHECK_ENGINE';
+    else if(!codes.length && !symptoms) state='NEED_EVIDENCE';
+    else if(!symptoms) state='CODE_ONLY';
+    return {state,codes:[...new Set(codes)].sort()};
+  }
   async function searchWeightedCases(req) {
-    const store = await global.AgosDataStore.ensureLoaded();
-    const cases = await global.AgosDataStore.getAllCases();
-    const wiringRows = store.wiringDiagrams;
-    const sensorRows = store.sensorSpecs;
-    const dtcCodeMap = store.dtcCodeMap;
-    const dtcCatalogMap = store.dtcCatalogMap;
-
-    const reqCodes = extractAllRequestDtcs(req);
-    const manualDtcEntries = [];
-
-    if (reqCodes.length > 0) {
-      for (const code of reqCodes) {
-        if (dtcCodeMap[code]) {
-          const r = dtcCodeMap[code];
-          manualDtcEntries.push({
-            code: r.code,
-            system: r.system,
-            description_id: r.description_id,
-            possible_causes: r.possible_causes,
-            recommended_fix: r.recommended_fix || '',
-            severity_level: r.severity_level
-          });
-        } else if (STANDARD_OBD_FALLBACK[code]) {
-          const fb = STANDARD_OBD_FALLBACK[code];
-          manualDtcEntries.push({
-            code,
-            system: fb.system,
-            description_id: fb.description_id,
-            possible_causes: fb.possible_causes,
-            recommended_fix: '',
-            severity_level: fb.severity_level
-          });
-        }
-      }
-    } else {
-      const rawTextLow = `${req.complaint || ''} ${req.symptom || ''}`.toLowerCase();
-      const keywordDtcHints = [
-        [['kipas radiator', 'cooling fan', 'extra fan', 'kipas mati'], 'P0480'],
-        [['wheel speed', 'sensor abs', 'lampu abs'], 'C1021'],
-        [['pompa abs', 'abs pump'], 'C1061'],
-        [['air bag', 'airbag', 'lampu srs', 'pretensioner'], 'B1031'],
-        [['shift solenoid', 'transmisi matic', 'gigi matic'], 'P0751'],
-        [['sensor suhu kabin', 'inside air', 'ac otomatis', 'blower ac'], 'B1502'],
-        [['pedal gas', 'app sensor'], 'P2122'],
-        [['generator', 'alternator', 'aki tekor', 'pengisian'], 'P0620'],
-        [['starter relay', 'tidak bisa starter'], 'P0616'],
-        [['steering lock', 'keyless start'], 'KLS-11'],
-        [['immobilizer', 'transponder'], 'P1614']
-      ];
-      for (const [phrases, targetDtc] of keywordDtcHints) {
-        if (phrases.some((p) => rawTextLow.includes(p))) {
-          const rowKw = dtcCodeMap[targetDtc];
-          if (rowKw) {
-            manualDtcEntries.push({
-              code: rowKw.code,
-              system: rowKw.system,
-              description_id: rowKw.description_id,
-              possible_causes: rowKw.possible_causes,
-              recommended_fix: rowKw.recommended_fix || '',
-              severity_level: rowKw.severity_level
-            });
-          }
-          break;
-        }
-      }
-    }
-
-    const rawFilter = req.system_filter ? String(req.system_filter).trim() : '';
-    const filteredSystem = rawFilter && !['', 'semua', 'all'].includes(rawFilter.toLowerCase()) ? rawFilter : null;
-
-    const hasAnyLiveData = [req.stft, req.ltft, req.rpm, req.o2, req.map_kpa, req.maf_gps, req.ect_c].some(
-      (v) => v !== null && v !== undefined
-    );
-
-    const systemStats = {};
-    SYSTEM_DEFINITIONS.forEach((s) => { systemStats[s.name] = []; });
-
-    let exactHistoricalDtcBest = 0.0;
-    const reqCodesSet = new Set(reqCodes);
-    const scoredItems = [];
-
-    for (const c of cases) {
-      const tScore = calculateTextSimilarity(req, c);
-      const lScore = calculateLiveSimilarity(req, c);
-      let totScore = (hasAnyLiveData && lScore !== null)
-        ? (0.85 * tScore + 0.15 * lScore)
-        : tScore;
-      const verStatus = String(c.verification_status || 'TERVERIFIKASI').toUpperCase();
-      if (verStatus === 'TERVERIFIKASI' && totScore > 0.0) {
-        totScore = Math.min(totScore + 0.02, 1.0);
-      }
-      totScore = Math.round(Math.min(Math.max(totScore, 0.0), 1.0) * 10000) / 10000;
-      const catLabel = determineCategory(totScore);
-      const kmDiff = (req.odometer_km != null && req.odometer_km !== '' && c.odometer_km != null && c.odometer_km !== '')
-        ? Math.abs(Number(req.odometer_km) - Number(c.odometer_km)) : null;
-      const yearDiff = (req.year != null && req.year !== '' && c.year != null)
-        ? Math.abs(Number(req.year) - Number(c.year)) : null;
-
-      const caseCodesSet = new Set(splitDtcCodes(c.dtc));
-      if (reqCodesSet.size > 0 && setIntersectionCount(reqCodesSet, caseCodesSet) > 0) {
-        if (totScore > exactHistoricalDtcBest) exactHistoricalDtcBest = totScore;
-      }
-
-      const cSys = c.system_category || 'Udara';
-      if (systemStats[cSys]) {
-        systemStats[cSys].push([totScore, c.final_diagnosis, c.case_code]);
-      }
-
-      if (filteredSystem && cSys.toLowerCase() !== filteredSystem.toLowerCase()) {
-        continue;
-      }
-
-      const advice = getRepairManualGuidance(c.final_diagnosis, c.dtc);
-      scoredItems.push({
-        rank: 1,
-        case_code: c.case_code,
-        brand: c.brand,
-        model: c.model,
-        year: c.year,
-        engine_capacity: c.engine_capacity,
-        engine_code: c.engine_code || '',
-        odometer_km: c.odometer_km != null ? Number(c.odometer_km) : null,
-        km_diff: kmDiff,
-        year_diff: yearDiff,
-        license_plate: c.license_plate || '',
-        mechanic_name: c.mechanic_name || '',
-        verification_status: verStatus,
-        complaint: c.complaint,
-        symptom: c.symptom,
-        dtc: c.dtc || 'Tidak ada',
-        final_diagnosis: c.final_diagnosis,
-        repair_action: c.repair_action,
-        system_category: c.system_category,
-        group_category: c.group_category,
-        text_score: Math.round(tScore * 1000) / 10,
-        live_score: lScore !== null ? Math.round(lScore * 1000) / 10 : null,
-        total_score: Math.round(totScore * 1000) / 10,
-        category_label: catLabel,
-        inspection_findings: c.inspection_findings,
-        manual_advice: advice
-      });
-    }
-
-    if (manualDtcEntries.length > 0) {
-      const manualAdvice = buildAdviceFromManualDtcEntries(manualDtcEntries, wiringRows, sensorRows, dtcCatalogMap);
-      const primaryDtc = manualDtcEntries[0];
-      const allCodesStr = manualDtcEntries.map((d) => d.code).join(', ');
-      let [mSys, mGrp] = classifyDtcWorkshopSystem(primaryDtc.code, primaryDtc.system, primaryDtc.description_id);
-      if (systemStats[manualAdvice.system_category]) {
-        mSys = manualAdvice.system_category;
-        mGrp = manualAdvice.group_category;
-      }
-
-      const manualScore = reqCodes.length > 0
-        ? (exactHistoricalDtcBest < 0.88 ? 0.94 : 0.88)
-        : 0.84;
-
-      const manualCaseCode = `MANUAL-${primaryDtc.code}`;
-      const manualDiagLabel = manualDtcEntries.length === 1
-        ? `${primaryDtc.description_id} (DTC ${allCodesStr})`
-        : 'Multi-DTC Manual Resmi: ' + manualDtcEntries.map((d) => `${d.code} ${d.description_id}`).join('; ');
-
-      let manualRepairShort = '';
-      if (manualAdvice.repair_options && manualAdvice.repair_options.length > 0) {
-        manualRepairShort = manualAdvice.repair_options.slice(0, 2).map((o) => o.title).join(' / ');
-      } else if (manualAdvice.step_by_step_repair && manualAdvice.step_by_step_repair.length > 0) {
-        manualRepairShort = manualAdvice.step_by_step_repair[0].replace(/^[0-9.\s]+/, '');
+    const {state,codes}=validateRequest(req);
+    const personal=global.AgosDataStore.scope==='mechanic';
+    const demo=!personal && req.simulation===true;
+    const mm=global.AgosOfflineMultiModel;
+    const app=mm.resolveVehicleApplicability(req.brand,req.model,req.year,req.engine_code).appInfo;
+    app.is_pinout_verified=false;
+    const pool=await global.AgosDataStore.getAllCases();
+    const rows=[];
+    const filter=String(req.system_filter||'').trim().toLowerCase();
+    const percent=x=>Math.round(x*1000)/10;
+    if(state==='READY') for (const c of pool) {
+      if(personal && (c.scope!=='mechanic'||req.simulation===true)) continue;
+      if(demo ? !isDemo(c) : (isDemo(c)||c.verification_status!=='TERVERIFIKASI')) continue;
+      if(!['','semua','all'].includes(filter)&&String(c.system_category).toLowerCase()!==filter)continue;
+      // Entri yang hanya mirip secara administratif tidak menjadi kandidat.
+      if(req.brand?.trim() && req.brand.trim().toLowerCase()!==c.brand.trim().toLowerCase()) continue;
+      if(codes.length){
+        const recorded=splitDtcCodes(c.dtc);
+        if(!codes.some(k=>recorded.includes(k)))continue;
       } else {
-        manualRepairShort = `Periksa sirkuit & konektor sesuai ${primaryDtc.system}`;
+        const tokens=new Set(preprocessSymptomTokens([req.complaint,req.symptom].join(' ')));
+        if(!preprocessSymptomTokens([c.complaint,c.symptom].join(' ')).some(t=>tokens.has(t)))continue;
       }
-
-      if (systemStats[mSys]) {
-        systemStats[mSys].push([manualScore, manualDiagLabel, manualCaseCode]);
-      }
-
-      if (!filteredSystem || filteredSystem.toLowerCase() === mSys.toLowerCase() || reqCodes.length > 0) {
-        scoredItems.push({
-          rank: 1,
-          case_code: manualCaseCode,
-          brand: String(req.brand || '').trim() || 'Suzuki / OBD-II',
-          model: String(req.model || '').trim() || 'Manual Book JB420',
-          year: null,
-          engine_capacity: null,
-          complaint: String(req.complaint || '').trim() || `Indikator MIL / DTC ${allCodesStr}`,
-          symptom: String(req.symptom || '').trim() || primaryDtc.description_id,
-          dtc: allCodesStr,
-          final_diagnosis: manualDiagLabel,
-          repair_action: manualRepairShort,
-          system_category: mSys,
-          group_category: mGrp,
-          text_score: Math.round(manualScore * 1000) / 10,
-          live_score: null,
-          total_score: Math.round(manualScore * 1000) / 10,
-          category_label: determineCategory(manualScore),
-          inspection_findings: primaryDtc.possible_causes,
-          manual_advice: manualAdvice
-        });
-      }
+      if(!mm.isFuelCompatible([c.final_diagnosis,c.repair_action,c.complaint,c.symptom].join(' '),app.resolved_fuel_type)) continue;
+      const input={...req,dtc:codes.join(', ')};
+      const base=calculateTextSimilarity(input,c), live=calculateLiveSimilarity(input,c);
+      const score=live==null?base:0.85*base+0.15*live;
+      if(score<=0) continue;
+      rows.push({...c,verification_status:demo?'SIMULATION':'TERVERIFIKASI',text_score:percent(base),
+        live_score:live==null?null:percent(live),total_score:percent(score),category_label:determineCategory(score),
+        manual_advice:null});
     }
-
-    scoredItems.sort((a, b) => b.total_score - a.total_score);
-    scoredItems.forEach((itm, idx) => { itm.rank = idx + 1; });
-
-    const summaries = SYSTEM_DEFINITIONS.map((sDef) => {
-      const sName = sDef.name;
-      const cList = systemStats[sName] || [];
-      if (cList.length > 0) {
-        cList.sort((a, b) => b[0] - a[0]);
-        const [topS, topDiag, topCode] = cList[0];
-        return {
-          system_name: sName,
-          group_name: sDef.group,
-          parameters_checked: sDef.params,
-          cases_count: cList.length,
-          top_score: Math.round(topS * 1000) / 10,
-          category_label: determineCategory(topS),
-          top_diagnosis: topDiag,
-          top_case_code: topCode
-        };
-      }
-      return {
-        system_name: sName,
-        group_name: sDef.group,
-        parameters_checked: sDef.params,
-        cases_count: 0,
-        top_score: 0.0,
-        category_label: 'Belum ada kasus di database',
-        top_diagnosis: '-',
-        top_case_code: '-'
-      };
-    });
-
-    const topMatch = scoredItems[0] || null;
-    const topHeadline = topMatch
-      ? `${topMatch.final_diagnosis} · ${topMatch.total_score}% (${topMatch.category_label}), referensi ${topMatch.case_code}, sistem ${topMatch.system_category}`
-      : 'Tidak ada kasus yang cocok';
-    const directAdvice = (topMatch && topMatch.manual_advice)
-      ? { ...topMatch.manual_advice }
-      : getRepairManualGuidance('Umum', null);
-    // Pastikan Shared Wiring Asset & Connector SSoT selalu terpasang pada directAdvice di mode Offline!
-    const matchedCatOffline = reqCodes.map((c) => dtcCatalogMap[String(c || '').toUpperCase()]).find(Boolean) || null;
-    if (matchedCatOffline) {
-      if (!directAdvice.idle_standards && Array.isArray(matchedCatOffline.idle_standards)) {
-        directAdvice.idle_standards = matchedCatOffline.idle_standards.map((x) => ({ ...x }));
-      }
-      if (!directAdvice.scanner_standards && Array.isArray(matchedCatOffline.scanner_standards)) {
-        directAdvice.scanner_standards = matchedCatOffline.scanner_standards.map((x) => ({ ...x }));
-      }
-      if (!directAdvice.sim_circuit_key && matchedCatOffline.sim_circuit_key) {
-        directAdvice.sim_circuit_key = String(matchedCatOffline.sim_circuit_key);
-      }
-      if (!directAdvice.atlas_module_id && matchedCatOffline.atlas_module_id) {
-        directAdvice.atlas_module_id = String(matchedCatOffline.atlas_module_id);
-      }
-      if (!directAdvice.wiring_ref_id && matchedCatOffline.wiring_ref_id) {
-        directAdvice.wiring_ref_id = String(matchedCatOffline.wiring_ref_id);
-      }
-      if (!directAdvice.oem_wiring_image && matchedCatOffline.oem_wiring_image) {
-        directAdvice.oem_wiring_image = String(matchedCatOffline.oem_wiring_image);
-      }
-      if ((!directAdvice.shared_with_dtcs || !directAdvice.shared_with_dtcs.length) && Array.isArray(matchedCatOffline.shared_with_dtcs)) {
-        directAdvice.shared_with_dtcs = [...matchedCatOffline.shared_with_dtcs];
-      }
-      if (!directAdvice.wiring_cross_ref_note && matchedCatOffline.wiring_cross_ref_note) {
-        directAdvice.wiring_cross_ref_note = String(matchedCatOffline.wiring_cross_ref_note);
-      }
-      if (directAdvice.atlas_photo_index == null && matchedCatOffline.atlas_photo_index != null) {
-        directAdvice.atlas_photo_index = Number(matchedCatOffline.atlas_photo_index);
-      }
-      if (!directAdvice.manual_page_ref && matchedCatOffline.manual_page_ref) {
-        directAdvice.manual_page_ref = String(matchedCatOffline.manual_page_ref);
-      }
-      if (matchedCatOffline.connector) {
-        directAdvice.connector = JSON.parse(JSON.stringify(matchedCatOffline.connector));
-      }
-      if (Array.isArray(matchedCatOffline.wiring_pinout) && matchedCatOffline.wiring_pinout.length > 0) {
-        directAdvice.wiring_pinout = matchedCatOffline.wiring_pinout.map((p) => ({
-          pin: String(p.pin || '-'),
-          signal: String(p.signal || '-'),
-          function: String(p.function || '-')
-        }));
-      }
-      directAdvice.verification_status = String(matchedCatOffline.verification_status || 'VERIFIED_OEM');
-      directAdvice.is_pinout_verified = true;
-      directAdvice.active_pack_id = 'suzuki_jb420_builtin';
-    }
-    if (!directAdvice.customer_summary) {
-      directAdvice.customer_summary = buildOfflineCustomerSummary(directAdvice, req, reqCodes);
-    }
-
-    return {
-      top_headline: topHeadline,
-      top_case_code: topMatch ? topMatch.case_code : '-',
-      top_diagnosis: topMatch ? topMatch.final_diagnosis : '-',
-      top_score_percent: topMatch ? topMatch.total_score : 0.0,
-      top_category_label: topMatch ? topMatch.category_label : 'Kurang mirip',
-      system_filter_applied: filteredSystem,
-      ranked_matches: scoredItems.slice(0, 20),
-      system_summaries: summaries,
-      direct_manual_advice: directAdvice
-    };
+    rows.sort((a,b)=>b.total_score-a.total_score||a.case_code.localeCompare(b.case_code));
+    const matches=rows.slice(0,20).map((c,i)=>({...c,rank:i+1}));
+    const first=matches[0];
+    const title={NEED_EVIDENCE:'Tambahkan keluhan, gejala atau kode scanner.',INVALID_DTC:'Lengkapi atau koreksi kode DTC.',CHECK_ENGINE:'Konfirmasi kode mesin dan varian kendaraan.',CODE_ONLY:'Kode tercatat. Lengkapi gejala sebelum membandingkan kasus.',READY:'Penyebab belum terkonfirmasi.'}[state];
+    const msg='Catat kondisi pengukuran dan bukti pemeriksaan sebelum menyarankan perbaikan.';
+    return {state,codes,simulation:demo,top_headline:title,top_case_code:first?.case_code||'-',
+      top_diagnosis:title,top_score_percent:first?.total_score??null,top_category_label:first?.category_label||'Belum dinilai',
+      system_filter_applied:filter||null,ranked_matches:matches,system_summaries:[],vehicle_applicability:app,
+      direct_manual_advice:{diagnosis_title:title,system_category:'Umum',group_category:'Pemeriksaan',
+        manual_book_section:'Rujukan terpisah',cause_summary:msg,customer_summary:title+' '+msg,
+        active_pack_id:'universal',is_pinout_verified:false,verification_status:'UNVERIFIED',
+        wiring_pinout:[],repair_options:[],sensor_standards:[],step_by_step_repair:[],relearn_reset_steps:[],
+        adaptive_live_findings:mm.evaluateAdaptiveLiveData(req)}};
   }
 
   global.AgosDiagnosticEngine = {
@@ -1540,7 +1307,7 @@
     extractAllRequestDtcs,
     calculateTextSimilarity,
     calculateLiveSimilarity,
-    getRepairManualGuidance,
+    isDemo, validateRequest,
     searchWeightedCases
   };
 })(typeof window !== 'undefined' ? window : globalThis);

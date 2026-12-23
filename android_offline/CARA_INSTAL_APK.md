@@ -1,24 +1,33 @@
-# Cara Mengambil & Memasang APK Offline AGOS Smart Diagnostik v2.2.0 di HP Android
+# Pembuatan APK mekanik 3.3.0-uji1
 
-Aplikasi **AGOS Smart Diagnostik (Mode Offline v2.2.0)** telah diperbarui penuh sesuai **PRD v2.2.0 (`REQ-01` s/d `REQ-14`)** dengan **logo ikon resmi AGOS** agar berjalan **100% tanpa internet dan tanpa server**.
+Paket ini berisi sumber Capacitor. Untuk mencoba alur tanpa membuat APK, buka www/index.html dari komputer. Pengujian browser tidak mencakup izin dan pemilih dokumen Android.
 
-### Pembaruan Utama pada APK Offline v2.2.0:
-- **8 Paket Buku Manual OEM Aktif:** 2.511 DTC, 6.315 Pinout ECU, dan 2.477 Spek Sensor (Suzuki Grand Vitara JB420, Suzuki Ertiga K14B/D13A, Toyota Avanza/Xenia, Fortuner, Innova, Hilux/HiAce, Yaris/Vios, Corolla/Camry/Alphard).
-- **Simulator Wiring Multi-Sumber v3 & Wiring Viewer Interaktif BYOD:** Akurat per pinout OEM (B+, IG, ECM, Ground), Deep-Link langsung dari diagnosa, modal **Kode Warna Kabel OEM**, guardrail keselamatan **Mode Ohm** & **HV 1000V Hybrid/EV**, serta buka file `.pdf`/`.svg`/`.svgz` lokal dari HP.
-- **Express Search Kilat (< 100ms) & Weighted CBR Berbobot:** Pencocokan kasus termirip berbasis 6 variabel (Keluhan/Gejala 25%, DTC 25%, Model 15%, Kilometer 15%, Merek/Platform Kembar 10%, Tahun 10%) + Live Data Scanner + **Top 3 Kasus Pengalaman Mekanik Termirip**.
-- **17 Kasus Terverifikasi + Workflow Verifikasi PIN Kepala Bengkel (`1234`) & Ekspor/Impor Excel (`DATA_KASUS_AGOS.xlsx`) 100% Offline via SheetJS Lokal.**
-- **Penjelasan Bahasa Awam untuk Pemilik Mobil, Tooltip Mekanik Junior `(?)`, & Preview Tab Web POS Bengkel (Demo PPN 11% + Auto-Deduct Stok).**
-- **Tampilan HP Rapi + Layar Horizontal/Vertikal:** 0 scroll samping di seluruh tab (`360px`+) & kanvas wiring mobile 77% layar.
+## Pembuatan paket uji
 
----
+Sumber berisi alur GitHub Actions manual di .github/workflows/build_apk_offline.yml. Untuk repositori pengembangan privat yang sudah disiapkan, keluarkan dahulu web/manual-lokal, dokumen pelanggan, cadangan, dan rahasia dari unggahan. Gunakan data contoh bawaan yang dibutuhkan generator. Jalankan alur Build Android APK Offline dari Actions. Hasilnya berupa artefak debug yang perlu diunduh dan diekstrak. Alur ini tidak menerbitkan rilis.
 
-## Langkah 1 — Mengambil File `.apk`
-1. File siap pasang tersedia langsung di folder proyek Anda: **`AGOS-Smart-Diagnostik-Offline.apk`**.
-2. Atau unduh langsung dari GitHub Releases:
-   👉 **[https://github.com/BAGUSW085/AGS-DIAGNOSTIK/releases/tag/v2.2.0-offline](https://github.com/BAGUSW085/AGS-DIAGNOSTIK/releases/tag/v2.2.0-offline)**
+Sebagai alternatif, dari akar proyek dengan Python 3.12, Pillow, Node 20, JDK dan Android SDK yang sesuai, jalankan langkah berikut. Jika folder android sudah ada, lewati perintah penambahan platform.
 
-## Langkah 2 — Memasang APK di HP Android
-1. Kirim file **`AGOS-Smart-Diagnostik-Offline.apk`** ke HP Android Anda (lewat WhatsApp, kabel USB, atau Google Drive).
-2. Ketuk file **`AGOS-Smart-Diagnostik-Offline.apk`** di HP Anda (jika sebelumnya sudah terpasang versi lama, pilih **Update / Perbarui**).
-3. Jika muncul peringatan *"Instal aplikasi yang tidak dikenal"*, aktifkan **"Izinkan dari sumber ini"**.
-4. Ketuk **Instal (Install)** → **Buka (Open)**.
+```bash
+python scripts/referensi.py
+python android_offline/tools/export_data.py
+python android_offline/tools/sync_web_to_offline.py
+python scripts/validate_dtc_data.py
+cd android_offline
+npm install
+npx cap add android
+npx cap sync android
+python tools/patch_android_project.py
+cd android
+./gradlew assembleDebug
+```
+
+Di Windows, gunakan gradlew.bat assembleDebug. Hasil berada di android_offline/android/app/build/outputs/apk/debug/app-debug.apk. Uji pada HP khusus pengembangan. Jangan menghapus aplikasi lama yang berisi kasus sebelum membuat serta memeriksa cadangan. Pembaruan di tempat memerlukan identitas aplikasi dan kunci penandatanganan yang sama. Kunci debug hasil build berbeda dapat menghalangi pemasangan sebagai pembaruan. Rilis sungguhan memerlukan pengelolaan kunci tersendiri.
+
+## Pemeriksaan perangkat
+
+1. Buka Kasus saya. Pastikan tidak ada contoh penelitian. Ganti PIN tindakan awal 1234. Profil mekanik menggunakan penyimpanan WebView lokal untuk satu mekanik per instalasi. Orang yang berbagi profil HP juga berbagi kasus.
+2. Coba simpan draf, verifikasi hasil, cari ulang dengan kode serta keluhan yang sama lalu buka aplikasi tanpa koneksi. Jangan memakai data pelanggan untuk pengujian.
+3. Uji ekspor Excel dan cadangan JSON lewat pemilih berkas. Pilih lokasi pribadi. Cadangan tidak dienkripsi. Excel hanya untuk dokumentasi dan impor draf dari lembar AGOS_PRIBADI. Pulihkan JSON pribadi pada HP uji kosong untuk menjaga status dan rincian kasus. Jangan menggabungkan cadangan dua mekanik. Format lama tidak otomatis dipulihkan. Jika data lama masih berada dalam penyimpanan aplikasi lama yang sama, gunakan Tinjau kasus versi lama untuk menyalinnya sebagai draf pada ruang kosong.
+4. Periksa pembaruan indeks melalui alamat HTTPS tepercaya. Coba pula dalam mode pesawat dan pastikan indeks terakhir serta riwayat pribadi tetap tersedia.
+5. Bandingkan dua HP. Pastikan kasus pertama tidak pernah muncul pada HP kedua atau di ruang riset. Uji juga pembaruan APK dengan kunci yang sama. Penghapusan data aplikasi, penghapusan instalasi, dan kehilangan perangkat berpotensi menghapus riwayat lokal.

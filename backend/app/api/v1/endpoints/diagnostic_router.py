@@ -7,6 +7,7 @@ aplikasi Flutter (Android APK) dan Web Dashboard.
 
 import re
 
+from app.services.case_policy import status as case_status, is_demo
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
@@ -36,18 +37,22 @@ router = APIRouter(prefix="/api/v1/diagnostics", tags=["Smart Fault Diagnostic"]
 cases_alias_router = APIRouter(prefix="/api", tags=["Cases Excel Sync & Verification"])
 
 
+def _sync_message(path):
+    return "Excel tersinkron." if path else "Excel belum tersinkron. Gunakan ekspor manual."
+
+
 class SaveCaseRequest(BaseModel):
     brand: str = Field(..., examples=["Toyota"])
     model: str = Field(..., examples=["Avanza"])
-    year: int | None = Field(default=2016)
-    engine_capacity: str | None = Field(default="1.3")
+    year: int | None = Field(default=None)
+    engine_capacity: str | None = Field(default=None)
     engine_code: str | None = Field(default=None, examples=["1NR-VE"])
     odometer_km: int | None = Field(default=None, ge=0, examples=[75000])
     license_plate: str | None = Field(default=None, examples=["L 1234 AB"])
     mechanic_name: str | None = Field(default=None, examples=["Budi Santoso"])
     complaint: str = Field(..., examples=["Mesin brebet"])
     symptom: str = Field(..., examples=["Idle tidak stabil"])
-    dtc: str | None = Field(default="P0171")
+    dtc: str | None = Field(default="")
     stft: float | None = Field(default=None)
     ltft: float | None = Field(default=None)
     rpm: float | None = Field(default=None)
@@ -115,7 +120,7 @@ async def list_historical_cases(
             "odometer_km": c.odometer_km,
             "license_plate": c.license_plate or "",
             "mechanic_name": c.mechanic_name or "",
-            "verification_status": (c.verification_status or "TERVERIFIKASI").upper(),
+            "verification_status": case_status(c),
             "created_at": c.created_at.strftime("%Y-%m-%d") if getattr(c, "created_at", None) else "",
             "complaint": c.complaint,
             "symptom": c.symptom,
@@ -123,7 +128,7 @@ async def list_historical_cases(
             "stft": c.stft,
             "ltft": c.ltft,
             "rpm": c.rpm,
-            "o2_voltage": c.o2_voltage or "-",
+            "o2_voltage": c.o2_voltage,
             "map_kpa": c.map_kpa,
             "maf_gps": c.maf_gps,
             "ect_c": c.ect_c,
@@ -211,7 +216,7 @@ async def create_historical_case(
     existing_codes = set(
         (await db.execute(select(HistoricalCase.case_code))).scalars().all()
     )
-    max_num = len(existing_codes)
+    max_num = 19  # K019 dicadangkan untuk draf di buku kerja sumber.
     for code in existing_codes:
         m = re.match(r"^K(\d+)$", (code or "").strip(), re.IGNORECASE)
         if m:
@@ -232,10 +237,7 @@ async def create_historical_case(
     dtc_list = split_dtc_codes(payload.dtc)
     dtc_stored = ", ".join(dtc_list) if dtc_list else "Tidak ada"
 
-    advice = WeightedDiagnosticEngine.get_repair_manual_guidance(
-        payload.final_diagnosis, ", ".join(dtc_list) if dtc_list else None
-    )
-    manual_ref = f"{advice.manual_book_section}. Tindakan: {payload.repair_action}"
+    manual_ref = "Rujukan manual belum dikonfirmasi"
 
     new_case = HistoricalCase(
         case_code=new_code,
@@ -273,7 +275,7 @@ async def create_historical_case(
 
     return {
         "status": "success",
-        "message": f"Kasus berhasil disimpan ({new_case.case_code} · Status: DRAFT) & disinkronkan ke Excel.",
+        "message": f"Kasus {new_case.case_code} tersimpan sebagai draf. " + _sync_message(excel_path),
         "case_code": new_case.case_code,
         "id": new_case.id,
         "verification_status": new_case.verification_status,
@@ -300,6 +302,8 @@ async def verify_historical_case(
     ).scalar_one_or_none()
     if not case_obj:
         raise HTTPException(status_code=404, detail="Data kasus tidak ditemukan.")
+    if is_demo(case_obj):
+        raise HTTPException(status_code=409, detail="Kasus simulasi tidak bisa diverifikasi.")
     case_obj.verification_status = "TERVERIFIKASI"
     await db.commit()
     excel_path = await sync_cases_to_excel(db)
@@ -309,7 +313,7 @@ async def verify_historical_case(
         "case_code": case_obj.case_code,
         "verification_status": "TERVERIFIKASI",
         "excel_synced": bool(excel_path),
-        "message": f"Kasus {case_obj.case_code} resmi TERVERIFIKASI Standar Bengkel & tersinkron ke Excel.",
+        "message": f"Kasus {case_obj.case_code} terverifikasi. " + _sync_message(excel_path),
     }
 
 
@@ -328,11 +332,13 @@ async def delete_historical_case(
     ).scalar_one_or_none()
     if not case_obj:
         raise HTTPException(status_code=404, detail="Data kasus tidak ditemukan.")
+    if is_demo(case_obj):
+        raise HTTPException(status_code=409, detail="Contoh bawaan dilindungi.")
     code = case_obj.case_code
     await db.delete(case_obj)
     await db.commit()
-    await sync_cases_to_excel(db)
-    return {"status": "deleted", "case_code": code, "message": f"Kasus {code} dihapus & Excel disinkronkan."}
+    excel_path = await sync_cases_to_excel(db)
+    return {"status": "deleted", "excel_synced": bool(excel_path), "case_code": code, "message": f"Kasus {code} dihapus. " + _sync_message(excel_path)}
 
 
 @router.get(

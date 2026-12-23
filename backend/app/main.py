@@ -60,7 +60,7 @@ async def lifespan(app: FastAPI):
                 ("odometer_km", "INTEGER"),
                 ("license_plate", "VARCHAR(32)"),
                 ("mechanic_name", "VARCHAR(100)"),
-                ("verification_status", "VARCHAR(32) NOT NULL DEFAULT 'TERVERIFIKASI'"),
+                ("verification_status", "VARCHAR(32) NOT NULL DEFAULT 'DRAFT'"),
             ]
             for col_name, col_ddl in new_cols_ddl:
                 if col_name not in existing_cols:
@@ -141,7 +141,7 @@ app = FastAPI(
         "Toyota Avanza/Xenia, Fortuner, Innova, Hilux/HiAce, Yaris/Vios, Corolla/Camry/Alphard), "
         "serta Katalog Modern Diesel Common-Rail, Turbo, VVT, Hybrid & EV."
     ),
-    version="2.3.1",
+    version="3.3.0-uji1",
     lifespan=lifespan,
 )
 
@@ -212,7 +212,7 @@ async def health_check() -> dict:
     return {
         "status": "healthy",
         "service": "AGOS SMART DIAGNOSTIK by Agos Corporation",
-        "version": "2.3.1",
+        "version": "3.3.0-uji1",
         "jb420_catalog_loaded": catalog_path.exists(),
         "active_manuals_count": len(packs),
         "total_mapped_dtcs": total_dtcs,

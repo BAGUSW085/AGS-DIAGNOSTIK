@@ -1,0 +1,42 @@
+.pilot{background:var(--agos-surface,#121e2c);color:var(--agos-text,#edf3fa);border:1px solid #557484;border-radius:12px;padding:15px;line-height:1.5;font-size:14px;min-width:0;overflow-wrap:anywhere;scroll-margin-top:116px;margin-bottom:14px}
+.pilot[hidden],#live-panel-bensin [hidden],#result-container{display:none!important}
+.pilot-tag,.pilot strong,.pilot h4{font-weight:700}
+.pilot-tag{color:#5ce0c7;font-size:12px;letter-spacing:.055em;text-transform:uppercase}
+.pilot h3{font-size:1.2rem;font-weight:700;margin:6px 0}
+.pilot article{border-top:1px solid #64748b66;padding:10px 0;margin-top:8px}
+.pilot p,.pilot small{margin:6px 0}
+.pilot small{display:block;font-size:13px;opacity:.9}
+.pilot .pills,.pilot-actions,.modebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pilot .pills span{background:#0e5657;color:white;padding:4px 7px;border-radius:5px;font-size:12px}
+.pilot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:8px}
+.pilot label{display:block;margin-top:8px;font-size:13px;font-weight:600}
+.pilot input:not([type=checkbox]){display:block;width:100%;background:#0d1420;color:#f8fafc;border:1px solid #64748b;border-radius:6px;padding:9px;margin-top:4px;font-size:16px}
+.pilot input[type=checkbox]{width:18px;height:18px;vertical-align:middle;margin-right:6px;accent-color:#0d9488}
+.modebar{justify-content:space-between;padding:10px 14px;border-left:4px solid #14b8a6}
+.modebar label{margin:0;cursor:pointer;padding:6px}
+.modebar.sim{border-color:#f7b731}
+.pilot summary{cursor:pointer;text-decoration:underline}
+.pilot button{font-weight:700;background:#f5ab26;color:#111827;border-radius:7px;padding:10px 14px;min-height:44px}
+.pilot-focus input{border-color:#2dd4bf}
+.agos-light .pilot{color:#122633;background:#fff}
+.agos-light .pilot-tag{color:#00695f}
+.agos-light .pilot input:not([type=checkbox]){color:#102437;background:white}
+@media print{body:has(#pilot-output:not([hidden])) *{visibility:hidden}body #pilot-output,body #pilot-output *{visibility:visible!important;background:white!important;color:black!important}#pilot-output{position:absolute;top:0;left:0;width:100%}#pilot-output .pilot-actions{display:none}}
+
+.agos-v3-modal-backdrop.hidden,.agos-v3-search-tray.hidden{display:none!important}
+.pilot .pills span{white-space:normal}
+.pilot input[type=checkbox]{width:20px;height:20px;vertical-align:middle}
+.pilot-actions{flex-wrap:wrap}
+.pilot-actions button{white-space:normal}
+html.agos-light .pilot .pills span{color:#183842;background:#ddf5f2}
+
+dialog.pilot.picture{margin:auto;width:min(96vw,1040px);max-height:94vh;overflow:auto}
+.pilot.picture::backdrop{background:#07101dda}
+.pilot .frame{overflow:auto;max-height:58vh;margin-top:10px;background:white}
+.pilot .frame img{width:100%;height:auto}
+.pilot .frame img.large{width:1900px;max-width:none}
+.pilot h4{margin:12px 0 6px}
+.pilot-actions{margin-top:14px}
+#riset [hidden]{display:none!important}
+.riset-locked #tab-content-database > :not(#riset),.riset-locked #tab-content-diagnostic > details:first-of-type,.riset-locked .modebar label,.riset-locked #modal-new-case,.riset-locked #admin-unlocked-actions{display:none!important}
+#riset-login button,#riset-logout{margin-top:12px}

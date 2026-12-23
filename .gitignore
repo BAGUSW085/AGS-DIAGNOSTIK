@@ -24,3 +24,16 @@ bin/
 *.log
 /bengkel.db
 /bengkel_masa_depan.db
+
+# AGOS 3.3 · konten lokal untuk uji privat
+/web/manual-lokal/
+/dist/
+/.vercel/
+**/.env
+**/.env.local
+**/.env.*.local
+**/node_modules/
+**/*.apk
+**/*.db
+**/*.xlsx
+**/hasil_sinkronisasi/

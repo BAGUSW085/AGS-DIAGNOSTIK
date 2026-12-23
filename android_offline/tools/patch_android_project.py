@@ -31,6 +31,10 @@ ICON_BG_RGB = (19, 26, 44)
 MAIN_ACTIVITY_JAVA = """package {package_name};
 
 import android.content.pm.ActivityInfo;
+import android.content.Intent;
+import android.util.Base64;
+import android.widget.Toast;
+import java.io.OutputStream;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
@@ -39,7 +43,54 @@ import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {{
 
+    private static final int SAVE_AGOS = 7341;
+    private String pendingDocument;
+
+    private void message(String value) {{
+        runOnUiThread(() -> Toast.makeText(this, value, Toast.LENGTH_LONG).show());
+    }}
+
+    @Override
+    public void onActivityResult(int request, int result, Intent response) {{
+        if (request != SAVE_AGOS) {{
+            super.onActivityResult(request,result,response);
+            return;
+        }}
+        final String contents = pendingDocument;
+        pendingDocument = null;
+        if (result != RESULT_OK || response == null || response.getData() == null) return;
+        if (contents == null) {{ message("Silakan ulangi penyimpanan."); return; }}
+        new Thread(() -> {{
+            try (OutputStream dest = getContentResolver().openOutputStream(response.getData(),"w")) {{
+                if (dest == null) throw new java.io.IOException();
+                dest.write(Base64.decode(contents,Base64.DEFAULT));
+            }} catch (Exception ex) {{
+                message("Gagal menyimpan. Periksa ruang kosong dan ulangi.");
+                return;
+            }}
+            message("Berkas pribadi tersimpan.");
+        }}).start();
+    }}
+
     public class AgosNativeBridge {{
+        @JavascriptInterface
+        public void saveDocument(String ext,String data) {{
+            if (!("json".equals(ext) || "xlsx".equals(ext)) || data == null || data.length() > 24000000) {{
+                message("Berkas terlalu besar atau jenis tidak didukung.");
+                return;
+            }}
+            runOnUiThread(() -> {{
+                if (pendingDocument != null) return;
+                pendingDocument = data;
+                Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("json".equals(ext) ? "application/json" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+                intent.putExtra(Intent.EXTRA_TITLE,"AGOS_Pribadi_"+System.currentTimeMillis()+"."+ext);
+                try {{ startActivityForResult(intent,SAVE_AGOS); }}
+                catch (Exception ex) {{ pendingDocument = null;message("Pemilih lokasi tidak tersedia."); }}
+            }});
+        }}
+
         @JavascriptInterface
         public void setOrientation(final String mode) {{
             runOnUiThread(new Runnable() {{
@@ -105,6 +156,12 @@ def patch_manifest() -> None:
             '<activity\n            android:resizeableActivity="true"',
             1,
         )
+    manifest = re.sub(r'\s+android:(allowBackup|fullBackupContent|dataExtractionRules)="[^"]*"', '', manifest)
+    manifest = manifest.replace('<application', '<application android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/agos_transfer_rules"',1)
+    xml=RES_DIR/'xml'
+    xml.mkdir(exist_ok=True)
+    excludes=''.join(f'<exclude domain="{d}" path="." />' for d in ['root','file','database','sharedpref','external','device_root','device_file','device_database','device_sharedpref'])
+    (xml/'agos_transfer_rules.xml').write_text('<data-extraction-rules><cloud-backup>'+excludes+'</cloud-backup><device-transfer>'+excludes+'</device-transfer></data-extraction-rules>',encoding='utf8')
     MANIFEST_PATH.write_text(manifest, encoding="utf-8")
     print("[SUKSES] AndroidManifest.xml diverifikasi untuk dukungan orientasi Horizontal & Vertikal")
 
@@ -113,10 +170,10 @@ def patch_version_gradle() -> None:
     if not BUILD_GRADLE_PATH.exists():
         return
     txt = BUILD_GRADLE_PATH.read_text(encoding="utf-8")
-    txt = re.sub(r"versionCode\s+\d+", "versionCode 230", txt, count=1)
-    txt = re.sub(r'versionName\s+"[^"]+"', 'versionName "2.3.0"', txt, count=1)
+    txt = re.sub(r"versionCode\s+\d+", "versionCode 330", txt, count=1)
+    txt = re.sub(r'versionName\s+"[^"]+"', 'versionName "3.3.0-uji1"', txt, count=1)
     BUILD_GRADLE_PATH.write_text(txt, encoding="utf-8")
-    print("[SUKSES] build.gradle diperbarui ke versionCode 230 / versionName 2.3.0")
+    print("[SUKSES] build.gradle diperbarui ke versionCode 330 / versionName 3.3.0-uji1")
 
 
 def patch_launcher_icons_and_splash() -> None:

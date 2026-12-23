@@ -184,7 +184,7 @@ class HistoricalCase(Base):
     license_plate: Mapped[str | None] = mapped_column(String(32), index=True, nullable=True)  # Nomor Polisi (opsional)
     mechanic_name: Mapped[str | None] = mapped_column(String(100), nullable=True)  # Nama Mekanik (opsional)
     verification_status: Mapped[str] = mapped_column(
-        String(32), default="TERVERIFIKASI", nullable=False, doc="TERVERIFIKASI | DRAFT"
+        String(32), default="DRAFT", nullable=False, doc="TERVERIFIKASI | DRAFT | SIMULATION"
     )
     complaint: Mapped[str] = mapped_column(Text, nullable=False)  # Keluhan
     symptom: Mapped[str] = mapped_column(Text, nullable=False)  # Gejala
