@@ -1,0 +1,51 @@
+{
+  "version": "4.0.0-m1",
+  "scope_label": "JB420 Engine + Immobilizer",
+  "vehicle": {
+    "brand": "Suzuki",
+    "model": "Grand Vitara JB420",
+    "year_default": 2009,
+    "year_min": 2006,
+    "year_max": 2015,
+    "engine_code": "J20A",
+    "engine_label": "J20A 2.0L Bensin EFI",
+    "pack_id": "suzuki_jb420_builtin"
+  },
+  "active_chapters": ["1A", "10C"],
+  "active_atlas_modules": [
+    "gv_ign_coil",
+    "gv_ecm_power",
+    "gv_ckp",
+    "gv_cmp",
+    "gv_maf_iat",
+    "gv_map",
+    "gv_ect",
+    "gv_af_ho2s",
+    "gv_etc_app",
+    "gv_injector",
+    "gv_fuel_pump",
+    "gv_cooling_fan",
+    "gv_cranking",
+    "gv_charging",
+    "gv_knock",
+    "gv_egr_evap_imtv",
+    "gv_vss_brake_ac",
+    "gv_can_bus",
+    "gv_nonwiring_p0171",
+    "gv_nonwiring_p0420",
+    "gv_ecm_full_a5",
+    "gv_mod_icm",
+    "gv_base_colors",
+    "gv_base_fuse",
+    "gv_base_ground",
+    "gv_base_connectors"
+  ],
+  "archived_chapters": {
+    "4E": "ABS / EBD (Antilock Brake System)",
+    "5A": "TCM A/T (Transmisi Otomatis)",
+    "7B": "HVAC (AC Otomatis)",
+    "8B": "SRS Air Bag (Supplemental Restraint System)",
+    "10B": "BCM (Body Electrical Control Module)",
+    "10E": "KSCM (Keyless Start System)"
+  }
+}

@@ -41,12 +41,11 @@
     try {
       // 1. GET /health
       if (path === '/health' || path.endsWith('/health')) {
-        const summaries = mm ? mm.listAllPackSummaries() : [];
         return makeJsonResponse({
           status: 'healthy',
-          service: `Siap Offline · ${summaries.length || 8} Manual`,
-          version: '3.0.0-f3',
-          active_manuals_count: summaries.length || 8,
+          service: 'Siap Offline · JB420 Engine (94 DTC)',
+          version: '4.0.0-m1',
+          active_manuals_count: 1,
           jb420_catalog_loaded: true
         });
       }
@@ -54,6 +53,9 @@
       // 2. POST /api/v1/diagnostics/search-case
       if (path.endsWith('/diagnostics/search-case') && method === 'POST') {
         const raw = await global.AgosDiagnosticEngine.searchWeightedCases(bodyObj);
+        if (raw && raw.out_of_scope) {
+          return makeJsonResponse(raw, 200);
+        }
         const result = mm
           ? await mm.enhanceOfflineSearchResultAsync(bodyObj, raw)
           : raw;

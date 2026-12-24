@@ -1073,20 +1073,30 @@
         if (catEntry.wiring_cross_ref_note) specialist.wiring_cross_ref_note = String(catEntry.wiring_cross_ref_note);
         specialist.atlas_photo_index = Number(catEntry.atlas_photo_index || 0);
         if (catEntry.manual_page_ref) specialist.manual_page_ref = String(catEntry.manual_page_ref);
-        specialist.verification_status = String(catEntry.verification_status || 'VERIFIED_OEM');
-        if (catEntry.connector) specialist.connector = JSON.parse(JSON.stringify(catEntry.connector));
+        if (catEntry.section_code) specialist.section_code = String(catEntry.section_code);
+        if (catEntry.review_required) specialist.review_required = String(catEntry.review_required);
+        specialist.primary_dtc_code = String(primary.code || '').toUpperCase();
+        specialist.verification_status = String(catEntry.verification_status || 'UNVERIFIED');
+        specialist.connector = catEntry.connector ? JSON.parse(JSON.stringify(catEntry.connector)) : null;
         if (Array.isArray(catEntry.wiring_pinout) && catEntry.wiring_pinout.length > 0) {
           specialist.wiring_pinout = catEntry.wiring_pinout.map((p) => ({
             pin: String(p.pin || '-'),
             signal: String(p.signal || '-'),
             function: String(p.function || '-')
           }));
+        } else if (String(catEntry.section_code || '').startsWith('10C') && global.AgosScope) {
+          specialist.wiring_pinout = global.AgosScope.getIcmG24Pinouts();
+        } else if (catEntry.review_required === 'PARTIAL_WIRING') {
+          specialist.wiring_pinout = [];
         }
       }
       return specialist;
     }
 
     const [sysCat, grpCat] = classifyDtcWorkshopSystem(primary.code, primary.system, primary.description_id);
+
+    const isIcm10c = Boolean(catEntry && String(catEntry.section_code || '').startsWith('10C'));
+    const isPartialWiring = Boolean(catEntry && catEntry.review_required === 'PARTIAL_WIRING');
 
     let pinouts = [];
     if (catEntry && Array.isArray(catEntry.wiring_pinout) && catEntry.wiring_pinout.length > 0) {
@@ -1095,15 +1105,16 @@
         signal: String(p.signal || '-'),
         function: String(p.function || '-')
       }));
-    }
-    if (pinouts.length === 0) {
+    } else if (isIcm10c && global.AgosScope) {
+      pinouts = global.AgosScope.getIcmG24Pinouts();
+    } else if (!isPartialWiring) {
       pinouts = selectPinoutsForManualDtc(codes, combinedDesc, wiringRows);
-    }
-    if (pinouts.length === 0) {
-      pinouts = [
-        { pin: 'E23-01 (Pin 1)', signal: 'BLU/BLK · Main Power Supply', function: 'Suplai tegangan utama 10-14V IG ON dari Main Relay' },
-        { pin: 'C37-57 (Pin 2)', signal: 'GRY/GRN · Main Sensor Ground', function: 'Jalur massa referensi sensor/aktuator (< 0.3V)' }
-      ];
+      if (pinouts.length === 0) {
+        pinouts = [
+          { pin: 'E23-01 (Pin 1)', signal: 'BLU/BLK · Main Power Supply', function: 'Suplai tegangan utama 10-14V IG ON dari Main Relay' },
+          { pin: 'C37-57 (Pin 2)', signal: 'GRY/GRN · Main Sensor Ground', function: 'Jalur massa referensi sensor/aktuator (< 0.3V)' }
+        ];
+      }
     }
 
     let standards = [];
@@ -1220,6 +1231,9 @@
       atlas_photo_index: atlasPhotoIndex,
       connector: connectorObj,
       verification_status: verificationStatus,
+      section_code: (catEntry && catEntry.section_code) ? String(catEntry.section_code) : null,
+      review_required: (catEntry && catEntry.review_required) ? String(catEntry.review_required) : null,
+      primary_dtc_code: String(primary.code || '').toUpperCase(),
       manual_page_ref: manualPageRef,
       wiring_pinout: pinouts,
       step_by_step_repair: authenticSteps,
@@ -1237,9 +1251,38 @@
     const sensorRows = store.sensorSpecs;
     const dtcCodeMap = store.dtcCodeMap;
     const dtcCatalogMap = store.dtcCatalogMap;
+    const scopeApi = global.AgosScope || null;
 
-    const reqCodes = extractAllRequestDtcs(req);
+    const rawReqCodes = extractAllRequestDtcs(req);
+    const scopeCheck = scopeApi
+      ? scopeApi.checkQueryScope(rawReqCodes.join(' '), dtcCatalogMap)
+      : { allCodes: rawReqCodes, inScopeCodes: rawReqCodes, outOfScope: [] };
+
+    // Jika semua kode DTC yang dimasukkan berada di luar cakupan Engine + Immobilizer -> pesan jujur
+    if (rawReqCodes.length > 0 && scopeCheck.inScopeCodes.length === 0 && scopeCheck.outOfScope.length > 0) {
+      return {
+        out_of_scope: true,
+        out_of_scope_details: scopeCheck.outOfScope,
+        top_headline: scopeCheck.outOfScope[0].message,
+        top_case_code: '-',
+        top_diagnosis: 'Kode Di Luar Cakupan Diagnosa Engine v4.0',
+        top_score_percent: 0.0,
+        top_category_label: 'Di Luar Cakupan',
+        system_filter_applied: null,
+        ranked_matches: [],
+        system_summaries: [],
+        direct_manual_advice: null,
+        per_dtc_advices: {},
+        active_dtc_codes: [],
+        no_start_flow: false,
+        no_start_steps: []
+      };
+    }
+
+    const reqCodes = scopeCheck.inScopeCodes;
     const manualDtcEntries = [];
+    const rawTextLow = `${req.complaint || ''} ${req.symptom || ''}`.toLowerCase();
+    const isNoStart = Boolean(scopeApi && scopeApi.isNoStartQuery(rawTextLow));
 
     if (reqCodes.length > 0) {
       for (const code of reqCodes) {
@@ -1266,19 +1309,16 @@
         }
       }
     } else {
-      const rawTextLow = `${req.complaint || ''} ${req.symptom || ''}`.toLowerCase();
       const keywordDtcHints = [
+        [['immobilizer', 'transponder', 'kunci berkedip', 'antena kunci'], 'P1623'],
         [['kipas radiator', 'cooling fan', 'extra fan', 'kipas mati'], 'P0480'],
-        [['wheel speed', 'sensor abs', 'lampu abs'], 'C1021'],
-        [['pompa abs', 'abs pump'], 'C1061'],
-        [['air bag', 'airbag', 'lampu srs', 'pretensioner'], 'B1031'],
-        [['shift solenoid', 'transmisi matic', 'gigi matic'], 'P0751'],
-        [['sensor suhu kabin', 'inside air', 'ac otomatis', 'blower ac'], 'B1502'],
         [['pedal gas', 'app sensor'], 'P2122'],
         [['generator', 'alternator', 'aki tekor', 'pengisian'], 'P0620'],
         [['starter relay', 'tidak bisa starter'], 'P0616'],
-        [['steering lock', 'keyless start'], 'KLS-11'],
-        [['immobilizer', 'transponder'], 'P1614']
+        [['sensor ckp', 'crankshaft'], 'P0335'],
+        [['sensor cmp', 'camshaft'], 'P0340'],
+        [['suhu air', 'ect', 'thermostat', 'overheat'], 'P0116'],
+        [['sensor maf', 'mass air flow'], 'P0101']
       ];
       for (const [phrases, targetDtc] of keywordDtcHints) {
         if (phrases.some((p) => rawTextLow.includes(p))) {
@@ -1505,6 +1545,8 @@
       }
       if (matchedCatOffline.connector) {
         directAdvice.connector = JSON.parse(JSON.stringify(matchedCatOffline.connector));
+      } else {
+        directAdvice.connector = null;
       }
       if (Array.isArray(matchedCatOffline.wiring_pinout) && matchedCatOffline.wiring_pinout.length > 0) {
         directAdvice.wiring_pinout = matchedCatOffline.wiring_pinout.map((p) => ({
@@ -1512,8 +1554,15 @@
           signal: String(p.signal || '-'),
           function: String(p.function || '-')
         }));
+      } else if (String(matchedCatOffline.section_code || '').startsWith('10C') && scopeApi) {
+        directAdvice.wiring_pinout = scopeApi.getIcmG24Pinouts();
+      } else if (matchedCatOffline.review_required === 'PARTIAL_WIRING') {
+        directAdvice.wiring_pinout = [];
       }
-      directAdvice.verification_status = String(matchedCatOffline.verification_status || 'VERIFIED_OEM');
+      directAdvice.section_code = matchedCatOffline.section_code ? String(matchedCatOffline.section_code) : (directAdvice.section_code || null);
+      directAdvice.review_required = matchedCatOffline.review_required ? String(matchedCatOffline.review_required) : (directAdvice.review_required || null);
+      directAdvice.primary_dtc_code = String(matchedCatOffline.code || '').toUpperCase();
+      directAdvice.verification_status = String(matchedCatOffline.verification_status || 'UNVERIFIED');
       directAdvice.is_pinout_verified = true;
       directAdvice.active_pack_id = 'suzuki_jb420_builtin';
     }
@@ -1521,12 +1570,38 @@
       directAdvice.customer_summary = buildOfflineCustomerSummary(directAdvice, req, reqCodes);
     }
 
+    // Bangun peta advice per DTC untuk Switcher Multi-DTC (mis. P0302 P0118)
+    const perDtcAdvices = {};
+    const activeDtcCodes = manualDtcEntries.map((e) => String(e.code || '').toUpperCase()).filter(Boolean);
+    for (const entry of manualDtcEntries) {
+      const codeKey = String(entry.code || '').toUpperCase();
+      if (!codeKey) continue;
+      const singleAdv = buildAdviceFromManualDtcEntries([entry], wiringRows, sensorRows, dtcCatalogMap);
+      singleAdv.is_pinout_verified = true;
+      singleAdv.active_pack_id = 'suzuki_jb420_builtin';
+      singleAdv.primary_dtc_code = codeKey;
+      if (!singleAdv.customer_summary) {
+        singleAdv.customer_summary = buildOfflineCustomerSummary(singleAdv, req, [codeKey]);
+      }
+      perDtcAdvices[codeKey] = singleAdv;
+    }
+    if (activeDtcCodes.length === 1 && perDtcAdvices[activeDtcCodes[0]]) {
+      // Pastikan single-code advice membawa data lengkap
+      perDtcAdvices[activeDtcCodes[0]] = { ...perDtcAdvices[activeDtcCodes[0]], ...directAdvice, primary_dtc_code: activeDtcCodes[0] };
+    }
+
     return {
+      out_of_scope: false,
+      out_of_scope_warnings: scopeCheck.outOfScope,
+      no_start_flow: isNoStart,
+      no_start_steps: (isNoStart && scopeApi) ? scopeApi.NO_START_FLOW : [],
+      active_dtc_codes: activeDtcCodes,
+      per_dtc_advices: perDtcAdvices,
       top_headline: topHeadline,
       top_case_code: topMatch ? topMatch.case_code : '-',
-      top_diagnosis: topMatch ? topMatch.final_diagnosis : '-',
+      top_diagnosis: topMatch ? topMatch.final_diagnosis : (isNoStart ? 'Alur Pemeriksaan Mesin Tidak Mau Hidup (JB420)' : '-'),
       top_score_percent: topMatch ? topMatch.total_score : 0.0,
-      top_category_label: topMatch ? topMatch.category_label : 'Kurang mirip',
+      top_category_label: topMatch ? topMatch.category_label : (isNoStart ? 'Panduan Alur Cek' : 'Kurang mirip'),
       system_filter_applied: filteredSystem,
       ranked_matches: scoredItems.slice(0, 20),
       system_summaries: summaries,

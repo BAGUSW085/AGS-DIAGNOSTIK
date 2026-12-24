@@ -1,16 +1,16 @@
 /**
- * AGOS Smart Diagnostik — PWA Offline Cache & Auto-Update Manager (updater.js)
+ * AGOS Smart Diagnostik - PWA Offline Cache & Auto-Update Manager (updater.js)
  * ============================================================================
  * Menjaga web online & cangkang APK Capacitor selalu sinkron tanpa ribet:
- * 1. Meregistrasi Service Worker `/sw.js` agar aplikasi & 61 foto OEM jalan 100% offline.
+ * 1. Meregistrasi Service Worker `/sw.js` agar aplikasi & 50 foto OEM engine jalan 100% offline.
  * 2. Mengecek `/version.json` saat online / kembali ke aplikasi.
  * 3. Menampilkan banner pembaruan 1-ketuk ("Perbarui Sekarang") bila versi baru tersedia.
- * 4. Menjamin data kasus bengkel di localStorage TIDAK PERNAH terhapus saat update.
+ * 4. Menjamin data kasus bengkel di localStorage/IndexedDB TIDAK PERNAH terhapus saat update.
  */
 (function (global) {
   'use strict';
 
-  const APP_VERSION = '3.0.0-f3';
+  const APP_VERSION = '4.0.0-m1';
   const STORAGE_VERSION_KEY = 'agos_installed_version_v1';
   const BANNER_ID = 'agos-update-banner';
 
@@ -174,22 +174,40 @@
       return;
     }
 
-    // Jika versi remote berubah namun SW baru belum waiting, bersihkan Cache Storage saja (localStorage aman)
-    try {
-      if ('caches' in global) {
-        const keys = await caches.keys();
-        await Promise.all(keys.map((k) => caches.delete(k)));
-      }
-      if (_registration) {
+    // Pertahankan versi aktif selama pembaruan masih diunduh (tidak menghapus cache lebih awal)
+    if (_registration) {
+      try {
         await _registration.update();
+        if (_registration.waiting) return applyUpdate();
+        if (_registration.installing) {
+          const worker = _registration.installing;
+          worker.addEventListener('statechange', () => {
+            if (worker.state === 'installed') worker.postMessage({ type: 'SKIP_WAITING' });
+          });
+          return;
+        }
+        if (_registration.active) {
+          _registration.active.postMessage({ type: 'WARM_OFFLINE_CACHE' });
+        }
+      } catch (_) {
+        if (typeof global.showAgosToast === 'function') {
+          global.showAgosToast('Pembaruan belum selesai. Versi tersimpan tetap digunakan.');
+        }
+        return;
       }
-    } catch (_) {}
+    }
 
     _isReloading = true;
     global.location.reload();
   }
 
   async function checkVersionJson(manualTrigger) {
+    if (global.location.protocol === 'file:') {
+      if (manualTrigger && typeof global.showAgosToast === 'function') {
+        global.showAgosToast('Mode berkas lokal. Pembaruan otomatis aktif saat terhubung web Vercel.');
+      }
+      return { updated: false, version: APP_VERSION };
+    }
     if (!global.navigator.onLine) {
       if (manualTrigger && typeof global.showAgosToast === 'function') {
         global.showAgosToast('Sedang offline. Aplikasi berjalan penuh dari cache lokal.');
@@ -231,15 +249,24 @@
       global.localStorage.setItem(STORAGE_VERSION_KEY, APP_VERSION);
     } catch (_) {}
 
+    const hadControllerAtStart = Boolean(global.navigator.serviceWorker.controller);
     global.navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (_isReloading) return;
+      // Hanya muat ulang otomatis saat upgrade dari versi lama ke baru, bukan saat install pertama
+      if (!hadControllerAtStart || _isReloading) return;
       _isReloading = true;
       global.location.reload();
     });
 
     global.navigator.serviceWorker.addEventListener('message', (event) => {
       const msg = event.data || {};
-      if (msg.type === 'OFFLINE_CACHE_READY') {
+      if (msg.type === 'AGOS_CACHE_REPORT' && msg.cacheName === 'agos-pwa-v' + APP_VERSION) {
+        _offlineReady = msg.totalAssets > 0 && msg.cachedCount === msg.totalAssets;
+        updateStatusBadge(
+          _offlineReady
+            ? `Siap Offline · v${APP_VERSION}`
+            : `Tersimpan ${msg.cachedCount}/${msg.totalAssets} aset · Sambungkan kembali untuk melengkapi`
+        );
+      } else if (msg.type === 'OFFLINE_CACHE_READY') {
         _offlineReady = true;
         updateStatusBadge(`Siap Offline · v${APP_VERSION}`);
       }

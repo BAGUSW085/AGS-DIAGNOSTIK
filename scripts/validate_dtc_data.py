@@ -190,7 +190,19 @@ def main() -> int:
         # 3 & 4. Connector Pin Count, Pin Number Uniqueness, Range & UI Parity
         conn = entry.get("connector")
         pinouts = entry.get("wiring_pinout") or []
-        if not isinstance(conn, dict):
+        rev_req = entry.get("review_required")
+        is_isolated = (
+            entry.get("sim_circuit_key") == "dynamic"
+            or code.startswith("C10")
+            or code in ("U1073", "U1100")
+            or rev_req in ("ABS_E03", "PARTIAL_WIRING")
+        )
+        if is_isolated and conn is None:
+            if pinouts or rev_req not in ("ABS_E03", "PARTIAL_WIRING"):
+                errors.append(f"[{code}] Konektor parsial atau ABS belum diisolasi secara konsisten!")
+            if rev_req == "ABS_E03" and (entry.get("standard_specs") or entry.get("idle_standards")):
+                errors.append(f"[{code}] Standar ABS belum diisolasi!")
+        elif not isinstance(conn, dict):
             errors.append(f"[{code}] Field 'connector' (Single Source of Truth) tidak ada!")
         else:
             pcount = conn.get("pin_count")
@@ -312,6 +324,33 @@ def main() -> int:
         if ect_block_m and "C37-56" in ect_block_m.group(0):
             errors.append("[ATLAS gv_ect] Typo pin C37-56 masih ada di jb420-wiring-atlas.js (wajib C37-24)!")
 
+    # ── CHECK 7B: VALIDASI CAKUPAN ENGINE + IMMOBILIZER (web/data/scope.json) ──
+    scope_path = WEB_PWA / "data" / "scope.json"
+    if not scope_path.exists():
+        errors.append(f"[SCOPE] Berkas konfigurasi cakupan tidak ditemukan: {scope_path}")
+    else:
+        scope_cfg = json.loads(scope_path.read_text(encoding="utf-8"))
+        active_ch = set(scope_cfg.get("active_chapters") or [])
+        active_dtcs = [
+            e for e in catalog
+            if (re.match(r"^(\d+[A-Z])", str(e.get("section_code") or "")) or [None, ""])[1] in active_ch
+        ]
+        active_with_conn = [
+            e for e in active_dtcs
+            if isinstance(e.get("connector"), dict) and len(e["connector"].get("pins") or []) > 0
+        ]
+        if active_ch != {"1A", "10C"}:
+            errors.append(f"[SCOPE] active_chapters diharapkan {{'1A', '10C'}}, ditemukan {active_ch}")
+        if len(active_dtcs) != 94:
+            errors.append(f"[SCOPE] Jumlah DTC aktif diharapkan 94 (84 engine + 10 ICM), ditemukan {len(active_dtcs)}")
+        if len(active_with_conn) != 78:
+            errors.append(f"[SCOPE] Jumlah DTC aktif dengan soket SVG diharapkan 78, ditemukan {len(active_with_conn)}")
+        if data.get("module_pinouts", {}).get("ABS_E03"):
+            errors.append("[SCOPE] Konflik ABS_E03 di module_pinouts masih belum diisolasi!")
+        for abs_chk in (PWA_INDEX, ATLAS_JS, WEB_PWA / "js" / "jb420-cockpit-ui.js", WEB_PWA / "js" / "manual-search.js"):
+            if abs_chk.exists() and re.search(r"\bE03-\d+", abs_chk.read_text(encoding="utf-8")):
+                errors.append(f"[ABS QUARANTINE] Referensi terminal E03-xx masih ditemukan di {abs_chk}")
+
     # ── CHECK 8: PARITAS PWA WEB, ZERO-CDN, SERVICE WORKER & AUTO-UPDATER ──────
     if WEB_PWA.exists():
         # Zero-CDN di web/index.html & web/ewd_viewer.html
@@ -358,7 +397,8 @@ def main() -> int:
                 )
 
             # Pastikan seluruh path precache di CORE_ASSETS & WARM_ASSETS ada fisiknya di web/
-            sw_paths = re.findall(r"'(/[^']+)'", sw_txt)
+            blocks = re.findall(r"const\s+(?:CORE_ASSETS|WARM_ASSETS)\s*=\s*\[(.*?)\];", sw_txt, re.S)
+            sw_paths = re.findall(r"'(/[^']+)'", "\n".join(blocks)) if blocks else re.findall(r"'(/[^']+)'", sw_txt)
             checked_sw_assets = 0
             for sp in sw_paths:
                 if sp in ("/", "/wiring-viewer", "/version.json"):
@@ -369,7 +409,7 @@ def main() -> int:
                 if not asset_file.exists() or asset_file.stat().st_size == 0:
                     errors.append(f"[PWA SW ASSET] Path precache di web/sw.js tidak ditemukan di web/: {sp}")
                 checked_sw_assets += 1
-            if checked_sw_assets < 80:
+            if checked_sw_assets < 70:
                 errors.append(f"[PWA SW ASSET] Jumlah aset precache di web/sw.js terlalu sedikit ({checked_sw_assets})!")
 
     if CATALOG_OFFLINE.exists():

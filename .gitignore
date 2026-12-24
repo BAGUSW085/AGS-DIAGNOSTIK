@@ -1,3 +1,6 @@
+# Local build output
+dist/
+
 # Python & Virtual Env
 **/.venv/
 **/venv/

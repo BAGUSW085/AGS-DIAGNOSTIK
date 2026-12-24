@@ -1,6 +1,6 @@
 {
-  "version": "3.0.0-f3",
-  "build": "2026-12-23",
-  "cache_name": "agos-pwa-v3.0.0-f3",
-  "notes": "Desain ulang menu & tampilan v3.0: token tema tunggal (theme.css), pencarian global Multi-DTC + riwayat, nav bawah 3 pilar / rail kiri tablet, dan Pengaturan terpusat."
+  "version": "4.0.0-m1",
+  "build": "2026-12-25",
+  "cache_name": "agos-pwa-v4.0.0-m1",
+  "notes": "AGOS v4.0 M1: Acuan tunggal Grand Vitara JB420 Engine (Bab 1A) + Immobilizer (Bab 10C), 94 DTC aktif, gambar pinout soket SVG + 50 foto OEM, pemisahan kasus mekanik, dan Pustaka PDF lokal."
 }

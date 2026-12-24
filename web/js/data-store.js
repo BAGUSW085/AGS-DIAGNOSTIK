@@ -1,19 +1,103 @@
 /**
- * AGOS Smart Diagnostik — Offline Data Store (data-store.js)
- * ==========================================================
- * Memuat data bawaan (historical_cases, dtc_codes, wiring_diagrams,
- * sensor_specs, repair_manuals, jb420_catalog) dari bundle offline
- * serta mengelola penambahan/penghapusan kasus di localStorage HP
- * tanpa merusak data bawaan.
+ * AGOS Smart Diagnostik v4.0 - Offline Data Store (data-store.js)
+ * ===============================================================
+ * Memisahkan kasus nyata mekanik dari contoh latihan bawaan:
+ * - Profil mekanik baru dimulai bersih (0 kasus pribadi).
+ * - Sakelar opsional "Tampilkan Contoh Latihan JB420" menampilkan kasus
+ *   simulasi JB420 engine saja (berlabel SIMULATION) tanpa mencampur ke
+ *   riwayat bengkel asli.
+ * - ID kasus baru memakai format anti-tabrakan: K-YYYYMMDD-XXXX.
+ * - Migrasi otomatis satu kali dari key lama agos_offline_added_cases_v1.
  */
 (function (global) {
   'use strict';
 
-  const STORAGE_KEY_ADDED = 'agos_offline_added_cases_v1';
-  const STORAGE_KEY_DELETED = 'agos_offline_deleted_case_ids_v1';
-  const STORAGE_KEY_VERIFIED = 'agos_offline_verified_case_ids_v1';
+  const STORAGE_KEY_CASES = 'agos_mechanic_cases_v2';
+  const STORAGE_KEY_LEGACY = 'agos_offline_added_cases_v1';
+  const STORAGE_KEY_MIGRATED = 'agos_mechanic_cases_migrated_v2';
+  const STORAGE_KEY_PRACTICE = 'agos_show_practice_v4';
 
   let _cache = null;
+
+  function randomCode4() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let out = '';
+    for (let i = 0; i < 4; i++) {
+      out += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return out;
+  }
+
+  function generateCollisionFreeCode(existingCodes) {
+    const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    for (let tries = 0; tries < 20; tries++) {
+      const candidate = `K-${today}-${randomCode4()}`;
+      if (!existingCodes.has(candidate.toUpperCase())) return candidate;
+    }
+    return `K-${today}-${Date.now().toString(36).slice(-4).toUpperCase()}`;
+  }
+
+  function isPracticeVisible() {
+    try {
+      return global.localStorage.getItem(STORAGE_KEY_PRACTICE) === '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function setPracticeVisible(flag) {
+    try {
+      global.localStorage.setItem(STORAGE_KEY_PRACTICE, flag ? '1' : '0');
+    } catch (_) {}
+  }
+
+  function isSimulationCase(c) {
+    if (!c) return false;
+    return String(c.verification_status || '').toUpperCase() === 'SIMULATION' || c.is_practice === true;
+  }
+
+  function migrateLegacyIfNeeded() {
+    try {
+      if (global.localStorage.getItem(STORAGE_KEY_MIGRATED) === '1') return;
+      const currentRaw = global.localStorage.getItem(STORAGE_KEY_CASES);
+      const legacyRaw = global.localStorage.getItem(STORAGE_KEY_LEGACY);
+      if ((!currentRaw || currentRaw === '[]') && legacyRaw) {
+        const oldList = JSON.parse(legacyRaw);
+        if (Array.isArray(oldList) && oldList.length > 0) {
+          const cleaned = oldList
+            .filter((c) => c && !isSimulationCase(c))
+            .map((c) => ({
+              ...c,
+              scope: 'mechanic',
+              verification_status: String(c.verification_status || '').toUpperCase() === 'TERVERIFIKASI' ? 'TERVERIFIKASI' : 'DRAFT'
+            }));
+          if (cleaned.length > 0) {
+            global.localStorage.setItem(STORAGE_KEY_CASES, JSON.stringify(cleaned));
+          }
+        }
+      }
+      global.localStorage.setItem(STORAGE_KEY_MIGRATED, '1');
+    } catch (_) {}
+  }
+
+  function getMechanicCases() {
+    migrateLegacyIfNeeded();
+    try {
+      const raw = global.localStorage.getItem(STORAGE_KEY_CASES);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter((c) => c && !isSimulationCase(c)) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveMechanicCases(list) {
+    try {
+      global.localStorage.setItem(STORAGE_KEY_CASES, JSON.stringify(list));
+    } catch (_) {
+      throw new Error('Ruang penyimpanan browser tidak cukup. Data sebelumnya tetap aman.');
+    }
+  }
 
   async function loadJsonAsset(filename, fallbackKey) {
     if (global.AGOS_OFFLINE_DATA && global.AGOS_OFFLINE_DATA[fallbackKey]) {
@@ -58,8 +142,14 @@
       if (c) dtcCodeMap[c] = row;
     });
 
+    // Contoh latihan disaring ketat ke Suzuki Grand Vitara JB420 Engine/Immobilizer
+    const scope = global.AgosScope;
+    const practiceCases = (Array.isArray(historical_cases) ? historical_cases : [])
+      .filter((c) => isSimulationCase(c) && (!scope || scope.isCaseInScope(c, dtcCatalogMap)))
+      .map((c) => ({ ...c, verification_status: 'SIMULATION', is_practice: true }));
+
     _cache = {
-      baseCases: Array.isArray(historical_cases) ? historical_cases : [],
+      baseCases: practiceCases,
       dtcCodes: Array.isArray(dtc_codes) ? dtc_codes : [],
       dtcCodeMap,
       wiringDiagrams: Array.isArray(wiring_diagrams) ? wiring_diagrams : [],
@@ -71,101 +161,30 @@
     return _cache;
   }
 
-  function getAddedCases() {
-    try {
-      const raw = global.localStorage.getItem(STORAGE_KEY_ADDED);
-      return raw ? JSON.parse(raw) : [];
-    } catch (_) {
-      return [];
-    }
-  }
-
-  function saveAddedCases(list) {
-    try {
-      global.localStorage.setItem(STORAGE_KEY_ADDED, JSON.stringify(list));
-    } catch (_) {}
-  }
-
-  function getDeletedIds() {
-    try {
-      const raw = global.localStorage.getItem(STORAGE_KEY_DELETED);
-      return new Set(raw ? JSON.parse(raw) : []);
-    } catch (_) {
-      return new Set();
-    }
-  }
-
-  function saveDeletedIds(setObj) {
-    try {
-      global.localStorage.setItem(STORAGE_KEY_DELETED, JSON.stringify(Array.from(setObj)));
-    } catch (_) {}
-  }
-
-  function getVerifiedIds() {
-    try {
-      const raw = global.localStorage.getItem(STORAGE_KEY_VERIFIED);
-      return new Set(raw ? JSON.parse(raw) : []);
-    } catch (_) {
-      return new Set();
-    }
-  }
-
-  function saveVerifiedIds(setObj) {
-    try {
-      global.localStorage.setItem(STORAGE_KEY_VERIFIED, JSON.stringify(Array.from(setObj)));
-    } catch (_) {}
-  }
-
-  async function getAllCases() {
+  async function getAllCases(options = {}) {
     const data = await ensureLoaded();
-    const deleted = getDeletedIds();
-    const verifiedOverrides = getVerifiedIds();
-    const added = getAddedCases();
-    const byCode = new Map();
-    data.baseCases.forEach((c) => {
-      if (!deleted.has(Number(c.id)) && !deleted.has(String(c.case_code))) {
-        const copy = { ...c };
-        if (verifiedOverrides.has(Number(copy.id)) || verifiedOverrides.has(String(copy.case_code))) {
-          copy.verification_status = 'TERVERIFIKASI';
-        } else if (!copy.verification_status) {
-          copy.verification_status = 'TERVERIFIKASI';
-        }
-        byCode.set(String(copy.case_code || copy.id), copy);
-      }
-    });
-    added.forEach((c) => {
-      if (!deleted.has(Number(c.id)) && !deleted.has(String(c.case_code))) {
-        const copy = { ...c };
-        if (verifiedOverrides.has(Number(copy.id)) || verifiedOverrides.has(String(copy.case_code))) {
-          copy.verification_status = 'TERVERIFIKASI';
-        }
-        byCode.set(String(copy.case_code || copy.id), copy);
-      }
-    });
-    const merged = Array.from(byCode.values());
-    merged.sort((a, b) => String(a.case_code || '').localeCompare(String(b.case_code || '')));
-    return merged;
+    const mechanic = getMechanicCases();
+    const includePractice = options.includePractice != null ? Boolean(options.includePractice) : isPracticeVisible();
+    const combined = includePractice ? [...mechanic, ...data.baseCases] : [...mechanic];
+    combined.sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')) || String(a.case_code || '').localeCompare(String(b.case_code || '')));
+    return combined;
   }
 
   async function addCase(payload) {
     const data = await ensureLoaded();
-    const added = getAddedCases();
+    const added = getMechanicCases();
+    const existingCodes = new Set([...added, ...data.baseCases].map((c) => String(c.case_code || '').toUpperCase()));
 
     let caseCode = String(payload.case_code || '').trim().toUpperCase();
     if (!caseCode) {
-      let maxNum = 18;
-      [...data.baseCases, ...added].forEach((c) => {
-        const m = String(c.case_code || '').match(/^K0*(\d+)$/i);
-        if (m) {
-          const n = parseInt(m[1], 10);
-          if (n > maxNum) maxNum = n;
-        }
-      });
-      caseCode = 'K' + String(maxNum + 1).padStart(3, '0');
+      caseCode = generateCollisionFreeCode(existingCodes);
     }
 
     const existingIdx = added.findIndex((c) => String(c.case_code || '').toUpperCase() === caseCode);
-    const nextId = existingIdx >= 0 ? added[existingIdx].id : (Date.now() + Math.floor(Math.random() * 1000));
+    let nextId = existingIdx >= 0 ? added[existingIdx].id : Date.now();
+    if (existingIdx < 0) {
+      while (added.some((c) => Number(c.id) === nextId)) nextId++;
+    }
 
     const sysCategory = payload.system_category || 'Udara';
     const pembakaranSet = new Set(['Udara', 'Bahan Bakar', 'Pengapian', 'Mekanis']);
@@ -173,13 +192,14 @@
     const verStatus = String(payload.verification_status || 'DRAFT').trim().toUpperCase();
 
     const newCase = {
+      scope: 'mechanic',
       id: nextId,
       case_code: caseCode,
-      brand: (payload.brand || 'Umum').trim(),
-      model: (payload.model || '-').trim(),
-      year: payload.year || null,
-      engine_capacity: payload.engine_capacity || '-',
-      engine_code: String(payload.engine_code || '').trim().toUpperCase(),
+      brand: (payload.brand || 'Suzuki').trim(),
+      model: (payload.model || 'Grand Vitara JB420').trim(),
+      year: payload.year != null && payload.year !== '' ? Number(payload.year) : 2009,
+      engine_capacity: payload.engine_capacity || '2.0L',
+      engine_code: String(payload.engine_code || 'J20A').trim().toUpperCase(),
       odometer_km: payload.odometer_km != null && payload.odometer_km !== '' ? Number(payload.odometer_km) : null,
       license_plate: String(payload.license_plate || '').trim().toUpperCase(),
       mechanic_name: String(payload.mechanic_name || '').trim(),
@@ -190,7 +210,7 @@
       stft: payload.stft ?? null,
       ltft: payload.ltft ?? null,
       rpm: payload.rpm ?? null,
-      o2_voltage: payload.o2_voltage || null,
+      o2_voltage: payload.o2_voltage ?? null,
       map_kpa: payload.map_kpa ?? null,
       maf_gps: payload.maf_gps ?? null,
       ect_c: payload.ect_c ?? null,
@@ -201,67 +221,84 @@
       affected_system: payload.affected_system || null,
       group_category: groupCategory,
       manual_book_ref:
-        'Buku Pedoman Perbaikan Workshop Manual - Prosedur Servis Standar. Tindakan: ' +
+        'Manual Repair Suzuki Grand Vitara JB420 - Tindakan: ' +
         (payload.repair_action || '-'),
       created_at: new Date().toISOString().slice(0, 10)
     };
 
     if (existingIdx >= 0) added[existingIdx] = newCase;
     else added.push(newCase);
-    saveAddedCases(added);
+    saveMechanicCases(added);
     return {
       status: 'success',
       id: newCase.id,
       case_code: caseCode,
       verification_status: newCase.verification_status,
-      message: `Kasus ${caseCode} (${newCase.brand} ${newCase.model} · Status: ${newCase.verification_status}) tersimpan di perangkat!`,
+      message: `Kasus ${caseCode} (${newCase.brand} ${newCase.model} · Status: ${newCase.verification_status}) tersimpan di perangkat.`,
       case: newCase
     };
   }
 
   async function verifyCaseById(id) {
     const numId = Number(id);
-    const added = getAddedCases();
+    const added = getMechanicCases();
     const idx = added.findIndex((c) => Number(c.id) === numId);
-    let code = String(id);
-    if (idx !== -1) {
-      added[idx].verification_status = 'TERVERIFIKASI';
-      code = added[idx].case_code || code;
-      saveAddedCases(added);
+    if (idx < 0) {
+      throw new Error('Contoh latihan tidak dapat diverifikasi. Hanya kasus nyata bengkel yang bisa diverifikasi.');
     }
-    const verSet = getVerifiedIds();
-    verSet.add(numId);
-    if (code) verSet.add(String(code));
-    saveVerifiedIds(verSet);
+    added[idx].verification_status = 'TERVERIFIKASI';
+    const code = added[idx].case_code || String(id);
+    saveMechanicCases(added);
     return {
       status: 'verified',
       id: numId,
       case_code: code,
       verification_status: 'TERVERIFIKASI',
-      message: `Kasus ${code} resmi TERVERIFIKASI Standar Bengkel!`
+      message: `Kasus ${code} resmi TERVERIFIKASI Standar Bengkel.`
     };
   }
 
   async function deleteCaseById(id) {
     const numId = Number(id);
-    const added = getAddedCases();
+    const added = getMechanicCases();
     const idx = added.findIndex((c) => Number(c.id) === numId);
-    if (idx !== -1) {
-      added.splice(idx, 1);
-      saveAddedCases(added);
-    } else {
-      const deleted = getDeletedIds();
-      deleted.add(numId);
-      saveDeletedIds(deleted);
+    if (idx < 0) {
+      throw new Error('Contoh latihan bawaan dilindungi dan tidak dapat dihapus.');
     }
+    added.splice(idx, 1);
+    saveMechanicCases(added);
     return { message: 'Kasus berhasil dihapus.' };
+  }
+
+  function backup() {
+    const rows = getMechanicCases();
+    return {
+      backup_format: 'agos-cases-v2',
+      scope: 'mechanic',
+      exported_at: new Date().toISOString(),
+      total_cases: rows.length,
+      historical_cases: rows,
+      total_custom_packs: 0,
+      custom_manual_packs: []
+    };
+  }
+
+  function getPracticeCount() {
+    if (_cache && Array.isArray(_cache.baseCases)) return _cache.baseCases.length;
+    return 14;
   }
 
   global.AgosDataStore = {
     ensureLoaded,
     getAllCases,
+    getMechanicCases,
+    getPracticeCount,
     addCase,
     verifyCaseById,
-    deleteCaseById
+    deleteCaseById,
+    isPracticeVisible,
+    setPracticeVisible,
+    isSimulationCase,
+    backup
   };
 })(typeof window !== 'undefined' ? window : globalThis);

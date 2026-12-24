@@ -1,13 +1,13 @@
 /*
- * AGOS Smart Diagnostik — Service Worker Offline-First & Auto-Update
- * ==================================================================
- * - Cache penuh app shell + mesin JS lokal saat install.
- * - Background warm-cache untuk 7 paket manual multi-model & 61 foto HD OEM WebP.
- * - `/version.json` selalu NETWORK-ONLY (tidak pernah basi).
- * - Tidak pernah menyentuh localStorage (data kasus bengkel tetap aman saat update).
+ * AGOS Smart Diagnostik v4.0 - Service Worker Offline-First & Auto-Update
+ * =======================================================================
+ * - Cache penuh app shell + mesin JS lokal + scope.json + Pustaka PDF lokal saat install.
+ * - Background warm-cache untuk 50 foto HD OEM WebP Engine & Immobilizer JB420 + pdfjs-local.js.
+ * - /version.json selalu NETWORK-ONLY (tidak pernah basi).
+ * - Tidak pernah menyentuh localStorage / IndexedDB (data kasus & PDF mekanik tetap aman saat update).
  */
 
-const CACHE_NAME = 'agos-pwa-v3.0.0-f3';
+const CACHE_NAME = 'agos-pwa-v4.0.0-m1';
 
 const CORE_ASSETS = [
   '/',
@@ -19,10 +19,13 @@ const CORE_ASSETS = [
   '/css/app.css',
   '/css/fontawesome.min.css',
   '/css/theme.css',
+  '/css/pustaka.css',
   '/webfonts/fa-brands-400.woff2',
   '/webfonts/fa-regular-400.woff2',
   '/webfonts/fa-solid-900.woff2',
+  '/data/scope.json',
   '/js/embedded-data.js',
+  '/js/scope.js',
   '/js/data-store.js',
   '/js/engine.js',
   '/js/manual-search.js',
@@ -30,21 +33,15 @@ const CORE_ASSETS = [
   '/js/offline-api.js',
   '/js/jb420-wiring-atlas.js',
   '/js/jb420-cockpit-ui.js',
+  '/js/pustaka.js',
   '/js/xlsx.full.min.js',
   '/js/updater.js'
 ];
 
 const WARM_ASSETS = [
-  // 7 Paket Manual Multi-Model
-  '/data/packs/suzuki_ertiga_gen1_2012_2017.js',
-  '/data/packs/toyota_avanza_xenia_2004_2015.js',
-  '/data/packs/toyota_corolla_camry_alphard_2004_2015.js',
-  '/data/packs/toyota_fortuner_gen1_2005_2015.js',
-  '/data/packs/toyota_hilux_hiace_2005_2015.js',
-  '/data/packs/toyota_innova_gen1_2004_2015.js',
-  '/data/packs/toyota_yaris_vios_1nzfe_2003_2016.js',
-  // 61 Foto Wiring Asli OEM HD WebP (JB420 Vol 1 & Vol 2)
-  '/img/jb420_wiring/v1_abs_4e4.webp',
+  // Mesin pembaca PDF lokal (BYOD Pustaka Manual)
+  '/js/pdfjs-local.js',
+  // 50 Foto Wiring Asli OEM HD WebP Aktif (39 Engine + 1 Immobilizer ICM + 10 Referensi Dasar)
   '/img/jb420_wiring/v1_acpress_p0532_1a141.webp',
   '/img/jb420_wiring/v1_af_heater_p0030_1a54.webp',
   '/img/jb420_wiring/v1_af_p0131_1a94.webp',
@@ -84,12 +81,7 @@ const WARM_ASSETS = [
   '/img/jb420_wiring/v2_a5_ecm_p3_9a45.webp',
   '/img/jb420_wiring/v2_a5_ecm_p4_9a46.webp',
   '/img/jb420_wiring/v2_a5_ecm_p5_9a47.webp',
-  '/img/jb420_wiring/v2_a6_tcm_p1_9a48.webp',
-  '/img/jb420_wiring/v2_a6_tcm_p2_9a49.webp',
   '/img/jb420_wiring/v2_a7_icm_9a50.webp',
-  '/img/jb420_wiring/v2_a8_bcm_p1_9a51.webp',
-  '/img/jb420_wiring/v2_a8_bcm_p2_9a52.webp',
-  '/img/jb420_wiring/v2_b9_kscm_9a66.webp',
   '/img/jb420_wiring/v2_base_colors_9a2.webp',
   '/img/jb420_wiring/v2_base_conn_c_9a91.webp',
   '/img/jb420_wiring/v2_base_conn_e_9a93.webp',
@@ -99,12 +91,7 @@ const WARM_ASSETS = [
   '/img/jb420_wiring/v2_base_fuse3_9a30.webp',
   '/img/jb420_wiring/v2_base_ground_9a24.webp',
   '/img/jb420_wiring/v2_base_power_9a25.webp',
-  '/img/jb420_wiring/v2_base_symbols_9a3.webp',
-  '/img/jb420_wiring/v2_e2_hvac_p1_9a83.webp',
-  '/img/jb420_wiring/v2_e2_hvac_p2_9a84.webp',
-  '/img/jb420_wiring/v2_f1_srs_9a85.webp',
-  '/img/jb420_wiring/v2_f2_abs_p1_9a86.webp',
-  '/img/jb420_wiring/v2_f2_abs_p2_9a87.webp'
+  '/img/jb420_wiring/v2_base_symbols_9a3.webp'
 ];
 
 async function warmOfflineAssets() {
@@ -137,10 +124,10 @@ async function warmOfflineAssets() {
   const allClients = await self.clients.matchAll({ includeUncontrolled: true });
   allClients.forEach((client) => {
     client.postMessage({
-      type: 'OFFLINE_CACHE_READY',
+      type: 'AGOS_CACHE_REPORT',
       cacheName: CACHE_NAME,
       cachedCount,
-      totalWarm: WARM_ASSETS.length
+      totalAssets: WARM_ASSETS.length
     });
   });
 }
@@ -158,10 +145,11 @@ self.addEventListener('activate', (event) => {
     (async () => {
       const keys = await caches.keys();
       await Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+        keys
+          .filter((k) => k.startsWith('agos-pwa-') && k !== CACHE_NAME)
+          .map((k) => caches.delete(k))
       );
       await self.clients.claim();
-      // Hangatkan aset berat (paket manual & foto OEM) di latar belakang
       warmOfflineAssets().catch(() => {});
     })()
   );
@@ -172,11 +160,7 @@ self.addEventListener('message', (event) => {
   if (msg.type === 'SKIP_WAITING') {
     self.skipWaiting();
   } else if (msg.type === 'WARM_OFFLINE_CACHE') {
-    event.waitUntil(warmOfflineAssets());
-  } else if (msg.type === 'CLEAR_CACHE_ONLY') {
-    event.waitUntil(
-      caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
-    );
+    warmOfflineAssets().catch(() => {});
   }
 });
 
@@ -187,54 +171,52 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // version.json selalu network-only agar deteksi update tidak pernah basi
+  // /version.json wajib selalu cek server langsung agar auto-update akurat
   if (url.pathname === '/version.json') {
     event.respondWith(
-      fetch(req, { cache: 'no-store' }).catch(() => new Response('{}', { status: 503 }))
+      fetch(req, { cache: 'no-store' }).catch(() => new Response('{"offline":true}', {
+        status: 503,
+        headers: { 'Content-Type': 'application/json' }
+      }))
     );
     return;
   }
 
-  // Navigasi halaman: dukungan route lama /wiring-viewer -> /ewd_viewer.html
-  if (req.mode === 'navigate') {
-    const targetPath = url.pathname === '/wiring-viewer' ? '/ewd_viewer.html' : url.pathname;
+  // Navigasi HTML: network-first dengan fallback cepat ke cache /index.html
+  if (req.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html')) {
     event.respondWith(
-      caches.open(CACHE_NAME).then(async (cache) => {
-        const cached =
-          (await cache.match(targetPath)) ||
-          (await cache.match('/index.html')) ||
-          (await cache.match('/'));
-        if (cached) return cached;
+      (async () => {
+        const cache = await caches.open(CACHE_NAME);
         try {
           const fresh = await fetch(req);
           if (fresh && fresh.ok) {
-            cache.put(targetPath, fresh.clone()).catch(() => {});
+            cache.put(req, fresh.clone());
+            return fresh;
           }
-          return fresh;
-        } catch (_) {
-          return (await cache.match('/index.html')) || new Response('Offline', { status: 503 });
-        }
-      })
+        } catch (_) {}
+        const cached = await cache.match(req, { ignoreSearch: true });
+        if (cached) return cached;
+        return (await cache.match('/index.html')) || Response.error();
+      })()
     );
     return;
   }
 
-  // Aset statis (CSS, JS, WebFonts, Data Packs, Foto WebP): Cache-First lalu Network
+  // Aset statis (JS/CSS/WebP/JSON/Font): cache-first dengan pengisian latar belakang
   event.respondWith(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      const cached = await cache.match(req, { ignoreSearch: false });
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(req, { ignoreSearch: true });
       if (cached) return cached;
       try {
         const fresh = await fetch(req);
-        if (fresh && fresh.status === 200) {
-          cache.put(req, fresh.clone()).catch(() => {});
+        if (fresh && fresh.ok) {
+          cache.put(req, fresh.clone());
         }
         return fresh;
       } catch (_) {
-        const fallback = await cache.match(url.pathname);
-        if (fallback) return fallback;
-        return new Response('Aset belum tersimpan untuk mode offline.', { status: 503 });
+        return new Response('', { status: 503, statusText: 'Offline' });
       }
-    })
+    })()
   );
 });
