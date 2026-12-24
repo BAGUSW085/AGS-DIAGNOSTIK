@@ -78,7 +78,7 @@
       <div id="global-recent-bar" class="agos-v3-recent-bar hidden">
         <span class="text-xs font-bold" style="color:var(--agos-muted);">Terakhir:</span>
         <div id="global-recent-chips" class="flex flex-wrap items-center gap-1.5"></div>
-        <button type="button" onclick="toggleGlobalRecentBar(false)" class="ml-auto text-xs font-semibold px-2.5 py-1 rounded" style="min-height:36px;color:var(--agos-muted);border:1px solid var(--agos-border);">Tutup</button>
+        <button type="button" id="btn-close-recent-bar" onclick="toggleGlobalRecentBar(false)" class="ml-auto text-xs font-semibold px-2.5 py-1 rounded" style="min-height:36px;color:var(--agos-muted);border:1px solid var(--agos-border);">Tutup</button>
       </div>
       <div id="express-search-results" class="hidden space-y-2 pt-2"></div>
     </div>
@@ -104,7 +104,7 @@
       <div class="agos-v3-rail-footer">
         <div class="agos-v3-status-box" role="status" aria-live="polite">
           <div class="font-bold" style="color:var(--agos-text);" id="server-status-text">Siap Offline</div>
-          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);">v4.0.0-m1 · JB420 Engine</div>
+          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);">v4.0.0-m1.1 · JB420 Engine</div>
         </div>
       </div>
     </nav>
@@ -2117,7 +2117,7 @@
       <div class="flex items-center justify-between gap-2 pb-2.5" style="border-bottom:1px solid var(--agos-border);">
         <div>
           <h2 id="settings-modal-title" class="text-base font-extrabold m-0" style="color:var(--agos-text);">Pengaturan AGOS</h2>
-          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);" id="settings-status-text">v4.0.0-m1 · JB420 Engine · Siap Offline</div>
+          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);" id="settings-status-text">v4.0.0-m1.1 · JB420 Engine · Siap Offline</div>
         </div>
         <button type="button" onclick="closeSettingsModal()" class="agos-v3-opt-btn" aria-label="Tutup Pengaturan">Tutup</button>
       </div>
@@ -2154,7 +2154,7 @@
       <div class="p-3 rounded space-y-2" style="background:var(--agos-inset);border:1px solid var(--agos-border);">
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-bold" style="color:var(--agos-text);">Pembaruan Web &amp; APK</span>
-          <span class="font-mono text-xs font-bold" style="color:var(--agos-accent-text);">v4.0.0-m1</span>
+          <span class="font-mono text-xs font-bold" style="color:var(--agos-accent-text);">v4.0.0-m1.1</span>
         </div>
         <p class="text-xs m-0 leading-relaxed" style="color:var(--agos-muted);">
           Pembaruan ditarik otomatis dari web online lalu disimpan untuk kerja offline. Data kasus lokal bengkel tidak ikut terhapus.

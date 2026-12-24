@@ -44,7 +44,7 @@
         return makeJsonResponse({
           status: 'healthy',
           service: 'Siap Offline · JB420 Engine (94 DTC)',
-          version: '4.0.0-m1',
+          version: '4.0.0-m1.1',
           active_manuals_count: 1,
           jb420_catalog_loaded: true
         });

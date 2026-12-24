@@ -531,3 +531,12 @@ nav#mobile-bottom-nav.agos-v3-bottom-nav .agos-v3-nav-btn[aria-selected="true"]:
   border-color: var(--agos-cta-bg) !important;
   color: var(--agos-cta-fg) !important;
 }
+
+/* Pastikan kelas .hidden dan atribut [hidden] selalu menang atas display:flex di theme.css */
+.agos-v3-modal-backdrop.hidden,
+.agos-v3-recent-bar.hidden,
+.agos-v3-search-tray.hidden,
+[role="dialog"].hidden,
+[hidden] {
+  display: none !important;
+}
