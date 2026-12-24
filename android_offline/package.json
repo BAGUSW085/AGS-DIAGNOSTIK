@@ -1,6 +1,6 @@
 {
   "name": "agos-smart-diagnostik-offline",
-  "version": "3.3.0-uji1",
+  "version": "3.3.0-uji2",
   "private": true,
   "description": "AGOS Smart Diagnostik — Aplikasi Android Offline Bengkel AI",
   "scripts": {

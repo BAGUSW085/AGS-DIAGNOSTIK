@@ -70,6 +70,6 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: agos-diagnostik-offline-apk-v3.3.0-uji1
+          name: agos-diagnostik-offline-apk-v3.3.0-uji2
           path: android_offline/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30

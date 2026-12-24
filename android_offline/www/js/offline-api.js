@@ -45,7 +45,7 @@
         return makeJsonResponse({
           status: 'healthy',
           service: `Offline v2.3.1 · ${summaries.length || 8} Manual`,
-          version: '3.3.0-uji1',
+          version: '3.3.0-uji2',
           active_manuals_count: summaries.length || 8,
           jb420_catalog_loaded: true
         });

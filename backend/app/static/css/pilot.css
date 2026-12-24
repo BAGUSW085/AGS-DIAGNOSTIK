@@ -40,3 +40,36 @@ dialog.pilot.picture{margin:auto;width:min(96vw,1040px);max-height:94vh;overflow
 #riset [hidden]{display:none!important}
 .riset-locked #tab-content-database > :not(#riset),.riset-locked #tab-content-diagnostic > details:first-of-type,.riset-locked .modebar label,.riset-locked #modal-new-case,.riset-locked #admin-unlocked-actions{display:none!important}
 #riset-login button,#riset-logout{margin-top:12px}
+
+/* Panel pemeriksaan per kode, uji 2 */
+#pilot-output{--line:#54708073;--teal:#66e1ca;--well:#0b141f;--tint:#173038;--muted:#b3c5d3;--hint:#ffcf83;container-type:inline-size}
+.agos-light #pilot-output{--line:#a8bec7;--teal:#03655e;--well:#f8fbfc;--tint:#e3f3f2;--muted:#405b6e;--hint:#87500c}
+#ag-report h3{font-size:1.38rem;letter-spacing:-.02em;margin-bottom:0}
+.ag-sub,.ag-section small,.ag-observation{color:var(--muted);font-size:.81rem}
+.ag-nav,.ag-codes{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.pilot .ag-nav button,.pilot .ag-codes button{border:1px solid var(--line);background:var(--well);color:inherit;padding:8px 12px;font-size:.82rem;min-height:42px}
+.pilot .ag-nav button:hover,.pilot .ag-codes button[aria-pressed=true]{background:var(--tint);color:var(--teal);border-color:var(--teal)}
+.ag-pair{display:grid;grid-template-columns:1fr;gap:10px;scroll-margin-top:100px}
+.ag-section{min-width:0;background:var(--well);border:1px solid var(--line);padding:14px;border-radius:10px;margin-top:10px;scroll-margin-top:100px}
+.ag-pair .ag-section{margin-top:0}
+@container(min-width:760px){.ag-pair{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
+.pilot .ag-section h4{margin:0 0 10px;color:var(--teal);font-size:1rem;font-weight:750}
+.ag-section ul{margin:0 0 0 17px;list-style:disc}
+.ag-section li{margin:4px 0}
+.ag-section li::marker{color:var(--teal)}
+.ag-evidence,.ag-note{background:var(--tint);border-left:3px solid var(--teal);padding:9px 12px;border-radius:4px;margin:8px 0 12px}
+.pilot .ag-evidence small{margin:0 0 4px;color:var(--teal)}
+.ag-section table{width:100%;font-size:.82rem;border-collapse:collapse;line-height:1.42;text-align:left;font-variant-numeric:tabular-nums}
+.ag-section td,.ag-section th{border-bottom:1px solid var(--line);padding:7px 5px;text-align:left;vertical-align:top}
+.ag-section th{background:var(--tint);color:var(--teal)}
+.ag-section td:first-child{font-weight:650}
+.ag-section td:nth-child(2){color:var(--hint);font-weight:700}
+.pilot .ag-checks label{display:flex;align-items:flex-start;gap:4px;padding:9px 0;cursor:pointer;border-top:1px solid var(--line);font-weight:450;margin:0}
+.ag-checks input{flex:none}
+.ag-checks input:checked+span{color:var(--teal)}
+.pilot .ag-alert{color:var(--hint);margin:11px 0}
+.pilot .ag-section summary{padding:10px 0;text-decoration:none;font-weight:650}
+.ag-section details{border-top:1px solid var(--line)}
+.ag-section button{margin:7px 0}
+@container(max-width:445px){.ag-section{padding:10px}.ag-section th,.ag-section td{font-size:12px;padding:6px 3px}.ag-nav button{flex:1 0 auto}.ag-section table{table-layout:fixed}.ag-section th:nth-child(2){width:18%}#hasil-pin th:nth-child(2){width:27%}#hasil-scanner th:first-child{width:27%}}
+@media print{#pilot-output{container-type:normal;--muted:black;--teal:black;--hint:black}.ag-section tr,.ag-checks label{break-inside:avoid}#pilot-output .ag-nav,#pilot-output button,#pilot-output .ag-codes{display:none!important}}

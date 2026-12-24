@@ -170,10 +170,10 @@ def patch_version_gradle() -> None:
     if not BUILD_GRADLE_PATH.exists():
         return
     txt = BUILD_GRADLE_PATH.read_text(encoding="utf-8")
-    txt = re.sub(r"versionCode\s+\d+", "versionCode 330", txt, count=1)
-    txt = re.sub(r'versionName\s+"[^"]+"', 'versionName "3.3.0-uji1"', txt, count=1)
+    txt = re.sub(r"versionCode\s+\d+", "versionCode 331", txt, count=1)
+    txt = re.sub(r'versionName\s+"[^"]+"', 'versionName "3.3.0-uji2"', txt, count=1)
     BUILD_GRADLE_PATH.write_text(txt, encoding="utf-8")
-    print("[SUKSES] build.gradle diperbarui ke versionCode 330 / versionName 3.3.0-uji1")
+    print("[SUKSES] build.gradle diperbarui ke versionCode 331 / versionName 3.3.0-uji2")
 
 
 def patch_launcher_icons_and_splash() -> None:
