@@ -1,6 +1,7 @@
 // Fungsi khusus data penelitian admin. Tidak ada rute untuk kasus mekanik.
 import { timingSafeEqual } from 'node:crypto';
 import examples from '../lib/simulasi.mjs';
+import presets from '../web/js/latihan.js';
 const table='agos:research:v1';
 const cas=`local current = redis.call('GET',KEYS[1])
 local version = 0
@@ -42,7 +43,7 @@ export default async function handler(req,res){
       const data=await run(['GET',table]);
       const snapshot=data===null?{rows:[],revision:0}:JSON.parse(data);
       if(!Number.isSafeInteger(snapshot.revision)||!valid(snapshot.rows))return reply(503);
-      return reply(200,{rows:snapshot.rows,revision:snapshot.revision,examples});
+      return reply(200,{rows:snapshot.rows,revision:snapshot.revision,examples,presets});
     }
     if(req.method!=='PUT')return reply(405);
     const {scope,revision,rows}=req.body||{};

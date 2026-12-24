@@ -1,6 +1,6 @@
 """Profil mekanik A, B, HP pengganti, dan web admin. Seluruh koneksi ditangani lokal."""
 from pathlib import Path
-import os,json,tempfile
+import os,json,tempfile,subprocess
 from playwright.sync_api import sync_playwright,expect
 ROOT=Path(__file__).resolve().parents[2]
 web=Path(os.getenv('AGOS_WEB',ROOT/'web')); apk=ROOT/'android_offline/www'
@@ -12,6 +12,8 @@ def update(route):
     if r.url!='https://uji.invalid/pengetahuan.json':
         route.abort();return
     route.fulfill(json={**index,'revision':2,**bad},headers={'Access-Control-Allow-Origin':'*'})
+presets=json.loads(subprocess.check_output(
+    ['node','-p',"JSON.stringify(require('./web/js/latihan.js'))"],cwd=ROOT))
 def hosted(route):
     global revision,data
     r=route.request;path=r.url.split('.invalid/')[1].split('?')[0]
@@ -22,7 +24,7 @@ def hosted(route):
             pay=r.post_data_json
             assert pay['scope']=='research' and pay['revision']==revision
             data=pay['rows'];revision+=1
-        return route.fulfill(json={'rows':data,'revision':revision,'examples':json.loads((ROOT/'backend/app/db/simulation.json').read_text())})
+        return route.fulfill(json={'rows':data,'revision':revision,'presets':presets,'examples':json.loads((ROOT/'backend/app/db/simulation.json').read_text())})
     f=web/(path or 'index.html')
     if f.is_file():route.fulfill(path=f)
     else:route.fulfill(status=404,body='')
@@ -106,6 +108,11 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
     assert len(w.evaluate('AgosDataStore.getAllCases()'))==34
     w.evaluate("switchTab('diagnostic');loadSample('GV01')")
     expect(w.locator('#pilot-output')).to_contain_text('GV01')
+    expect(w.locator('#hasil-akar')).to_contain_text('92.2%')
+    for field,v in [('stft','8'),('ltft','5'),('rpm','710'),('o2','0.45'),('map','42'),('maf','2.9'),('ect','90')]:
+        expect(w.locator('#input-'+field)).to_have_value(v)
+    w.evaluate("loadSample('GV02')")
+    expect(w.locator('#input-rpm')).to_have_value('0')
     w.evaluate("switchTab('database')")
     assert not restore(w,copy)
     admin=add(w,'PENELITIAN');verify(w,admin)

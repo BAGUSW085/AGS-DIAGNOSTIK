@@ -107,7 +107,7 @@
       <div class="agos-v3-rail-footer">
         <div class="agos-v3-status-box" role="status" aria-live="polite">
           <div class="font-bold" style="color:var(--agos-text);" id="server-status-text">Memeriksa aset offline…</div>
-          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);">v3.3.0-uji2 · Uji lokal</div>
+          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);">v3.3.0-uji2.2 · Uji lokal</div>
         </div>
       </div>
     </nav>
@@ -187,7 +187,7 @@
           <!-- POPOVER PENJELASAN BOBOT ALGORITMA CBR -->
           <div id="cbr-algo-info-box" class="hidden bg-[#080c13] border border-brand-600/60 rounded-md p-3 text-xs text-slate-300 space-y-1.5">
             <div class="font-bold text-cyan-300 flex items-center justify-between gap-2">
-              <span><i class="fa-solid fa-sliders mr-1.5" aria-hidden="true"></i>Formula Weighted CBR + Kedekatan KM &amp; Tahun (v3.3.0-uji2)</span>
+              <span><i class="fa-solid fa-sliders mr-1.5" aria-hidden="true"></i>Formula Weighted CBR + Kedekatan KM &amp; Tahun (v3.3.0-uji2.2)</span>
               <button type="button" onclick="document.getElementById('cbr-algo-info-box').classList.add('hidden')" aria-label="Tutup informasi algoritma CBR" class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-md text-slate-300 hover:text-white hover:bg-slate-800">
                 <i class="fa-solid fa-xmark" aria-hidden="true"></i>
               </button>
@@ -1264,6 +1264,14 @@
   </div>
   <div id="bk-scope" hidden>Filter kendaraan · <b id="bk-car"></b><p>Draf disembunyikan. Indeks awal hanya menunjukkan lokasi dalam buku. Cocokkan tahun, mesin dan transmisi sebelum digunakan.</p></div>
   <p id="bk-msg" role="status"></p><p id="bk-note" role="status"></p>
+  <article id="bk-reference" hidden>
+    <small id="bk-source"></small>
+    <div class="bk-row">
+      <h3 id="bk-location"></h3>
+      <button type="button" id="bk-wiring" hidden></button>
+    </div>
+    <p>Nomor halaman berasal dari indeks bawaan. Periksa edisi buku dan varian kendaraan sebelum menggunakannya.</p>
+  </article>
   <div id="bk-list"></div><div id="bk-hit"></div><button id="bk-more" hidden>Tampilkan lagi</button>
   <p class="bk-foot"><i class="fa-solid fa-hard-drive"></i> PDF tambahan tersimpan di browser ini. Simpan berkas asli sebagai cadangan. Pencarian teks tidak mencakup gambar.</p>
   <dialog id="bk-dialog" class="bk" aria-labelledby="bk-heading">
@@ -1985,10 +1993,10 @@
   <footer class="border-t border-slate-700 bg-[#111827] text-slate-400 text-xs py-3 px-4 mb-16 lg:mb-0">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
       <div>
-        <strong class="text-slate-100">AGOS Smart Diagnostik v3.3.0-uji2</strong> · Instrumen 3 Pilar: Diagnosa Cepat, Kasus Mirip (CBR), dan Wiring Asli OEM (61 Foto HD)
+        <strong class="text-slate-100">AGOS Smart Diagnostik v3.3.0-uji2.2</strong> · Instrumen 3 Pilar: Diagnosa Cepat, Kasus Mirip (CBR), dan Wiring Asli OEM (61 Foto HD)
       </div>
       <div class="flex items-center gap-3">
-        <button type="button" onclick="switchTab('manuals')" class="text-amber-300 hover:text-amber-200 font-semibold py-1">Wiring &amp; DTC OEM</button>
+        <button type="button" id="bk-atlas" class="text-amber-300 hover:text-amber-200 font-semibold py-1">Wiring &amp; DTC OEM</button>
         <span aria-hidden="true">·</span>
         <a href="ewd_viewer.html" class="text-amber-300 hover:text-amber-200 font-semibold py-1">Wiring Viewer Layar Penuh</a>
       </div>
@@ -2242,7 +2250,7 @@
       <div class="p-3 rounded space-y-2" style="background:var(--agos-inset);border:1px solid var(--agos-border);">
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-bold" style="color:var(--agos-text);">Pembaruan web</span>
-          <span class="font-mono text-xs font-bold" style="color:var(--agos-accent-text);">v3.3.0-uji2</span>
+          <span class="font-mono text-xs font-bold" style="color:var(--agos-accent-text);">v3.3.0-uji2.2</span>
         </div>
         <p class="text-xs m-0 leading-relaxed" style="color:var(--agos-muted);">
           Pembaruan ini berlaku untuk web. Indeks di HP diperbarui melalui menu Kasus saya.
@@ -2277,7 +2285,7 @@
           </div>
           <div>
             <h3 class="text-sm sm:text-base font-extrabold text-white">Pasang Aplikasi Android &amp; Bagikan ke Mekanik</h3>
-            <p class="text-xs text-slate-400">AGOS Smart Diagnostik v3.3.0-uji2 · Aplikasi Android Offline</p>
+            <p class="text-xs text-slate-400">AGOS Smart Diagnostik v3.3.0-uji2.2 · Aplikasi Android Offline</p>
           </div>
         </div>
         <button aria-label="Tutup" type="button" onclick="toggleModalAppInstall(false)" class="text-slate-400 hover:text-white p-1.5">
@@ -2596,6 +2604,7 @@
   <script src="js/jb420-cockpit-ui.js"></script>
     <!-- AGOS Offline Local Engine Bundle (100% Tanpa Server) -->
   <script src="js/embedded-data.js"></script>
+  <script src="js/latihan.js"></script>
   <script src="js/riset.js"></script>
   <script src="js/data-store.js"></script>
   <script src="js/engine.js"></script>
@@ -3978,98 +3987,7 @@
     }
 
     // DATA CONTOH KASUS UNGGULAN SUZUKI GRAND VITARA JB420 & MULTI-MEREK
-    const SAMPLE_CASES = {
-      'GV01': {
-        brand: 'Suzuki', model: 'Grand Vitara JB420', year: 2008, engine: 'J20A', km: 98000,
-        complaint: 'Mesin pincang getar kasar saat idle dan akselerasi, check engine berkedip',
-        symptom: 'Silinder #2 misfire, tenaga turun saat digas',
-        dtc: 'P0302', stft: 8, ltft: 5, rpm: 710, o2: 0.45, map: 42, maf: 2.9, ect: 90,
-        system_filter: 'Pengapian'
-      },
-      'GV02': {
-        brand: 'Suzuki', model: 'Grand Vitara JB420', year: 2009, engine: 'J20A', km: 118000,
-        complaint: 'Mesin bisa distarter tapi susah hidup atau mendadak mati saat panas',
-        symptom: 'Cranking kuat, RPM di scanner 0 rpm, api koil hilang',
-        dtc: 'P0335', stft: '', ltft: '', rpm: 0, o2: '', map: '', maf: '', ect: 92,
-        system_filter: 'Pengapian'
-      },
-      'GV07': {
-        brand: 'Suzuki', model: 'Grand Vitara JB420', year: 2010, engine: 'J20A', km: 125000,
-        complaint: 'Mesin brebet ringan, knalpot bau bensin dan lampu check engine menyala',
-        symptom: 'Tegangan A/F sensor depan tidak responsif di live data',
-        dtc: 'P0131', stft: 14, ltft: 9, rpm: 780, o2: 0.18, map: 38, maf: 3.1, ect: 90,
-        system_filter: 'Emisi'
-      },
-      'GV09': {
-        brand: 'Suzuki', model: 'Grand Vitara JB420', year: 2009, engine: 'J20A', km: 115000,
-        complaint: 'Idle kasar bergetar, tarikan loyo di tanjakan, lampu check engine menyala',
-        symptom: 'Campuran bahan bakar terlalu kurus (STFT/LTFT tinggi), suara desis vakum',
-        dtc: 'P0171', stft: 18, ltft: 21, rpm: 740, o2: 0.25, map: 44, maf: 2.4, ect: 89,
-        system_filter: 'Bahan Bakar'
-      },
-      'GV12': {
-        brand: 'Suzuki', model: 'Grand Vitara JB420', year: 2008, engine: 'J20A', km: 128000,
-        complaint: 'Suhu mesin naik hampir overheat saat macet dan AC tidak dingin saat berhenti',
-        symptom: 'Kipas radiator utama tidak berputar saat suhu panas atau AC ON',
-        dtc: 'P0480', stft: '', ltft: '', rpm: 800, o2: '', map: '', maf: '', ect: 105,
-        system_filter: 'Pendingin'
-      },
-      'GV14': {
-        brand: 'Suzuki', model: 'Grand Vitara JB420', year: 2011, engine: 'J20A', km: 88000,
-        complaint: 'Lampu indikator ABS menyala terus di speedometer saat berjalan',
-        symptom: 'Sensor kecepatan roda depan kanan terbaca 0 km/jam',
-        dtc: 'C1021', stft: '', ltft: '', rpm: 760, o2: '', map: '', maf: '', ect: 88,
-        system_filter: 'Kelistrikan'
-      },
-      'K001': {
-        brand: 'Toyota', model: 'Avanza', year: 2015, engine: '1.3 K3-VE', km: 85400, complaint: 'Mesin brebet saat idle',
-        symptom: 'Idle tidak stabil, RPM naik turun, tenaga sedikit berkurang',
-        dtc: 'P0171', stft: 18, ltft: 12, rpm: 750, o2: 0.50, map: 38, maf: 2.8, ect: 88,
-        system_filter: 'Udara'
-      },
-      'K002': {
-        brand: 'Honda', model: 'Brio', year: 2017, engine: '1.2 L12B', km: 62300, complaint: 'Mesin pincang saat idle',
-        symptom: 'RPM rendah, mesin bergetar, normal saat rpm dinaikkan',
-        dtc: 'P0171', stft: 16, ltft: 10, rpm: 720, o2: 0.45, map: 40, maf: 2.6, ect: 90,
-        system_filter: 'Udara'
-      },
-      'K003': {
-        brand: 'Mitsubishi', model: 'Xpander', year: 2019, engine: '1.5 4A91', km: 94200, complaint: 'Check engine menyala',
-        symptom: 'Konsumsi BBM meningkat, respons mesin kurang baik',
-        dtc: 'P0131', stft: 14, ltft: 8, rpm: 800, o2: 0.22, map: 39, maf: 3.0, ect: 91,
-        system_filter: 'Bahan Bakar'
-      },
-      'K005': {
-        brand: 'Suzuki', model: 'Ertiga', year: 2017, engine: '1.4 K14B', km: 71500, complaint: 'Mesin susah hidup pagi hari',
-        symptom: 'Starter lama, setelah hidup mesin normal',
-        dtc: '', stft: 5, ltft: 3, rpm: 850, o2: 0.45, map: 36, maf: '', ect: 48,
-        system_filter: 'Pendingin'
-      },
-      'K006': {
-        brand: 'Toyota', model: 'Yaris', year: 2016, engine: '1.5 2NR-FE', km: 108600, complaint: 'Mesin kehilangan tenaga',
-        symptom: 'Akselerasi lambat, RPM sulit naik, check engine menyala',
-        dtc: 'P0101', stft: 4, ltft: 6, rpm: 780, o2: 0.50, map: 45, maf: 1.8, ect: 90,
-        system_filter: 'Udara'
-      },
-      'K007': {
-        brand: 'Honda', model: 'Mobilio', year: 2016, engine: '1.5 L15Z1', km: 78900, complaint: 'RPM idle terlalu tinggi',
-        symptom: 'RPM bertahan sekitar 1.500 rpm, turun sedikit setelah mesin panas',
-        dtc: 'P0507', stft: 8, ltft: 6, rpm: 1500, o2: 0.50, map: 55, maf: 5.5, ect: 87,
-        system_filter: 'Udara'
-      },
-      'K008': {
-        brand: 'Mitsubishi', model: 'Xpander', year: 2020, engine: '1.5 4A91', km: 112400, complaint: 'Check engine dan mesin tidak stabil',
-        symptom: 'Idle bergetar, akselerasi tersendat',
-        dtc: 'P0172', stft: -15, ltft: -10, rpm: 760, o2: 0.78, map: 35, maf: 4.5, ect: 92,
-        system_filter: 'Bahan Bakar'
-      },
-      'K012': {
-        brand: 'Honda', model: 'Crv', year: 2015, engine: '2.0 R20A', km: 96800, complaint: 'Mesin pincang',
-        symptom: 'Mesin agak pincang atau bergetar saat rpm rendah',
-        dtc: 'P0171', stft: 10, ltft: 10, rpm: '', o2: '', map: '', maf: '', ect: '',
-        system_filter: 'Udara'
-      }
-    };
+    const SAMPLE_CASES = typeof AGOS_LATIHAN === 'undefined' ? {} : AGOS_LATIHAN;
 
     // STEPPER KILOMETER DIAGNOSIS CEPAT (KELIPATAN ±100 KM)
     function getKmServiceTier(km) {

@@ -4,7 +4,9 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import examples from './lib/simulasi.mjs';
 const text=file=>fs.readFileSync(path.join('web',file),'utf8');
-const worker=text('sw.js');
+// Templat latihan lokal hanya disajikan API setelah autentikasi admin.
+const worker=text('sw.js').replace("'/js/latihan.js',",'');
+assert(!worker.includes('latihan.js'));
 const output=new Set(['sw.js','pengetahuan.json','version.json']);
 for(const key of ['CORE_ASSETS','WARM_ASSETS']){
   const block=worker.split('const '+key+' = [')[1]?.split('];')[0];
@@ -33,9 +35,11 @@ for(const file of output){
     fs.writeFileSync(dest,'window.AGOS_OFFLINE_DATA='+JSON.stringify(packed)+';');
   }else if(file==='index.html'){
     const html=text(file);
-    const start=html.indexOf('const SAMPLE_CASES = {'),end=html.indexOf('// STEPPER KILOMETER',start);
-    assert(start>0 && end>start);
-    fs.writeFileSync(dest,html.slice(0,start)+'const SAMPLE_CASES = {};\n'+html.slice(end));
+    const clean=html.replace('<script src="js/latihan.js"></script>', '');
+    assert(!clean.includes('latihan.js') && !clean.includes("'GV01': {"));
+    fs.writeFileSync(dest,clean);
+  }else if(file==='sw.js'){
+    fs.writeFileSync(dest,worker);
   }else fs.copyFileSync(src,dest);
 }
 console.log('Berkas web siap:',output.size,'· 0 data kasus dalam paket klien.');

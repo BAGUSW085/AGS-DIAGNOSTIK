@@ -16,10 +16,20 @@ global.fetch=async(url,opts)=>{
   if(cmd[4] !== (saved?JSON.parse(saved).revision:0))return Response.json({result:0});
   saved=cmd[5];return Response.json({result:1});
 };
-assert.equal((await request('POST',null,'salah')).status,403);
+const denied=await request('POST',null,'salah');
+assert.equal(denied.status,403);
+assert(!denied.presets && !denied.examples);
 assert.equal((await request('GET')).status,405);
 const initial=await request('POST');assert.equal(initial.examples.length,34);
 assert.equal(initial.rows.length,0);
+assert.equal(initial.presets.GV01.stft,8);
+assert.equal(initial.presets.GV01.map,42);
+assert.equal(initial.presets.GV02.rpm,0);
+assert.notEqual(initial.presets.GV01.complaint,initial.examples.find(x=>x.case_code==='GV01').complaint);
+for(const [id,input] of Object.entries(initial.presets)){
+  assert(initial.examples.some(r=>r.case_code===id));
+  assert(!('final_diagnosis' in input || 'repair_action' in input));
+}
 const sample={scope:'research',case_code:'R150',id:5500,verification_status:'DRAFT',brand:'Suzuki',model:'Grand Vitara',complaint:'contoh',symptom:'uji',final_diagnosis:'uji',repair_action:'uji'};
 const put=(rows)=>request('PUT',{scope:'research',revision:0,rows});
 for(const change of [{scope:'mechanic'},{license_plate:'contoh'},{case_code:'GV01'},{verification_status:'SIMULATION'}])

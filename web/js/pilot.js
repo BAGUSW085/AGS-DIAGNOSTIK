@@ -44,9 +44,10 @@ const Pilot = (() => {
   const assetBase=new URL('../',document.currentScript.src);
   const labels={advance:'Sudut pengapian (° BTDC)',rpm:'RPM',o2:'O₂ (V)',stft:'STFT (%)',ltft:'LTFT (%)',map:'MAP (kPa)',maf:'MAF (g/s)',ect:'ECT (°C)',af:'A/F B1 S1 (mA)',active:'Aktivasi A/F',loop:'Fuel system B1',crank:'RPM saat starter',fan:'Perintah kipas 1',iat:'IAT (°C)',fl:'FL · kiri depan (km/jam)',fr:'FR · kanan depan (km/jam)',rl:'RL · kiri belakang (km/jam)',rr:'RR · kanan belakang (km/jam)'};
   for(let i=1;i<=4;i++) labels['m'+i]='Misfire #'+i+' (count)';
-  const notice='Data pin dan prosedur ukur menunggu telaah teknis. Jangan gunakan ilustrasi untuk menentukan terminal.';
+  const notice='Beberapa kode memiliki tabel pin sebagai rujukan awal. Data pin dan prosedur ukur masih menunggu telaah teknis. Jangan gunakan ilustrasi untuk menentukan terminal.';
   const codes=()=>[...new Set(read('dtc').toUpperCase().split(/[,;/\s]+/).map(t=>t.replace(/^([PCBU][\dA-F]{4})-?[\dA-F]{2}$/,'$1')).filter(t=>/^(?:[PCBU][0-9A-F]{4}|KLS-\d{1,2})$/.test(t)))].sort();
-  const jb=()=>/^suzuki$/i.test(read('brand')) && /grand vitara|jb420/i.test(read('model')) && /\bJ20A\b/i.test(read('engine')) && +read('year')>=2006 && +read('year')<=2015;
+  const jb=(car={brand:read('brand'),model:read('model'),engine:read('engine'),year:read('year')})=>
+    /^suzuki$/i.test(car.brand) && /grand vitara|jb420/i.test(car.model) && /\bJ20A\b/i.test(car.engine) && +car.year>=2006 && +car.year<=2015;
   const personal=()=>window.AgosDataStore?.scope==='mechanic';
   const demo=()=>!personal()&&el('pilot-demo').checked;
   let revision=0,lastKey='';
@@ -200,6 +201,18 @@ const Pilot = (() => {
   }
   const entries=()=>window.AGOS_OFFLINE_DATA?.jb420_catalog?.dtc_catalog||[];
   const getEntry=c=>entries().find(x=>x.code===c);
+  const citation=d=>d?'Vol. '+String(d.volume).replace(/\D/g,'')+' · '+d.section_code+' · PDF hlm. '+d.page+(d.page_end>d.page?'–'+d.page_end:''):'';
+  // Sediakan lokasi dalam buku tanpa menambahkan PDF ke koleksi pengguna.
+  function catalogReference(code,vehicle){
+    if(vehicle && (!jb(vehicle) || !/^(grandvitara(jb420)?|jb420)$/.test(
+        String(vehicle.model).toLowerCase().replace(/[^a-z0-9]/g,''))))return null;
+    const d=getEntry(code);
+    if(!d?.volume || !d.section_code || !d.page)return null;
+    const mod=window.JB420_WIRING_ATLAS?.find(m=>m.id===d.atlas_module_id);
+    const page=mod?.photos?.findIndex(p=>p.img && p.img===d.oem_wiring_image);
+    return {source:'Suzuki Grand Vitara JB420 · J20A',location:citation(d),
+      photo:page>=0 && !d.review_required ? {module:mod.id,index:page} : null};
+  }
   const rowsList=arr=>'<ul>'+arr.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>';
   function report(data,code,savedChecks){
     const same=jb();
@@ -213,7 +226,7 @@ const Pilot = (() => {
     const cases=visible&&data.state==='READY'?(data.ranked_matches||[]).filter(c=>!code||String(c.dtc||'').toUpperCase().split(/[^A-Z0-9-]+/).some(t=>t===code||t.replace(/^([PCBU][A-F0-9]{4})-?[A-F0-9]{2}$/,'$1')===code)):[];
     const top=cases[0];
     const tag=data.simulation?'Contoh simulasi':personal()?'Riwayat HP ini':'Kasus riset terverifikasi';
-    const cite=d?'Vol. '+String(d.volume).replace(/\D/g,'')+' · '+d.section_code+' · PDF hlm. '+d.page+(d.page_end>d.page?'–'+d.page_end:''):'';
+    const cite=citation(d);
     const claim=code?code+' · '+title:title;
     const copyText=[data.simulation?'SIMULASI · Latihan':'Pemeriksaan awal',claim,
       causes.length?'Kemungkinan penyebab perlu diperiksa. '+causes.join(' '):'Penyebab belum dipastikan.',steps[0],cite].filter(Boolean).join('\n');
@@ -321,5 +334,5 @@ const Pilot = (() => {
     start();
   }
   document.addEventListener('DOMContentLoaded',init);
-  return {update,show,start,demo,notes,clearResult,revision:()=>revision,notice};
+  return {update,show,start,demo,notes,clearResult,revision:()=>revision,notice,catalogReference};
 })();

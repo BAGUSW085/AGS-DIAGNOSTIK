@@ -1,6 +1,6 @@
 {
-  "version": "3.3.0-uji2",
+  "version": "3.3.0-uji2.2",
   "build": "2026-12-24",
-  "cache_name": "agos-pwa-v3.3.0-uji2",
-  "notes": "Panel akar masalah, tindakan, pinout, standar scanner dan SOP per kode."
+  "cache_name": "agos-pwa-v3.3.0-uji2.2",
+  "notes": "Pencarian manual menampilkan rujukan katalog dan tautan ke foto wiring sesuai DTC. Perbaikan latihan admin tetap disertakan."
 }

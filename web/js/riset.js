@@ -49,9 +49,10 @@
         if(!Array.isArray(r.rows)||!Number.isSafeInteger(r.revision))throw Error('Respons riset tidak valid.');
         const catalog=await AgosDataStore.ensureLoaded();
         if(Array.isArray(r.examples))catalog.baseCases=r.examples.filter(c=>c.verification_status==='SIMULATION');
+        // Data pembanding tidak boleh dijadikan pertanyaan latihan itu sendiri.
         for(const c of catalog.baseCases){
-          SAMPLE_CASES[c.case_code]={...c,engine:c.engine_code,km:c.odometer_km,o2:c.o2_voltage,
-            map:c.map_kpa,maf:c.maf_gps,ect:c.ect_c,system_filter:c.system_category};
+          const input=r.presets?.[c.case_code];
+          if(input && typeof input==='object')SAMPLE_CASES[c.case_code]=input;
         }
         key=auth;current=r.rows;revision=r.revision;paint();Pilot.start(false);await loadAllCases();
       }catch(err){$('riset-status').textContent=err.message}

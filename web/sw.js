@@ -7,9 +7,10 @@
  * - Tidak pernah menyentuh localStorage (data kasus bengkel tetap aman saat update).
  */
 
-const CACHE_NAME = 'agos-pwa-v3.3.0-uji2';
+const CACHE_NAME = 'agos-pwa-v3.3.0-uji2.2';
 
 const CORE_ASSETS = [
+  '/js/latihan.js',
   '/js/pustaka.js', '/css/pustaka.css', '/js/pdfjs-local.js',
   '/js/pilot.js', '/css/pilot.css',
   '/',

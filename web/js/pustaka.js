@@ -67,6 +67,35 @@
     $('bk-filter').value=selection;
     search();
   }
+  function openAtlas(photo){
+    // Filter PDF menyembunyikan atlas. Bersihkan juga filter modul lama
+    // agar pemilih modul tidak mengganti gambar yang diminta.
+    $('bk-reset').click();
+    $('jb420-atlas-search').value='';
+    switchTab('manuals');
+    if(photo)window.selectJb420Module(photo.module,'photo',photo.index);
+    else window.filterJb420Atlas();
+    const atlas=$('jb420-cockpit-atlas');
+    atlas.setAttribute('tabindex','-1');
+    atlas.focus({preventScroll:true});
+    atlas.scrollIntoView({block:'start'});
+  }
+  $('bk-atlas').onclick=()=>openAtlas();
+  function showReference(code){
+    const ref=code && !selection && Pilot.catalogReference(code,vehicle);
+    const card=$('bk-reference'),button=$('bk-wiring');
+    card.hidden=!ref;
+    button.hidden=true;
+    button.onclick=null;
+    if(!ref)return;
+    $('bk-source').textContent='Indeks bawaan · '+ref.source;
+    $('bk-location').textContent=code+' · '+ref.location;
+    if(ref.photo && typeof window.selectJb420Module==='function'){
+      button.textContent='Buka wiring '+code;
+      button.onclick=()=>openAtlas(ref.photo);
+      button.hidden=false;
+    }
+  }
   function search(){
     const query=$('bk-q').value.trim().toUpperCase(),results=[];
     const dtc=/^(?:[PCBU][0-9A-F]{4}|KLS-\d{1,2})$/.test(query);
@@ -79,6 +108,7 @@
     }
     $('bk-hit').innerHTML='';
     $('bk-more').hidden=true;
+    showReference(dtc?query:'');
     if(!query){$('bk-note').textContent=vehicle?'Ketik kode atau kata kunci.':'';return}
     for(const [i,b] of books.entries()){
       if(b.off || (selection&&selection!==b.id) || (vehicle && (!matches(b,vehicle)||(!b.src&&!b.review)))) continue;
@@ -94,7 +124,10 @@
       });
     }
     results.sort((a,b)=>a.rank-b.rank);
-    $('bk-note').textContent=results.length?results.length+' halaman ditemukan. Periksa edisi dan varian pada PDF asli.':'Tidak ada halaman yang sesuai. Cek cakupan, status buku, atau kata kunci.';
+    const noPdf=!books.length?'Tidak ada halaman PDF di browser ini. Pilih Tambah manual untuk mencari dalam buku Anda.':
+      vehicle && $('bk-filter').options.length===1?'Tidak ada halaman dari PDF aktif untuk kendaraan ini. Pilih Semua buku untuk memeriksa cakupan dan status draf.':
+      'Tidak ada halaman PDF yang sesuai. Cek cakupan, status buku, atau kata kunci.';
+    $('bk-note').textContent=results.length?results.length+' halaman PDF ditemukan. Periksa edisi dan varian pada PDF asli.':noPdf;
     const editions=new Set(results.map(r=>r.b.edition));
     if(editions.size>1)$('bk-note').textContent+=' Ada beberapa edisi. Bandingkan dokumen sebelum memilih rujukan.';
     $('bk-hit').innerHTML=results.slice(0,offset+8).map(({i,b,n,ref,snippet})=>`<article class="bk-result">
@@ -200,7 +233,11 @@
   });
   $('bk-filter').onchange=e=>{selection=e.target.value;offset=0;search()};
   $('bk-more').onclick=()=>{offset+=8;search()};
-  $('bk-q').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{offset=0;search()},160)};
+  $('bk-q').oninput=()=>{
+    clearTimeout(timer);
+    $('bk-reference').hidden=true;
+    timer=setTimeout(()=>{offset=0;search()},160);
+  };
   $('bk-reset').onclick=()=>{vehicle=null;selection='';offset=0;$('bk-q').value='';msg('');draw()};
   form.addEventListener('input',e=>{
     if(keys.includes(e.target.name))$('bk-approved').checked=false;
