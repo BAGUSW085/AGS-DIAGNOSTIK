@@ -345,6 +345,33 @@ def main() -> int:
             errors.append(f"[SCOPE] active_chapters diharapkan {{'1A', '10C'}}, ditemukan {active_ch}")
         if len(active_dtcs) != 94:
             errors.append(f"[SCOPE] Jumlah DTC aktif diharapkan 94 (84 engine + 10 ICM), ditemukan {len(active_dtcs)}")
+        if len({e["code"] for e in active_dtcs}) != len(active_dtcs):
+            errors.append("[ATLAS] Kode aktif tidak unik.")
+        # Keberadaan file saja tidak cukup. Cek indeks di dalam modul, termasuk
+        # modul yang menggabungkan beberapa halaman untuk komponen berbeda.
+        module_ids = scope_cfg.get("active_atlas_modules", [])
+        if len(set(module_ids)) != 26 or len(module_ids) != 26:
+            errors.append("[ATLAS] Diharapkan 26 modul aktif yang berbeda.")
+        pages = {}
+        if ATLAS_JS.is_file():
+            blocks = re.split(r"^\s*id:\s*'(gv_\w+)'\s*,", atlas_txt, flags=re.M)
+            for key, block in zip(blocks[1::2], blocks[2::2]):
+                if key not in module_ids:
+                    continue
+                if key in pages:
+                    errors.append(f"[ATLAS] Modul ganda {key}")
+                pages[key] = re.findall(r"\bimg:\s*'([^']+)'", block)
+        for key in module_ids:
+            if not pages.get(key):
+                errors.append(f"[ATLAS] Modul {key} tidak ditemukan atau tidak memiliki halaman.")
+        for e in active_dtcs:
+            seq = pages.get(e.get("atlas_module_id"), [])
+            index = e.get("atlas_photo_index")
+            if type(index) is not int or not 0 <= index < len(seq) or seq[index] != e.get("oem_wiring_image"):
+                errors.append(f"[ATLAS] {e['code']} — indeks {index} dan foto katalog tidak cocok.")
+        atlas_photos = {name for seq in pages.values() for name in seq}
+        if len(atlas_photos) != 50:
+            errors.append(f"[ATLAS] Diharapkan 50 foto aktif unik, ditemukan {len(atlas_photos)}.")
         if len(active_with_conn) != 78:
             errors.append(f"[SCOPE] Jumlah DTC aktif dengan soket SVG diharapkan 78, ditemukan {len(active_with_conn)}")
         if data.get("module_pinouts", {}).get("ABS_E03"):
@@ -401,6 +428,8 @@ def main() -> int:
             # Pastikan seluruh path precache di CORE_ASSETS & WARM_ASSETS ada fisiknya di web/
             blocks = re.findall(r"const\s+(?:CORE_ASSETS|WARM_ASSETS)\s*=\s*\[(.*?)\];", sw_txt, re.S)
             sw_paths = re.findall(r"'(/[^']+)'", "\n".join(blocks)) if blocks else re.findall(r"'(/[^']+)'", sw_txt)
+            if scope_path.is_file() and {p.lstrip("/") for p in sw_paths if p.endswith(".webp")} != atlas_photos:
+                errors.append("[ATLAS] Daftar WebP dalam cache PWA tidak sama dengan foto modul aktif.")
             checked_sw_assets = 0
             for sp in sw_paths:
                 if sp in ("/", "/wiring-viewer", "/version.json"):
@@ -479,6 +508,16 @@ def main() -> int:
             errors.append(f"[{base}] Modul rujukan tidak terpasang.")
     if CATALOG_WEB.exists() and json.loads(CATALOG_WEB.read_text(encoding="utf-8")) != data:
         errors.append("Katalog sumber dan PWA berbeda.")
+    for rel in ("index.html", "version.json", "sw.js", "data/scope.json", "css/theme.css",
+                "js/jb420-cockpit-ui.js", "js/jb420-reference.js", "js/jb420-wiring-atlas.js",
+                "js/updater.js", "js/pustaka.js", "js/offline-api.js", "js/scope.js"):
+        web, offline = WEB_PWA/rel, OFFLINE_WWW/rel
+        if not web.is_file() or not offline.is_file() or web.read_bytes() != offline.read_bytes():
+            errors.append(f"[ATLAS] Web dan bundel offline berbeda atau hilang untuk {rel}")
+    for base in (WEB_PWA, OFFLINE_WWW):
+        preset_html = (base/"index.html").read_text(encoding="utf-8")
+        if re.search(r"A/F (?:Heater|Sensor-1 depan)\s*\(4-Pin", preset_html, re.I):
+            errors.append(f"[P0030] {base} masih memuat label 4 pin untuk A/F depan.")
     # ── RINGKASAN LAPORAN QA GATE ──────────────────────────────────────────────
     print("=" * 72)
     print("  AGOS SMART DIAGNOSTIK — AUTOMATED DTC & WIRING OEM QA GATE REPORT")
@@ -508,6 +547,7 @@ def main() -> int:
     print("  [PASS]  0 duplikasi pin & 0 nomor pin di luar rentang 1..pin_count.")
     print("  [PASS]  C36 8 posisi / 6 jalur, G20 16 posisi / 2 jalur CAN, koil dan CKP sesuai kunci dokumen.")
     print("  [PASS]  Katalog web dan www sinkron. Ini bukan pengujian APK atau kendaraan.")
+    print("  [PASS]  94 pemetaan kode/modul/indeks/foto sesuai dan 50 WebP aktif tersedia untuk 26 modul.")
     print("=" * 72)
     print("  STATUS QA GATE: 100% LULUS (EXIT CODE 0)")
     print("=" * 72)

@@ -9,7 +9,7 @@
   'use strict';
 
   const DEFAULT_CONFIG = {
-    version: '4.0.0-m1.2',
+    version: '4.0.0-m1.2.1',
     scope_label: 'JB420 Engine + Immobilizer',
     vehicle: {
       brand: 'Suzuki',
@@ -310,6 +310,7 @@
     }
     const entry = map[code];
     if (!entry) return null;
+    const target = global.JB420Ref?.atlasTarget(code);
     const vol = entry.volume || 'Vol 1.pdf';
     const sec = entry.section_code || '-';
     const pStart = entry.page || '-';
@@ -319,8 +320,8 @@
       outOfScope: false,
       source: 'Katalog JB420 Engine + Immobilizer (Vol. 1 & Vol. 2)',
       location: `${vol} Bab ${sec} · hlm. ${pStart}${pEnd}${desc}`,
-      photo: entry.atlas_module_id
-        ? { module: entry.atlas_module_id, index: Number(entry.atlas_photo_index || 0) }
+      photo: target
+        ? { module: target.module.id, index: target.index }
         : null
     };
   }

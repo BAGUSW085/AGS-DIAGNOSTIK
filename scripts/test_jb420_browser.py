@@ -54,7 +54,7 @@ def preview():
             page.wait_for_function("!!navigator.serviceWorker.controller", timeout=30000)
             page.wait_for_function("window.AgosUpdater?.getStatus().offlineReady", timeout=60000)
             cached = page.evaluate("""async () => {
-              const c=await caches.open('agos-pwa-v4.0.0-m1.2');
+              const c=await caches.open('agos-pwa-v'+AgosUpdater.version);
               return (await c.keys()).filter(r=>r.url.endsWith('.webp')).length;
             }""")
             assert cached == 50, cached
@@ -130,14 +130,30 @@ def inspect_code(p, item):
         assert photo == "v2_a7_icm_9a50.webp"
     else:
         assert code in PARTIAL
+    # Layar penuh dibuka dari Diagnosa, sementara Atlas masih mengingat
+    # pilihan sebelumnya. Zoom dan perubahan tema harus menjaga foto ini.
+    p.locator("#diag-oem-wiring-img-wrap").evaluate("b=>b.click()")
+    assert image_width(p, "#fs-jb420-photo-img", photo) == width
+    p.locator('button[aria-label="Perbesar foto wiring"]').evaluate("b=>b.click()")
+    assert p.inner_text("#fs-jb420-zoom-label") == "125%"
+    assert image_width(p, "#fs-jb420-photo-img", photo) == width
+    assert code in p.inner_text("#fs-jb420-photo-title")
+    p.locator(".jb420-close").evaluate("b=>b.click()")
+    p.locator("#diag-oem-wiring-card [onclick='openActiveDiagOemPhoto()']").evaluate("b=>b.click()")
+    assert p.input_value("#jb420-atlas-search") == code
+    assert p.input_value("#jb420-module-select") == item["atlas_module_id"]
+    assert image_width(p, "#jb420-oem-photo-img", photo) == width
+    p.locator("#tab-btn-diagnostic").evaluate("b=>b.click()")
     p.locator("#btn-cari-manual-dtc").evaluate("b=>b.click()")
     p.wait_for_function("c => document.querySelector('#bk-location').innerText.includes(c)", arg=code)
     link = p.inner_text("#bk-location")
     p.locator("#bk-wiring").evaluate("b=>b.click()")
+    assert p.input_value("#jb420-atlas-search") == code
     assert image_width(p, "#jb420-oem-photo-img", photo) == width
     p.locator("#tab-btn-diagnostic").evaluate("b=>b.click()")
     return dict(kode=code, posisi=positions, referensi_saja=ref, sop=count,
-                foto=photo, lebar_px=width, rujukan=link, atlas_cocok=True)
+                foto=photo, lebar_px=width, rujukan=link, atlas_cocok=True,
+                zoom_diagnosa_cocok=True, tombol_atlas_cocok=True)
 
 
 def main():
@@ -167,7 +183,7 @@ def main():
     if os.getenv("AGOS_QA_JSON"):
         Path(os.environ["AGOS_QA_JSON"]).write_text(
             json.dumps(results, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
-    print("LULUS · 94 DTC offline dengan rujukan dan foto Atlas")
+    print("LULUS · 94 DTC offline melalui Diagnosa, zoom 125%, Atlas Pilar 3 dan Pustaka")
 
 
 if __name__ == "__main__":

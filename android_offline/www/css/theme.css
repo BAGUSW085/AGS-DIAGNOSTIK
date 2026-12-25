@@ -540,3 +540,44 @@ nav#mobile-bottom-nav.agos-v3-bottom-nav .agos-v3-nav-btn[aria-selected="true"]:
 [hidden] {
   display: none !important;
 }
+
+/* Foto Atlas dan Diagnosa menggunakan dialog yang sama. */
+#jb420-stage-host button[aria-pressed="true"] {
+  color: var(--agos-cta-fg) !important;
+  background: var(--agos-cta-bg) !important;
+  border-color: var(--agos-cta-bg) !important;
+}
+#jb420-stage-host .jb420-pages button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#jb420-module-pills { overflow-wrap: anywhere; }
+#jb420-module-pills .text-amber-300 { color: var(--agos-accent-text) !important; }
+#fs-jb420-photo-img { height: auto; }
+#modal-jb420-photo-fullscreen .jb420-photo-actions { max-width: 100%; }
+@media (max-width: 600px) {
+  #modal-jb420-photo-fullscreen > div:first-child {
+    position: relative;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  #modal-jb420-photo-fullscreen > div:first-child > div:first-child {
+    width: calc(100% - 92px);
+    min-height: 42px;
+  }
+  #modal-jb420-photo-fullscreen .jb420-photo-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  #modal-jb420-photo-fullscreen .jb420-close {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    padding: 0 10px;
+  }
+  #modal-jb420-photo-fullscreen .jb420-photo-actions > div button {
+    padding-inline: 8px;
+  }
+}

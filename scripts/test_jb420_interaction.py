@@ -29,6 +29,13 @@ def partial_cache():
             diagnose(p, "P0302")
             p.wait_for_function("document.querySelector('#diag-oem-wiring-fallback').innerText.includes('belum tersedia')")
             assert not p.is_visible("#diag-oem-wiring-img")
+            p.locator("#sim-btn-oem-photo").evaluate("b=>b.click()")
+            p.wait_for_selector("#jb420-photo-missing")
+            assert not p.is_visible("#jb420-oem-photo-img")
+            assert p.is_disabled('#jb420-stage-host button[onclick="openJb420PhotoFullscreen()"]')
+            p.fill("#jb420-atlas-search","P1623")
+            assert image_width(p, "#jb420-oem-photo-img", "v2_a7_icm_9a50.webp") > 0
+            assert not p.is_visible("#jb420-photo-missing")
             MissingPhoto.missing = False
             p.context.set_offline(False)
             p.wait_for_function("AgosUpdater.getStatus().offlineReady")
@@ -36,7 +43,9 @@ def partial_cache():
             p.reload()
             diagnose(p, "P0302")
             assert image_width(p, "#diag-oem-wiring-img", "v2_a3_pengapian_9a41.webp") > 0
-            print("LULUS · pemulihan satu foto yang gagal, dibuka ulang offline")
+            p.locator("#sim-btn-oem-photo").evaluate("b=>b.click()")
+            assert image_width(p, "#jb420-oem-photo-img", "v2_a3_pengapian_9a41.webp") > 0
+            print("LULUS · pemulihan foto yang gagal di Diagnosa dan Atlas, dibuka ulang luring")
         finally:
             browser.close()
             server.shutdown()

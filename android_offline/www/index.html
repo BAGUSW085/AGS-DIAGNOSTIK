@@ -104,7 +104,7 @@
       <div class="agos-v3-rail-footer">
         <div class="agos-v3-status-box" role="status" aria-live="polite">
           <div class="font-bold" style="color:var(--agos-text);" id="server-status-text">Memeriksa penyimpanan lokal…</div>
-          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);">v4.0.0-m1.2 · JB420 Engine</div>
+          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);">v4.0.0-m1.2.1 · JB420 Engine</div>
         </div>
       </div>
     </nav>
@@ -144,7 +144,7 @@
               <span class="px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-500/50 font-mono text-xs font-bold">P0101</span> Sensor MAF (5-Pin)
             </button>
             <button type="button" onclick="loadSample('GV04')" class="shrink-0 px-3 py-2 rounded-md bg-[#080c13] hover:bg-brand-600 text-xs font-semibold text-slate-100 hover:text-white transition border border-slate-700 hover:border-brand-400 flex items-center gap-2 whitespace-nowrap">
-              <span class="px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-500/50 font-mono text-xs font-bold">P0030</span> A/F Heater (4-Pin 2x2)
+              <span class="px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-500/50 font-mono text-xs font-bold">P0030</span> <span class="text-left">Pemanas A/F depan<br><span id="preset-c36" class="text-cyan-300">C36</span></span>
             </button>
             <button type="button" onclick="loadSample('GV05')" class="shrink-0 px-3 py-2 rounded-md bg-[#080c13] hover:bg-brand-600 text-xs font-semibold text-slate-100 hover:text-white transition border border-slate-700 hover:border-brand-400 flex items-center gap-2 whitespace-nowrap">
               <span class="px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-500/50 font-mono text-xs font-bold">P0116</span> Sensor ECT (2-Pin)
@@ -785,7 +785,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-800 pb-2.5">
               <div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <span id="sim-wire-count-badge" class="px-2 py-0.5 rounded text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/40 font-mono">SOKET 4-PIN (4 KABEL)</span>
+                  <span id="sim-wire-count-badge" class="px-2 py-0.5 rounded text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/40 font-mono">Rujukan soket</span>
                   <span id="sim-manual-source-badge" class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 font-mono">REF. BUKU MANUAL</span>
                   <h4 class="font-bold text-xs sm:text-sm text-white flex items-center gap-1.5">
                     <i class="fa-solid fa-diagram-project text-cyan-400"></i>
@@ -1250,14 +1250,14 @@
           <div class="relative w-full lg:w-80 shrink-0">
             <label for="jb420-atlas-search" class="sr-only">Cari kode DTC atau komponen wiring engine JB420</label>
             <i class="fa-solid fa-magnifying-glass text-cyan-300 absolute left-3 top-1/2 -translate-y-1/2 text-xs" aria-hidden="true"></i>
-            <input type="text" id="jb420-atlas-search" oninput="filterJb420Atlas()" placeholder="Cari DTC/Komponen (P0302, P0101, P0030, P1623, Koil, Sekring)..." class="w-full bg-[#080c13] border border-slate-700 focus:border-brand-400 rounded-md pl-8 pr-3 py-2 text-xs text-white placeholder-slate-400">
+            <input type="search" id="jb420-atlas-search" autocomplete="off" aria-controls="jb420-module-select jb420-stage-host" oninput="filterJb420Atlas()" placeholder="Cari DTC/Komponen (P0302, P0101, P0030, P1623, Koil, Sekring)..." class="w-full bg-[#080c13] border border-slate-700 focus:border-brand-400 rounded-md pl-8 pr-3 py-2 text-xs text-white placeholder-slate-400">
           </div>
         </div>
 
         <!-- Dropdown Cepat (Mobile-friendly) + Scrollable Module Cards -->
         <div class="space-y-2">
-          <select id="jb420-module-select" onchange="selectJb420Module(this.value)" class="w-full bg-slate-950 border border-cyan-500/40 rounded-md px-3 py-2 text-xs font-bold text-white focus:border-amber-400"></select>
-          <div id="jb420-module-pills" class="flex items-stretch gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+          <select id="jb420-module-select" aria-label="Modul Atlas" onchange="selectJb420Module(this.value)" class="w-full bg-slate-950 border border-cyan-500/40 rounded-md px-3 py-2 text-xs font-bold text-white focus:border-amber-400"></select>
+          <div id="jb420-module-pills" aria-live="polite" class="flex items-stretch gap-2 overflow-x-auto no-scrollbar pb-1"></div>
         </div>
 
         <!-- ACTIVE DARK COCKPIT STAGE (Sakelar 2-Mode: Alur Interaktif | Foto Asli OEM + Kartu Jalur Kabel) -->
@@ -1897,7 +1897,7 @@
   <footer class="border-t border-slate-700 bg-[#111827] text-slate-400 text-xs py-3 px-4 mb-16 lg:mb-0">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
       <div>
-        <strong class="text-slate-100">AGOS Smart Diagnostik v4.0.0-m1.2</strong> · Instrumen 3 Pilar: Diagnosa Cepat, Kasus Mirip (CBR), dan Wiring Asli OEM (50 Foto HD)
+        <strong class="text-slate-100">AGOS Smart Diagnostik v4.0.0-m1.2.1</strong> · Instrumen 3 Pilar: Diagnosa Cepat, Kasus Mirip (CBR), dan Wiring Asli OEM (50 Foto HD)
       </div>
       <div class="flex items-center gap-3">
         <button type="button" onclick="switchTab('manuals')" class="text-amber-300 hover:text-amber-200 font-semibold py-1">Wiring &amp; DTC OEM</button>
@@ -2054,7 +2054,7 @@
         <div id="fs-jb420-photo-title" class="text-xs sm:text-sm font-extrabold text-white truncate">Foto Wiring Asli OEM JB420</div>
         <div id="fs-jb420-photo-source" class="text-xs text-slate-400 truncate">Sumber Resmi Buku Manual Suzuki Grand Vitara JB420</div>
       </div>
-      <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+      <div class="jb420-photo-actions flex flex-wrap items-center gap-1.5 shrink-0">
         <div class="inline-flex rounded-md border border-slate-700 overflow-hidden text-xs font-bold">
           <button type="button" onclick="setJb420PhotoTheme('paper')" class="px-3 py-2 bg-[#080c13] hover:bg-amber-400 hover:text-slate-950 text-amber-300 transition inline-flex items-center gap-1"><i class="fa-solid fa-sun" aria-hidden="true"></i><span>Asli</span></button>
           <button type="button" onclick="setJb420PhotoTheme('blueprint')" class="px-3 py-2 bg-[#080c13] hover:bg-brand-600 text-cyan-300 hover:text-white transition inline-flex items-center gap-1"><i class="fa-solid fa-moon" aria-hidden="true"></i><span>Blueprint</span></button>
@@ -2062,11 +2062,11 @@
         <button type="button" onclick="zoomJb420Fullscreen(-0.25)" aria-label="Perkecil foto wiring" class="w-10 h-10 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold">−</button>
         <span id="fs-jb420-zoom-label" class="font-mono text-xs text-cyan-300 min-w-[44px] text-center">100%</span>
         <button type="button" onclick="zoomJb420Fullscreen(0.25)" aria-label="Perbesar foto wiring" class="w-10 h-10 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold">+</button>
-        <button type="button" onclick="closeJb420PhotoFullscreen()" aria-label="Tutup pratinjau foto wiring" class="px-3.5 h-10 rounded-md bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold inline-flex items-center gap-1.5"><i class="fa-solid fa-xmark" aria-hidden="true"></i><span>Tutup</span></button>
+        <button type="button" onclick="closeJb420PhotoFullscreen()" aria-label="Tutup pratinjau foto wiring" class="jb420-close px-3.5 h-10 rounded-md bg-rose-700 hover:bg-rose-600 text-white text-xs font-bold inline-flex items-center gap-1.5"><i class="fa-solid fa-xmark" aria-hidden="true"></i><span>Tutup</span></button>
       </div>
     </div>
     <div id="fs-jb420-photo-wrap" class="flex-1 overflow-auto p-3 sm:p-5 bg-white transition-colors touch-pan-x touch-pan-y">
-      <img id="fs-jb420-photo-img" src="" width="1200" height="800" alt="Foto Wiring Asli OEM" class="mx-auto block rounded-md" style="width: 100%; max-width: none;" />
+      <img id="fs-jb420-photo-img" width="1200" height="800" alt="Foto Wiring Asli OEM" class="mx-auto block rounded-md h-auto" style="width: 100%; max-width: none;" />
     </div>
   </div>
 
@@ -2117,7 +2117,7 @@
       <div class="flex items-center justify-between gap-2 pb-2.5" style="border-bottom:1px solid var(--agos-border);">
         <div>
           <h2 id="settings-modal-title" class="text-base font-extrabold m-0" style="color:var(--agos-text);">Pengaturan AGOS</h2>
-          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);" id="settings-status-text">v4.0.0-m1.2 · JB420 Engine · Memeriksa penyimpanan…</div>
+          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);" id="settings-status-text">v4.0.0-m1.2.1 · JB420 Engine · Memeriksa penyimpanan…</div>
         </div>
         <button type="button" onclick="closeSettingsModal()" class="agos-v3-opt-btn" aria-label="Tutup Pengaturan">Tutup</button>
       </div>
@@ -2154,7 +2154,7 @@
       <div class="p-3 rounded space-y-2" style="background:var(--agos-inset);border:1px solid var(--agos-border);">
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-bold" style="color:var(--agos-text);">Pembaruan Web &amp; APK</span>
-          <span class="font-mono text-xs font-bold" style="color:var(--agos-accent-text);">v4.0.0-m1.2</span>
+          <span class="font-mono text-xs font-bold" style="color:var(--agos-accent-text);">v4.0.0-m1.2.1</span>
         </div>
         <p class="text-xs m-0 leading-relaxed" style="color:var(--agos-muted);">
           Pembaruan ditarik otomatis dari web online lalu disimpan untuk kerja offline. Data kasus lokal bengkel tidak ikut terhapus.
@@ -2620,12 +2620,12 @@
     }
 
     async function openWiringFromDiagnosis() {
-      const dtcVal = document.getElementById('input-dtc').value.trim();
+      const dtcVal = activeResultDtcCode || document.getElementById('input-dtc').value.trim();
       const brandVal = document.getElementById('input-brand').value.trim();
       const modelVal = document.getElementById('input-model').value.trim();
       const appInfo = lastDiagnosticData && lastDiagnosticData.vehicle_applicability;
       if (typeof window.openJb420AtlasByDtc === 'function') {
-        window.openJb420AtlasByDtc(dtcVal, 'flow');
+        window.openJb420AtlasByDtc(dtcVal, 'photo');
       } else {
         switchTab('manuals');
       }
@@ -3909,6 +3909,12 @@
     }
 
     // PRESET UJI ENGINE & IMMOBILIZER SUZUKI GRAND VITARA JB420 (J20A)
+    // Satu rujukan untuk tombol, gejala contoh, dan gambar soket P0030.
+    const presetC36 = JB420Ref.entry('P0030')?.connector;
+    const presetC36Label = JB420Ref.valid(presetC36)
+      ? `${presetC36.connector_code.split('·')[0].trim()} · ${presetC36.pin_count} posisi (${presetC36.layout.replace('x','×')}) · ${JB420Ref.paths(presetC36).length} jalur`
+      : 'Rujukan soket belum tersedia';
+    document.getElementById('preset-c36').textContent = presetC36Label;
     const SAMPLE_CASES = {
       'GV01': {
         brand: 'Suzuki', model: 'Grand Vitara JB420', year: 2008, engine: 'J20A', km: 98000,
@@ -3934,7 +3940,7 @@
       'GV04': {
         brand: 'Suzuki', model: 'Grand Vitara JB420', year: 2010, engine: 'J20A', km: 122000,
         complaint: 'Check engine menyala saat mesin baru dihidupkan pagi hari',
-        symptom: 'Sirkuit pemanas A/F Sensor-1 depan (4-Pin 2x2) terdeteksi bermasalah',
+        symptom: `Terdeteksi gangguan sirkuit pemanas A/F depan. ${presetC36Label}.`,
         dtc: 'P0030', stft: 6, ltft: 4, rpm: 780, o2: 0.35, map: 36, maf: 2.7, ect: 88,
         system_filter: 'Emisi'
       },
@@ -4223,7 +4229,7 @@
       const multiQuickWiringHtml = parsed.dtcList.length > 1
         ? `<div class="flex flex-wrap items-center gap-1.5 pt-1">
              <span class="text-xs text-slate-400">Wiring per kode:</span>
-             ${parsed.dtcList.map(c => `<button type="button" onclick="closeGlobalSearchTray(); if(typeof openJb420AtlasByDtc==='function'){openJb420AtlasByDtc('${esc(c)}','flow');}else{openInteractiveWiringViewer('${esc(c)}','${esc(parsed.engKey)}','${esc(caseParam)}');}" class="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-mono text-xs font-bold">${esc(c)}</button>`).join('')}
+             ${parsed.dtcList.map(c => `<button type="button" onclick="closeGlobalSearchTray(); if(typeof openJb420AtlasByDtc==='function'){openJb420AtlasByDtc('${esc(c)}','photo');}else{openInteractiveWiringViewer('${esc(c)}','${esc(parsed.engKey)}','${esc(caseParam)}');}" class="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-mono text-xs font-bold">${esc(c)}</button>`).join('')}
            </div>`
         : '';
 
@@ -4247,7 +4253,7 @@
             <button type="button" onclick="applyExpressSearchToForm(true, 'standar')" class="px-3 py-2 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
               <i class="fa-solid fa-plug" aria-hidden="true"></i> Pinout &amp; Nilai Ukur
             </button>
-            <button type="button" onclick="closeGlobalSearchTray(); if(typeof openJb420AtlasByDtc==='function'){openJb420AtlasByDtc('${esc(parsed.dtc || parsed.q)}','flow');}else{openInteractiveWiringViewer('${esc(parsed.dtc)}','${esc(parsed.engKey)}','${esc(caseParam)}');}" class="px-3 py-2 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
+            <button type="button" data-atlas-query="${esc(parsed.dtcList.length > 1 ? parsed.dtcJoined : parsed.dtc || parsed.q)}" onclick="closeGlobalSearchTray(); if(typeof openJb420AtlasByDtc==='function'){openJb420AtlasByDtc(this.dataset.atlasQuery,'photo');}else{openInteractiveWiringViewer('${esc(parsed.dtc)}','${esc(parsed.engKey)}','${esc(caseParam)}');}" class="px-3 py-2 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
               <i class="fa-solid fa-diagram-project" aria-hidden="true"></i> Foto &amp; Wiring OEM
             </button>
           </div>
@@ -8280,7 +8286,7 @@
         map_3w: { header: 'SOKET SENSOR MAP C12', title: 'SENSOR MAP', sub: `${wires.length} Kabel (${engCode || vehicleTag})` },
         ect_2w: { header: 'SOKET SENSOR ECT C09', title: 'SENSOR ECT', sub: `${wires.length} Kabel (${engCode || vehicleTag})` },
         etc_6w: { header: 'SOKET THROTTLE ETC C11', title: 'THROTTLE ETC', sub: `${wires.length} Jalur (${engCode || vehicleTag})` },
-        af_4w: { header: 'SOKET A/F SENSOR-1 (4-PIN)', title: 'A/F SENSOR-1', sub: `${wires.length} Jalur (${engCode || vehicleTag})` },
+        af_4w: { header: 'SOKET A/F SENSOR-1', title: 'A/F SENSOR-1', sub: `${wires.length} Jalur (${engCode || vehicleTag})` },
         o2_4w: { header: 'SOKET HO2S-2 C15 (4-PIN)', title: 'HO2S-2 C15', sub: `${wires.length} Jalur (${engCode || vehicleTag})` },
         ckp_3w: { header: 'SOKET SENSOR CKP C20 (3-PIN)', title: 'CKP C20', sub: `${wires.length} Kabel (${engCode || vehicleTag})` },
         cmp_3w: { header: 'SOKET SENSOR CMP C08 (3-PIN)', title: 'CMP C08', sub: `${wires.length} Kabel (${engCode || vehicleTag})` },
@@ -8427,30 +8433,13 @@
     }
 
     function openDiagInlineOemPhotoFullscreen() {
-      const adv = window.__lastActiveDiagAdvice || {};
-      if (!adv.oem_wiring_image) {
-        openActiveDiagOemPhoto();
-        return;
-      }
-      const modal = document.getElementById('modal-jb420-photo-fullscreen');
-      const img = document.getElementById('fs-jb420-photo-img');
-      const title = document.getElementById('fs-jb420-photo-title');
-      const src = document.getElementById('fs-jb420-photo-source');
-      const wrap = document.getElementById('fs-jb420-photo-wrap');
-      const lbl = document.getElementById('fs-jb420-zoom-label');
-      if (img) {
-        img.src = resolveOemImgUrl(adv.oem_wiring_image);
-        img.style.width = '100%';
-        img.style.filter = 'none';
-      }
-      if (wrap) {
-        wrap.classList.remove('bg-[#071124]');
-        wrap.classList.add('bg-white');
-      }
-      if (title) title.textContent = adv.wiring_cross_ref_note || adv.diagnosis_title || 'Foto Diagram Wiring Asli OEM';
-      if (src) src.textContent = `Sumber Resmi: Buku Manual Suzuki Grand Vitara JB420 · ${adv.manual_page_ref || adv.manual_book_section || ''}`;
-      if (lbl) lbl.textContent = '100%';
-      if (modal) modal.classList.remove('hidden');
+      const adv = window.__lastActiveDiagAdvice;
+      if (!adv?.oem_wiring_image) return openActiveDiagOemPhoto();
+      window.openJb420PhotoFullscreen({
+        img: adv.oem_wiring_image,
+        label: [adv.primary_dtc_code, adv.wiring_cross_ref_note || adv.diagnosis_title].filter(Boolean).join(' · '),
+        source: adv.manual_page_ref || adv.manual_book_section
+      });
     }
 
     function buildCircuitFromVerifiedConnector(advice, appInfo, baseKey) {
@@ -8638,20 +8627,8 @@
     }
 
     function openActiveDiagOemPhoto() {
-      const adv = window.__lastActiveDiagAdvice || {};
-      const inputDtc = (document.getElementById('input-dtc')?.value || '').trim();
-      if (adv.atlas_module_id && typeof selectJb420Module === 'function') {
-        switchTab('manuals');
-        selectJb420Module(adv.atlas_module_id, 'photo', Number(adv.atlas_photo_index || 0));
-        const el = document.getElementById('jb420-cockpit-atlas');
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return;
-      }
-      if (typeof openJb420AtlasByDtc === 'function') {
-        openJb420AtlasByDtc(inputDtc || adv.diagnosis_title || 'A-5', 'photo');
-      } else {
-        switchTab('manuals');
-      }
+      const code = window.__lastActiveDiagAdvice?.primary_dtc_code || activeResultDtcCode;
+      openJb420AtlasByDtc(code || document.getElementById('input-dtc')?.value, 'photo');
     }
 
     function renderPinTable(rows, selectable) {

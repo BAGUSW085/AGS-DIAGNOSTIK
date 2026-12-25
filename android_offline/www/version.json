@@ -1,6 +1,6 @@
 {
-  "version": "4.0.0-m1.2",
+  "version": "4.0.0-m1.2.1",
   "build": "2026-12-25",
-  "cache_name": "agos-pwa-v4.0.0-m1.2",
-  "notes": "Tahap 1 • Kesesuaian diagram JB420, pemisahan rongga dan jalur, pengaman acuan ukur, reset SOP."
+  "cache_name": "agos-pwa-v4.0.0-m1.2.1",
+  "notes": "Koreksi pencarian Atlas per DTC, tampilan foto layar penuh dan preset P0030."
 }

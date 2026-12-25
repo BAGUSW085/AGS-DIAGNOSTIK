@@ -67,21 +67,15 @@
     $('bk-filter').value=selection;
     search();
   }
-  function openAtlas(photo){
-    // Filter PDF menyembunyikan atlas. Bersihkan juga filter modul lama
-    // agar pemilih modul tidak mengganti gambar yang diminta.
-    $('bk-reset').click();
-    $('jb420-atlas-search').value='';
-    switchTab('manuals');
-    if(photo)window.selectJb420Module(photo.module,'photo',photo.index);
-    else window.filterJb420Atlas();
-    const atlas=$('jb420-cockpit-atlas');
-    atlas.setAttribute('tabindex','-1');
-    atlas.focus({preventScroll:true});
-    atlas.scrollIntoView({block:'start'});
-  }
+  // Buka rujukan yang sama dengan Diagnosa dan kolom pencarian Atlas.
   const atlasBtn = $('bk-atlas');
-  if (atlasBtn) atlasBtn.onclick = () => openAtlas();
+  if (atlasBtn) atlasBtn.onclick = () => {
+    const q = $('bk-q').value.trim();
+    if (q) return window.openJb420AtlasByDtc(q, 'photo');
+    $('bk-reset').click();
+    $('jb420-cockpit-atlas').scrollIntoView({block:'start'});
+    $('jb420-atlas-search').focus({preventScroll:true});
+  };
   function showReference(code){
     const ref = code && !selection && window.AgosScope && typeof window.AgosScope.catalogReference === 'function'
       ? window.AgosScope.catalogReference(code, vehicle)
@@ -93,9 +87,9 @@
     if(!ref)return;
     $('bk-source').textContent='Indeks bawaan · '+ref.source;
     $('bk-location').textContent=ref.outOfScope ? ref.location : (code+' · '+ref.location);
-    if(!ref.outOfScope && ref.photo && typeof window.selectJb420Module==='function'){
+    if(!ref.outOfScope && ref.photo && typeof window.openJb420AtlasByDtc==='function'){
       button.textContent='Buka wiring '+code;
-      button.onclick=()=>openAtlas(ref.photo);
+      button.onclick=()=>window.openJb420AtlasByDtc(code,'photo');
       button.hidden=false;
     }
   }

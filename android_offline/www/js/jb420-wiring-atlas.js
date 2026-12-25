@@ -60,7 +60,6 @@
       badge: 'A-3 · PENGAPIAN',
       title: 'Sistem Pengapian 4× Koil COP (Silinder #1–#4)',
       subtitle: 'ECM C37-21/20/19/18 → Koil C40, C41, C42, C43 + Noise Filter C47',
-      dtcs: ['P0300', 'P0301', 'P0302', 'P0303', 'P0304'],
       isNonWiring: false,
       safetyGuard: 'ohm',
       photos: [
@@ -87,7 +86,7 @@
       badge: '1A-217 · POWER ECM',
       title: 'Power Supply Utama, Main Relay & Ground ECM',
       subtitle: 'Aki → Box Sikring No.2 (FI) → Main Relay → E23-1/16/29/60 & C37-15/29/48',
-      dtcs: ['P1510', 'P0601', 'P0602', 'P0607', 'Non-DTC'],
+      keywords: ['Non-DTC'],
       isNonWiring: false,
       safetyGuard: 'ohm',
       photos: [
@@ -113,7 +112,6 @@
       badge: '1A-115 · CKP',
       title: 'Sensor CKP (Crankshaft Position Sensor — 3-Pin C20)',
       subtitle: 'Konektor C20 3-Pin J20A: Pin 1 Shield (BLK), Pin 2 CKP− (PNK C37-36), Pin 3 CKP+ (BLU C37-51)',
-      dtcs: ['P0335', 'P0336'],
       isNonWiring: false,
       safetyGuard: 'ohm',
       photos: [
@@ -137,7 +135,6 @@
       badge: '1A-117 · CMP',
       title: 'Sensor CMP (Camshaft Position Sensor)',
       subtitle: 'Sensor Hall-Effect 3-Pin (+12V Main Relay, Sinyal C37-52, Ground)',
-      dtcs: ['P0340', 'P0341'],
       isNonWiring: false,
       safetyGuard: 'ohm',
       photos: [
@@ -161,7 +158,6 @@
       badge: '1A-62 · MAF & IAT',
       title: 'Sensor MAF (Mass Air Flow) & IAT (Suhu Udara)',
       subtitle: 'Soket 5-Pin Terpadu C13 · MAF C37-26/27 & IAT C37-25/57',
-      dtcs: ['P0101', 'P0102', 'P0103', 'P0111', 'P0112', 'P0113'],
       isNonWiring: false,
       safetyGuard: 'ohm',
       photos: [
@@ -187,7 +183,6 @@
       badge: '1A-68 · MAP',
       title: 'Sensor MAP (Manifold Absolute Pressure)',
       subtitle: 'Sensor 3-Pin C12: Vref +5V (C37-14), Sinyal Vakum (C37-55), Ground (C37-57)',
-      dtcs: ['P0106', 'P0107', 'P0108', 'P2227', 'P2228', 'P2229'],
       isNonWiring: false,
       safetyGuard: 'ohm',
       photos: [
@@ -210,7 +205,6 @@
       badge: '1A-81 · ECT',
       title: 'Sensor ECT (Engine Coolant Temperature)',
       subtitle: 'Thermistor NTC 2-Pin C09 · Sinyal C37-24 (PPL/YEL) & Massa Bersama C37-57 (GRY/GRN)',
-      dtcs: ['P0116', 'P0117', 'P0118', 'B1561'],
       isNonWiring: false,
       safetyGuard: 'ohm',
       photos: [
@@ -232,7 +226,6 @@
       badge: '1A-54 · A/F & O2',
       title: 'Sensor A/F Depan (C36) & HO2S-2 Belakang (4-Pin C15)',
       subtitle: 'C36 (8 posisi • 6 jalur, 9A-43) & Sensor-2 Belakang C15 (C37-47/11/57)',
-      dtcs: ['P0030', 'P0031', 'P0032', 'P0037', 'P0038', 'P0131', 'P0132', 'P0133', 'P0134', 'P0137', 'P0138', 'P0140'],
       isNonWiring: false,
       safetyGuard: 'ohm',
       photos: [
@@ -260,7 +253,6 @@
       badge: '1A-88 · ETC & APP',
       title: 'Throttle Body Elektronik (ETC/TPS) & Pedal Gas (APP)',
       subtitle: 'TPS Main/Sub (C37-44/53) + Motor Actuator (C37-40/41) + Pedal APP (E23)',
-      dtcs: ['P0122', 'P0123', 'P0222', 'P0223', 'P2101', 'P2102', 'P2103', 'P2119', 'P2122', 'P2123', 'P2127', 'P2128', 'P2135', 'P2138'],
       isNonWiring: false,
       safetyGuard: 'ohm',
       photos: [
@@ -286,7 +278,7 @@
       badge: '1A-220 · NON-DTC',
       title: 'Sirkuit 4× Injektor Bahan Bakar (Prosedur Non-DTC)',
       subtitle: 'Main Relay (+12V) → 4× Injektor → Driver ECM C37 (Urutan 1-3-4-2)',
-      dtcs: ['Non-DTC', 'P0300', 'P0301', 'P0302', 'P0303', 'P0304'],
+      keywords: ['Non-DTC'],
       isNonWiring: false,
       safetyGuard: 'ohm',
       photos: [
@@ -309,7 +301,7 @@
       badge: '1A-222 · FUEL PUMP',
       title: 'Pompa Bensin (Fuel Pump), Relay & Fuel Level Sensor',
       subtitle: 'ECM Kontrol Relay Fuel Pump → Motor Pompa Tangki (Harness L/R)',
-      dtcs: ['Non-DTC', 'P0462', 'P0463'],
+      keywords: ['Non-DTC'],
       isNonWiring: false,
       safetyGuard: 'ohm',
       photos: [
@@ -333,7 +325,6 @@
       badge: 'A-4 · COOLING FAN',
       title: 'Sistem Kipas Radiator (Putaran Rendah & Tinggi)',
       subtitle: 'ECM E23-46/47/48 → Relay Fan #1, #2, #3 (Sekring 30A RAD FAN)',
-      dtcs: ['P0480'],
       isNonWiring: false,
       safetyGuard: 'ohm',
       photos: [
@@ -357,7 +348,6 @@
       badge: 'A-1 · STARTER',
       title: 'Sistem Starter & Relay Cranking (A/T & M/T)',
       subtitle: 'Kunci Kontak ST → Sekring ST → Starter Relay → Range Switch A/T → Starter',
-      dtcs: ['P0616', 'P0617'],
       isNonWiring: false,
       safetyGuard: 'ohm',
       photos: [
@@ -379,7 +369,6 @@
       badge: 'A-2 · PENGISIAN',
       title: 'Sistem Pengisian (Alternator) & Electric Load Sensor',
       subtitle: 'Generator Control (P0620/P0625/P0626) & ELD Sensor (P1501/P1502)',
-      dtcs: ['P0620', 'P0625', 'P0626', 'P1501', 'P1502'],
       isNonWiring: false,
       safetyGuard: 'ohm',
       photos: [
@@ -402,7 +391,6 @@
       badge: '1A-113 · KNOCK',
       title: 'Knock Sensor (Sensor Detonasi / Ngelitik — 1-Pin C26)',
       subtitle: 'Sensor Piezoelektrik 1-Pin C26 (WHT C37-56) + Massa Langsung Bodi Baut Blok Mesin',
-      dtcs: ['P0327', 'P0328'],
       isNonWiring: false,
       safetyGuard: 'ohm',
       photos: [
@@ -423,7 +411,6 @@
       badge: '1A-120 · EMISI & IMTV',
       title: 'Katup EGR, EVAP Purge Valve & IMTV (Intake Tuning)',
       subtitle: 'Kontrol Emisi Gas Buang (P0401–P0403), Uap Tangki (P0443) & IMTV (P0660)',
-      dtcs: ['P0401', 'P0402', 'P0403', 'P0443', 'P0660'],
       isNonWiring: false,
       safetyGuard: 'ohm',
       photos: [
@@ -447,7 +434,6 @@
       badge: '1A-137 · VSS / REM / AC',
       title: 'Sensor Kecepatan (VSS), Switch Rem & Tekanan A/C',
       subtitle: 'Sinyal Pendukung Idle & Cut-Off ECM (P0500, P0504, P0532/P0533)',
-      dtcs: ['P0500', 'P0504', 'P0532', 'P0533'],
       isNonWiring: false,
       safetyGuard: 'ohm',
       photos: [
@@ -471,7 +457,6 @@
       badge: '1A-159 · CAN BUS',
       title: 'Jaringan Komunikasi CAN Bus (ECM ↔ TCM ↔ ABS ↔ BCM)',
       subtitle: 'Kabel Pilin CAN-High (RED/WHT) & CAN-Low (WHT/BLU) · Terminasi 60 Ω',
-      dtcs: ['P1674', 'P1676', 'P1678', 'P1685', 'P1603'],
       isNonWiring: false,
       safetyGuard: 'ohm',
       photos: [
@@ -494,7 +479,6 @@
       badge: '⚠️ NON-WIRING · P0171',
       title: 'Sistem Bahan Bakar Terlalu Kurus / Kaya (P0171 / P0172)',
       subtitle: 'Gangguan Mekanis / Vakum / Tekanan BBM — Bukan Sekadar 1 Kabel Putus!',
-      dtcs: ['P0171', 'P0172', 'P2195', 'P2196'],
       isNonWiring: true,
       nonWiringSummary: 'DTC P0171 (Terlalu Kurus) & P0172 (Terlalu Kaya) adalah gangguan kinerja sistem campuran udara-bahan bakar (Functional/System Fault), BUKAN kerusakan sirkuit kabel tunggal. Mengganti sensor O2/A-F tanpa memeriksa kebocoran vakum atau tekanan BBM adalah kesalahan paling umum di bengkel!',
       mechChecks: [
@@ -517,7 +501,6 @@
       badge: '⚠️ NON-WIRING · P0420',
       title: 'Efisiensi Catalytic Converter Rendah (P0420)',
       subtitle: 'Gangguan Fisik Katalis / Kebocoran Exhaust — Cek Mekanis Sebelum Ganti Part',
-      dtcs: ['P0420'],
       isNonWiring: true,
       nonWiringSummary: 'DTC P0420 muncul saat ECM melihat gelombang tegangan HO2S Sensor-2 (belakang katalis) ikut naik-turun cepat meniru Sensor-1 (depan). Ini bukan kabel putus, melainkan penurunan kapasitas penyimpan oksigen pada Catalytic Converter atau kebocoran knalpot.',
       mechChecks: [
@@ -540,7 +523,7 @@
       badge: 'A-5 · FULL ECM (5 LEMBAR)',
       title: 'Diagram Utuh A-5: Seluruh Sistem Kontrol Mesin & A/C',
       subtitle: 'Peta Induk 5 Halaman Penuh Konektor ECM C37 & E23 (Vol 2 Hal. 9A-43 s/d 9A-47)',
-      dtcs: ['A-5', 'C37', 'E23'],
+      keywords: ['A-5', 'C37', 'E23'],
       isNonWiring: false,
       safetyGuard: 'ohm',
       photos: [
@@ -681,7 +664,6 @@
       badge: 'A-7 · IMMOBILIZER (10 DTC)',
       title: 'Sistem Immobilizer (Modul ICM — G24 • 6 jalur pada 9A-50)',
       subtitle: 'Antena Transponder Kunci → ICM G24 ↔ ECM (P1614, P1615, P1616, P1618)',
-      dtcs: ['P1614', 'P1615', 'P1616', 'P1618', 'P1636'],
       isNonWiring: false,
       safetyGuard: 'ohm',
       photos: [
@@ -731,7 +713,7 @@
       badge: '9A-2 · KODE WARNA & SIMBOL',
       title: 'Kode Warna Kabel, Singkatan & Simbol Kelistrikan Suzuki',
       subtitle: 'Panduan Resmi Membaca Kode Warna 2-Warna (BLK/WHT, BRN/BLK) & Simbol OEM',
-      dtcs: ['9A-2', '9A-3', 'WARNA'],
+      keywords: ['9A-2', '9A-3', 'WARNA'],
       isNonWiring: false,
       safetyGuard: 'none',
       photos: [
@@ -754,7 +736,7 @@
       badge: '9A-25..30 · BOX SEKRING',
       title: 'Peta Box Sikring No.1, No.2 (Relay), No.3 (J/B) & Power Supply',
       subtitle: 'Lokasi & Nilai Ampere Seluruh Sekring Ruang Mesin & Kabin (FI, IG COIL, ABS, FAN)',
-      dtcs: ['9A-25', '9A-28', '9A-29', '9A-30', 'SEKRING'],
+      keywords: ['9A-25', '9A-28', '9A-29', '9A-30', 'SEKRING'],
       isNonWiring: false,
       safetyGuard: 'ohm',
       photos: [
@@ -780,7 +762,7 @@
       badge: '9A-24 · TITIK GROUND',
       title: 'Peta Lokasi Titik Ground (Massa) Bodi & Blok Mesin',
       subtitle: 'Lokasi Fisik Baut Ground #1 s/d #12 (Ground #5 Pengapian, Ground ECM)',
-      dtcs: ['9A-24', 'GROUND', 'MASSA'],
+      keywords: ['9A-24', 'GROUND', 'MASSA'],
       isNonWiring: false,
       safetyGuard: 'ohm',
       photos: [
@@ -800,7 +782,7 @@
       badge: '9A-13 & 9A-91 · KONEKTOR',
       title: 'Layout Konektor Ruang Mesin & Bentuk Fisik Soket (C & E)',
       subtitle: 'Peta Posisi Konektor Ruang Mesin (9A-13) & Bentuk Pinout Soket C/E (9A-91/93)',
-      dtcs: ['9A-13', '9A-91', '9A-93', 'KONEKTOR', 'SOKET'],
+      keywords: ['9A-13', '9A-91', '9A-93', 'KONEKTOR', 'SOKET'],
       isNonWiring: false,
       safetyGuard: 'none',
       photos: [
@@ -820,6 +802,12 @@
     }
   ];
 
+  // Pisahkan kata kunci navigasi (C37, A-5, SEKRING) dari kode DTC di katalog.
+  for (const mod of JB420_WIRING_ATLAS) {
+    if (window.AgosScope.isAtlasModuleActive(mod)) {
+      mod.dtcs = window.JB420Ref.atlasCodes(mod.id);
+    }
+  }
   window.JB420_WIRING_ATLAS = JB420_WIRING_ATLAS;
   window.jb420WirePalette = getWirePalette;
   window.jb420RenderWireSwatch = renderWireSwatchHtml;

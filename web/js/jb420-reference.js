@@ -4,9 +4,25 @@
 (function(global) {
   'use strict';
   const source = global.AGOS_OFFLINE_DATA?.jb420_catalog?.dtc_catalog || [];
-  const catalog = new Map(source.filter(d => /^(1A|10C)-/.test(d.section_code)).map(d => [d.code,d]));
+  const catalog = new Map(source.filter(d => global.AgosScope.isChapterActive(d.section_code)).map(d => [d.code,d]));
   const groups = new Set(['coil_4w', 'ckp_3w', 'can_g20', 'af_c36']);
-  const entry = code => catalog.get(String(code || '').toUpperCase());
+  const entry = code => catalog.get(String(code || '').trim().toUpperCase());
+
+  // Satu kode aktif memiliki tepat satu modul dan halaman rujukan. Jika
+  // daftar foto diurutkan ulang, jangan menggantinya dengan halaman pertama.
+  function atlasCodes(id) {
+    return Array.from(catalog.values()).filter(d => d.atlas_module_id === id).map(d => d.code);
+  }
+  function atlasTarget(code) {
+    const d = entry(code);
+    if (!d || !global.AgosScope.isChapterActive(d.section_code)) return null;
+    const module = global.JB420_WIRING_ATLAS?.find(m => m.id === d.atlas_module_id);
+    if (!global.AgosScope.isAtlasModuleActive(module)) return null;
+    const index = d.atlas_photo_index;
+    if (!Number.isInteger(index) || index < 0 || !d.oem_wiring_image ||
+        module.photos?.[index]?.img !== d.oem_wiring_image) return null;
+    return {entry: d, module, index};
+  }
   function valid(c) {
     if (!c || !Array.isArray(c.pins)) return false;
     const n=c.pin_count, layout=/^([12])x([1-8])$/.exec(c.layout);
@@ -43,6 +59,7 @@
     }
     Object.assign(out,{primary_dtc_code:d.code,active_pack_id:'suzuki_jb420_builtin',
       section_code:d.section_code,sim_circuit_key:d.sim_circuit_key,manual_page_ref:d.manual_page_ref,
+      wiring_cross_ref_note:d.wiring_cross_ref_note,wiring_ref_id:d.wiring_ref_id,shared_with_dtcs:d.shared_with_dtcs,
       oem_wiring_image:d.oem_wiring_image,atlas_module_id:d.atlas_module_id,atlas_photo_index:d.atlas_photo_index,
       connector:valid(d.connector)?d.connector:null,
       wiring_pinout:d.section_code.startsWith('10C-') ? global.AgosScope.getIcmG24Pinouts() : pinRows(d.connector)
@@ -111,5 +128,5 @@
       manualSourceVerified:false, needsPhysicalConfirm:true, isCoilCircuit:isCoil,
       coilArchKey:isCoil?'suzuki_jb420_builtin':null,coilCyl:cyl,wires,steps};
   }
-  global.JB420Ref={entry,valid,paths,pinRows,reference,advise,apply,requiresReference:key=>groups.has(key)};
+  global.JB420Ref={entry,atlasCodes,atlasTarget,valid,paths,pinRows,reference,advise,apply,requiresReference:key=>groups.has(key)};
 })(window);

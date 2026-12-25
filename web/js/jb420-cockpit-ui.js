@@ -22,6 +22,7 @@
   let activeModuleId = 'gv_ign_coil';
   let activeVisualMode = 'flow'; // 'flow' | 'photo'
   let activePhotoIdx = 0;
+  let activeDtc = null;
   let activeStageIdx = -1; // -1 = Semua jalur aktif serentak (Unified); >=0 = Sorot jalur terpilih
   let simRunMode = 'live'; // 'igon' | 'live' | 'fault'
   let simSliderVal = 35; // 0..100 slider kontekstual (Gas/RPM, Suhu, Beban, Kecepatan)
@@ -50,15 +51,11 @@
 
   function getAtlas() {
     const raw = Array.isArray(window.JB420_WIRING_ATLAS) ? window.JB420_WIRING_ATLAS : [];
-    if (window.AgosScope && typeof window.AgosScope.isAtlasModuleActive === 'function') {
-      return raw.filter(m => window.AgosScope.isAtlasModuleActive(m));
-    }
-    return raw;
+    return raw.filter(m => window.AgosScope?.isAtlasModuleActive(m));
   }
 
   function getActiveModule() {
-    const atlas = getAtlas();
-    return atlas.find(m => m.id === activeModuleId) || atlas[0] || null;
+    return getAtlas().find(m => m.id === activeModuleId) || null;
   }
 
   function wrapLines(txt, maxLen, maxLines = 2) {
@@ -870,16 +867,15 @@
     });
   }
 
-  function getFilteredModules() {
+  function matchComponents(q) {
     const atlas = getAtlas();
-    const q = (document.getElementById('jb420-atlas-search')?.value || '').trim().toLowerCase();
     if (!q) {
       return atlas.filter(m => activeCategory === 'all' || m.category === activeCategory);
     }
-    const tokens = q.split(/\s+/).filter(Boolean);
+    const tokens = q.toLowerCase().split(/\s+/).filter(Boolean);
     const scored = [];
     for (const m of atlas) {
-      const dtcsLow = (m.dtcs || []).map(d => String(d).toLowerCase());
+      const dtcsLow = [...m.dtcs, ...(m.keywords || [])].map(d => d.toLowerCase());
       const badgeLow = String(m.badge || '').toLowerCase();
       const titleLow = String(m.title || '').toLowerCase();
       const subLow = String(m.subtitle || '').toLowerCase();
@@ -902,32 +898,41 @@
     return scored.map(x => x.m);
   }
 
-  function renderModuleSelector() {
+  function moduleCodes(mod, limit) {
+    return (mod.dtcs.length ? mod.dtcs : mod.keywords || []).slice(0, limit).join(', ');
+  }
+
+  function renderModuleSelector(items, message, choices = []) {
     const listEl = document.getElementById('jb420-module-pills');
     const selEl = document.getElementById('jb420-module-select');
-    const items = getFilteredModules();
-
-    if (items.length && !items.some(m => m.id === activeModuleId)) {
-      activeModuleId = items[0].id;
-      activePhotoIdx = 0;
-      activeStageIdx = -1;
-      faultStageIdx = 0;
-    }
-
     if (selEl) {
+      selEl.disabled = !items.length;
       selEl.innerHTML = items.map(m =>
-        `<option value="${_esc(m.id)}" ${m.id === activeModuleId ? 'selected' : ''}>[${_esc(m.badge)}] ${_esc(m.title)} (${_esc((m.dtcs || []).slice(0, 3).join(', '))})</option>`
-      ).join('') || '<option value="">Tidak ditemukan modul cocok...</option>';
+        `<option value="${_esc(m.id)}" ${m.id === activeModuleId ? 'selected' : ''}>${activeDtc ? _esc(activeDtc.code + ' · ' + activeDtc.section_code + ' · ' + activeDtc.description_id) : _esc('[' + m.badge + '] ' + m.title + ' (' + moduleCodes(m,3) + ')')}</option>`
+      ).join('') || '<option value="">Belum ada modul terpilih</option>';
     }
 
     if (listEl) {
+      listEl.hidden = !!activeDtc;
+      if (activeDtc) {
+        listEl.replaceChildren();
+        return;
+      }
+      listEl.scrollLeft = 0;
       if (!items.length) {
-        listEl.innerHTML = '<div class="text-xs text-slate-400 py-2">Tidak ada sirkuit JB420 yang cocok dengan kata kunci pencarian.</div>';
+        listEl.innerHTML = `<div class="space-y-2">
+          <p class="text-sm text-amber-300 py-2">${_esc(message || 'Komponen tidak ditemukan. Coba nama lain atau kode DTC lengkap.')}</p>
+          <div class="flex flex-wrap gap-2">${choices.map(code =>
+            `<button type="button" data-atlas-code="${_esc(code)}" class="text-xs font-bold bg-slate-800 text-cyan-300 rounded-md px-3 py-2">${_esc(code)}</button>`
+          ).join('')}</div></div>`;
+        for (const btn of listEl.querySelectorAll('[data-atlas-code]')) {
+          btn.onclick = () => window.openJb420AtlasByDtc(btn.dataset.atlasCode, 'photo');
+        }
         return;
       }
       listEl.innerHTML = items.map(m => {
         const isAct = m.id === activeModuleId;
-        const dtcShort = (m.dtcs || []).slice(0, 2).join(', ');
+        const dtcShort = moduleCodes(m, 2);
         const nwDot = m.isNonWiring
           ? '<span class="w-2 h-2 rounded bg-amber-400 shrink-0" title="Kasus Non-Wiring / Mekanis"></span>'
           : (m.safetyGuard === 'srs'
@@ -975,17 +980,31 @@
     }
   }
 
+  // Jaga penanda halaman tetap terlihat ketika HP diputar.
+  function alignPhotoTab() {
+    const selected = document.querySelector('#jb420-stage-host .jb420-pages [aria-pressed="true"]');
+    if (!selected) return;
+    const row = selected.parentElement;
+    const left = row.scrollLeft + selected.getBoundingClientRect().left - row.getBoundingClientRect().left;
+    row.scrollTo({left: left - Math.max(0, (row.clientWidth - selected.offsetWidth) / 2), behavior: 'instant'});
+  }
+  window.addEventListener('resize', alignPhotoTab);
+
   function renderActiveModuleStage() {
     const mod = getActiveModule();
     const host = document.getElementById('jb420-stage-host');
-    if (!mod || !host) return;
+    if (!host) return;
+    if (!mod) {
+      host.replaceChildren();
+      return;
+    }
     if(mod.id==='gv_mod_abs'){
       host.innerHTML='<div class="pilot">Informasi terminal ABS E03 ditahan karena sumber berbeda. Periksa manual asli sesuai varian sebelum pengukuran.</div>'+(mod.photos||[]).map(ph=>`<figure><img style="max-width:100%" src="${_esc(resolveImgUrl(ph.img))}"><figcaption>${_esc(ph.label)}</figcaption></figure>`).join('');
       return;
     }
 
 
-    const dtcBadges = (mod.dtcs || []).map(c =>
+    const dtcBadges = (activeDtc ? [activeDtc.code] : mod.dtcs).map(c =>
       `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/40 font-mono text-xs font-bold">${_esc(c)}</span>`
     ).join('');
 
@@ -994,7 +1013,7 @@
       ? 'bg-brand-600 text-white border-cyan-400  '
       : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-cyan-500/60 hover:text-white';
     const photoBtnCls = activeVisualMode === 'photo'
-      ? 'bg-amber-500 bg-[#111827]  to-orange-500 text-slate-950 border-amber-300  '
+      ? 'bg-amber-500 text-slate-950 border-amber-300'
       : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-amber-400/60 hover:text-white';
 
     // Safety Guardrail Banner
@@ -1163,7 +1182,7 @@
     } else {
       // MODE 2: FOTO WIRING ASLI OEM (HD WebP + Multi-Halaman + Kertas Asli / Blueprint Gelap + Zoom + Layar Penuh!)
       const photos = mod.photos || [];
-      const pIdx = Math.min(activePhotoIdx, Math.max(0, photos.length - 1));
+      const pIdx = activePhotoIdx;
       const activePhoto = photos[pIdx];
       const imgUrl = activePhoto ? resolveImgUrl(activePhoto.img) : '';
       const filterStyle = photoTheme === 'blueprint'
@@ -1172,9 +1191,9 @@
       const frameBg = photoTheme === 'blueprint' ? 'bg-[#071124]' : 'bg-white';
 
       const pageTabs = photos.length > 1
-        ? `<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        ? `<div class="jb420-pages flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
             ${photos.map((ph, i) => `
-              <button type="button" onclick="setJb420PhotoPage(${i})" class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${i === pIdx ? 'bg-amber-500 text-slate-950 border-amber-300' : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-amber-400'}">
+              <button type="button" aria-pressed="${i === pIdx}" onclick="setJb420PhotoPage(${i})" class="shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${i === pIdx ? 'bg-amber-500 text-slate-950 border-amber-300' : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-amber-400'}">
                 ${_esc(ph.label)}
               </button>
             `).join('')}
@@ -1203,11 +1222,12 @@
 
           <!-- OEM Photo Viewport (Mendukung Cubit 2 Jari Pinch-to-Zoom!) -->
           <div id="jb420-oem-photo-viewport" class="rounded-lg border-2 border-slate-700/90 ${frameBg} overflow-auto max-h-[540px] p-2 sm:p-3 transition-colors touch-pan-x touch-pan-y">
-            <img id="jb420-oem-photo-img" src="${_esc(imgUrl)}" alt="${_esc(activePhoto ? activePhoto.label : mod.title)}"
+            <img id="jb420-oem-photo-img" data-src="${_esc(imgUrl)}" alt="${_esc(activePhoto ? activePhoto.label : mod.title)}"
                  onclick="openJb420PhotoFullscreen()"
                  class="mx-auto block rounded-lg cursor-zoom-in transition-transform duration-150 origin-top-left"
                  style="width: ${Math.round(photoZoom * 100)}%; max-width: none; ${filterStyle}" />
           </div>
+          <p id="jb420-photo-missing" role="status" class="hidden text-amber-300 text-sm">Foto belum tersedia di perangkat. Sambungkan kembali, tunggu status Siap Offline, lalu buka ulang kode ini.</p>
 
           <!-- Academic Source Citation -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs text-slate-300 bg-slate-950/90 border border-slate-800 rounded-md px-3.5 py-2">
@@ -1264,37 +1284,63 @@
         </div>
       </div>` : '';
 
+    const primaryPhoto = activeDtc && activeVisualMode === 'photo' && activePhotoIdx === activeDtc.atlas_photo_index;
+    let reference = '';
+    if (primaryPhoto) {
+      reference = `<div id="jb420-dtc-reference" class="text-xs space-y-1 leading-relaxed">
+        <p class="text-slate-200">${_esc(activeDtc.wiring_cross_ref_note)}</p>
+        <p class="text-cyan-300">${_esc(activeDtc.manual_page_ref)}</p>
+      </div>`;
+    } else if (activeDtc) {
+      const note = activeVisualMode === 'photo' ? 'Anda sedang melihat halaman lain di modul ini.' : 'Simulasi ini mencakup seluruh modul.';
+      reference = `<div id="jb420-other-page" class="text-xs flex flex-wrap items-center gap-2 text-amber-300">
+        ${note}
+        <button type="button" class="text-cyan-300 font-bold underline" onclick="setJb420VisualMode('photo')">Kembali ke foto ${_esc(activeDtc.code)}</button>
+      </div>`;
+    }
     host.innerHTML = `
       <div class="rounded-lg bg-[#070e1d] border border-cyan-500/35 p-4 sm:p-5 space-y-4">
         <!-- Module Header -->
         <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3 border-b border-slate-800 pb-3.5">
           <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 font-mono text-xs font-extrabold">${_esc(mod.badge)}</span>
+              <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 font-mono text-xs font-extrabold">${_esc(activeDtc?.section_code || mod.badge)}</span>
               ${dtcBadges}
             </div>
-            <h3 class="text-base sm:text-lg font-extrabold text-white leading-snug">${_esc(mod.title)}</h3>
-            <p class="text-xs text-slate-400">${_esc(mod.subtitle)}</p>
+            <h3 class="text-base sm:text-lg font-extrabold text-white leading-snug">${_esc(primaryPhoto ? activeDtc.description_id : mod.title)}</h3>
+            <p class="text-xs text-slate-400">${_esc(primaryPhoto ? activeDtc.connector?.connector_code || mod.title : mod.subtitle)}</p>
           </div>
           <!-- SAKELAR 2-MODE UTAMA -->
           <div class="grid grid-cols-2 gap-1.5 sm:flex sm:items-center shrink-0">
-            <button type="button" id="btn-jb420-mode-flow" onclick="setJb420VisualMode('flow')" class="px-3.5 py-2.5 rounded-md border text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95 ${flowBtnCls}">
+            <button type="button" id="btn-jb420-mode-flow" aria-pressed="${activeVisualMode === 'flow'}" onclick="setJb420VisualMode('flow')" class="px-3.5 py-2.5 rounded-md border text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95 ${flowBtnCls}">
               <i class="fa-solid fa-gauge-high"></i>
               <span>${mod.isNonWiring ? 'Alur Cek Mekanis' : 'Simulasi Terpadu'}</span>
             </button>
-            <button type="button" id="btn-jb420-mode-photo" onclick="setJb420VisualMode('photo')" class="px-3.5 py-2.5 rounded-md border text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95 ${photoBtnCls}">
+            <button type="button" id="btn-jb420-mode-photo" aria-pressed="${activeVisualMode === 'photo'}" onclick="setJb420VisualMode('photo')" class="px-3.5 py-2.5 rounded-md border text-xs font-extrabold flex items-center justify-center gap-1.5 transition active:scale-95 ${photoBtnCls}">
               <i class="fa-solid fa-image"></i>
               <span>Foto Asli OEM</span>
             </button>
           </div>
         </div>
 
+        ${reference}
         ${safetyHtml}
         ${visualStageHtml}
-        ${wiresHtml}
+        ${activeDtc && activeVisualMode === 'photo' ? '' : wiresHtml}
       </div>
     `;
     applyUnifiedInlineZoom();
+    const photo = host.querySelector('#jb420-oem-photo-img');
+    if (photo) {
+      photo.onerror = () => {
+        if (!photo.isConnected) return;
+        photo.parentElement.classList.add('hidden');
+        host.querySelector('#jb420-photo-missing').classList.remove('hidden');
+        host.querySelector('button[onclick="openJb420PhotoFullscreen()"]').disabled = true;
+      };
+      photo.src = photo.dataset.src;
+      alignPhotoTab();
+    }
     // Pasang dukungan cubit 2 jari (Pinch-to-Zoom) untuk Simulasi Sirkuit & Foto OEM
     if (typeof window.attachAgosPinchZoom === 'function') {
       const uniWrap = document.getElementById('jb420-unified-svg-wrap');
@@ -1315,50 +1361,95 @@
   }
 
   // Public Global Controls
-  window.setJb420Category = function (cat) {
-    activeCategory = cat;
-    updateCategoryButtons();
-    renderModuleSelector();
-    renderActiveModuleStage();
-  };
+  const searchBox = () => document.getElementById('jb420-atlas-search');
 
-  window.filterJb420Atlas = function () {
-    const items = getFilteredModules();
-    const q = (document.getElementById('jb420-atlas-search')?.value || '').trim();
-    if (q && items.length) {
-      activeModuleId = items[0].id;
-      activePhotoIdx = 0;
-      activeStageIdx = -1;
-      faultStageIdx = 0;
+  // Hanya fungsi ini yang mengubah pilihan modul. Daftar pilihan dan panel
+  // dirender bersama, termasuk bila hasil kosong atau referensi tidak sah.
+  function showSelection(items, mod, index = 0, entry = null, mode = '', message = '', choices = []) {
+    window.closeJb420PhotoFullscreen();
+    if (mod && (!Number.isInteger(index) || index < 0 || !mod.photos?.[index]?.img)) {
+      return noMatch('Halaman tidak tersedia untuk modul ini.');
     }
-    renderModuleSelector();
-    renderActiveModuleStage();
-  };
-
-  window.selectJb420Module = function (modId, forceVisualMode = '', forcePhotoIdx = 0) {
-    const atlas = getAtlas();
-    const found = atlas.find(m => m.id === modId);
-    if (!found) return;
-    activeModuleId = found.id;
-    activeCategory = found.category;
-    const maxPIdx = Math.max(0, (found.photos ? found.photos.length : 1) - 1);
-    activePhotoIdx = Math.min(maxPIdx, Math.max(0, Number(forcePhotoIdx) || 0));
+    activeDtc = entry;
+    activeModuleId = mod?.id || null;
+    activePhotoIdx = index;
     activeStageIdx = -1;
     faultStageIdx = 0;
     simRunMode = 'live';
-    simSliderVal = found.id === 'gv_cooling_fan' ? 92 : 35;
+    simSliderVal = mod?.id === 'gv_cooling_fan' ? 92 : 35;
     photoZoom = 1.0;
     unifiedZoom = 1.0;
-    if (forceVisualMode === 'flow' || forceVisualMode === 'photo') {
-      activeVisualMode = forceVisualMode;
-    }
+    if (mode === 'flow' || mode === 'photo') activeVisualMode = mode;
     updateCategoryButtons();
-    renderModuleSelector();
+    renderModuleSelector(items, message, choices);
     renderActiveModuleStage();
+  }
+
+  function noMatch(message, choices) {
+    showSelection([], null, 0, null, '', message, choices);
+  }
+
+  window.setJb420Category = function (cat) {
+    searchBox().value = '';
+    activeCategory = cat;
+    const items = matchComponents('');
+    showSelection(items, items.find(m => m.id === activeModuleId) || items[0]);
+  };
+
+  window.filterJb420Atlas = function (mode = '') {
+    const q = searchBox().value.trim();
+    if (!q) return window.setJb420Category(activeCategory);
+
+    activeCategory = 'all';
+    const {allCodes, outOfScope} = window.AgosScope.checkQueryScope(q);
+    const targetFor = window.JB420Ref.atlasTarget;
+    if (allCodes.length > 1) {
+      const choices = allCodes.filter(targetFor);
+      const other = allCodes.filter(c => !choices.includes(c));
+      const message = choices.length ? 'Pilih satu kode untuk melihat fotonya.' : '';
+      const missing = other.length ? 'Kode tanpa rujukan aktif di Atlas JB420: ' + other.join(', ') + '.' : '';
+      return noMatch([message, missing].filter(Boolean).join(' '), choices);
+    }
+    if (outOfScope.length) return noMatch(outOfScope[0].message);
+    if (allCodes.length) {
+      const code = allCodes[0];
+      const hit = targetFor(code);
+      if (!hit) {
+        return noMatch(window.JB420Ref.entry(code)
+          ? 'Rujukan foto ' + code + ' tidak konsisten. Periksa halaman di manual.'
+          : code + ' tidak terdaftar di katalog aktif JB420. Periksa kode pada scanner.');
+      }
+      activeCategory = hit.module.category;
+      return showSelection([hit.module], hit.module, hit.index, hit.entry, mode || 'photo');
+    }
+    // Jangan tampilkan diagram tebakan saat kode baru diketik sebagian.
+    if (/^P[0-9A-F]{1,3}$/i.test(q)) {
+      const choices = getAtlas().flatMap(m => m.dtcs).filter(c => c.startsWith(q.toUpperCase()));
+      return noMatch(choices.length ? 'Lengkapi kode atau pilih salah satu DTC.' : 'Kode belum ditemukan.', choices);
+    }
+    const items = matchComponents(q);
+    showSelection(items, items[0], 0, null, mode);
+  };
+
+  window.selectJb420Module = function (modId, forceVisualMode = '', forcePhotoIdx = 0) {
+    const mod = getAtlas().find(m => m.id === modId);
+    if (!mod) return noMatch('Modul ini tidak tersedia di Atlas JB420.');
+    if (forceVisualMode) {
+      // Tautan alur gejala atau modul terkait menggantikan filter sebelumnya.
+      document.getElementById('bk-reset')?.click();
+      searchBox().value = '';
+      activeCategory = mod.category;
+    } else if (activeDtc && modId === activeModuleId) {
+      return window.filterJb420Atlas('photo');
+    }
+    const items = matchComponents(searchBox().value.trim());
+    if (!items.includes(mod)) return noMatch('Modul di luar hasil pencarian.');
+    showSelection(items, mod, forcePhotoIdx, null, forceVisualMode);
   };
 
   window.setJb420VisualMode = function (mode) {
     activeVisualMode = mode === 'photo' ? 'photo' : 'flow';
+    if (activeDtc && activeVisualMode === 'photo') activePhotoIdx = activeDtc.atlas_photo_index;
     photoZoom = 1.0;
     renderActiveModuleStage();
   };
@@ -1394,6 +1485,7 @@
   };
 
   window.setJb420PhotoPage = function (idx) {
+    if (!Number.isInteger(idx) || !getActiveModule()?.photos?.[idx]?.img) return;
     activePhotoIdx = idx;
     photoZoom = 1.0;
     renderActiveModuleStage();
@@ -1402,7 +1494,7 @@
   window.setJb420PhotoTheme = function (theme) {
     photoTheme = theme === 'blueprint' ? 'blueprint' : 'paper';
     renderActiveModuleStage();
-    syncFullscreenPhotoModal();
+    styleFullscreenPhoto();
   };
 
   window.zoomJb420Photo = function (delta) {
@@ -1418,41 +1510,53 @@
     window.zoomJb420Photo(0);
   };
 
-  function syncFullscreenPhotoModal() {
-    const mod = getActiveModule();
-    if (!mod || !mod.photos || !mod.photos.length) return;
-    const ph = mod.photos[Math.min(activePhotoIdx, mod.photos.length - 1)];
+  // Dialog dipakai oleh Diagnosa dan Atlas. Zoom dan tema hanya mengubah
+  // tampilan foto yang dibuka, tanpa membaca pilihan di tab lain.
+  function styleFullscreenPhoto() {
     const img = document.getElementById('fs-jb420-photo-img');
-    const title = document.getElementById('fs-jb420-photo-title');
-    const src = document.getElementById('fs-jb420-photo-source');
     const wrap = document.getElementById('fs-jb420-photo-wrap');
-    const lbl = document.getElementById('fs-jb420-zoom-label');
-    if (img) {
-      img.src = resolveImgUrl(ph.img);
-      img.style.width = `${Math.round(fsZoom * 100)}%`;
-      img.style.filter = photoTheme === 'blueprint'
-        ? 'invert(0.92) hue-rotate(180deg) contrast(1.12) brightness(1.04)'
-        : 'none';
-    }
-    if (wrap) {
-      wrap.classList.toggle('bg-[#071124]', photoTheme === 'blueprint');
-      wrap.classList.toggle('bg-white', photoTheme !== 'blueprint');
-    }
-    if (title) title.textContent = `${mod.title} · ${ph.label}`;
-    if (src) src.textContent = `Sumber Resmi: Buku Manual Suzuki Grand Vitara JB420 · ${ph.source}`;
-    if (lbl) lbl.textContent = `${Math.round(fsZoom * 100)}%`;
+    if (!img?.hasAttribute('src')) return;
+    img.style.width = Math.round(fsZoom * 100) + '%';
+    img.style.filter = photoTheme === 'blueprint'
+      ? 'invert(0.92) hue-rotate(180deg) contrast(1.12) brightness(1.04)' : 'none';
+    wrap.classList.toggle('bg-[#071124]', photoTheme === 'blueprint');
+    wrap.classList.toggle('bg-white', photoTheme !== 'blueprint');
+    document.getElementById('fs-jb420-zoom-label').textContent = Math.round(fsZoom * 100) + '%';
   }
 
-  window.openJb420PhotoFullscreen = function () {
-    fsZoom = 1.0;
-    syncFullscreenPhotoModal();
+  window.openJb420PhotoFullscreen = function (diagnosisPhoto) {
+    const photo = diagnosisPhoto || getActiveModule()?.photos?.[activePhotoIdx];
+    if (!photo?.img) return window.closeJb420PhotoFullscreen();
     const modal = document.getElementById('modal-jb420-photo-fullscreen');
-    if (modal) modal.classList.remove('hidden');
+    const img = document.getElementById('fs-jb420-photo-img');
+    const src = document.getElementById('fs-jb420-photo-source');
+    const wrap = document.getElementById('fs-jb420-photo-wrap');
+    const code = !diagnosisPhoto && activeDtc?.atlas_photo_index === activePhotoIdx ? activeDtc.code : '';
+    const label = [code, photo.label].filter(Boolean).join(' · ');
+    fsZoom = 1;
+    img.alt = label;
+    document.getElementById('fs-jb420-photo-title').textContent = label;
+    src.textContent = 'Manual Suzuki Grand Vitara JB420 · ' + (photo.source || '');
+    img.onerror = () => {
+      img.removeAttribute('src');
+      src.textContent = 'Foto belum tersedia. Sambungkan kembali dan buka ulang.';
+    };
+    img.src = resolveImgUrl(photo.img);
+    styleFullscreenPhoto();
+    modal.classList.remove('hidden');
+    wrap.scrollTo(0,0);
   };
 
   window.closeJb420PhotoFullscreen = function () {
     const modal = document.getElementById('modal-jb420-photo-fullscreen');
-    if (modal) modal.classList.add('hidden');
+    if (!modal || modal.classList.contains('hidden')) return;
+    modal.classList.add('hidden');
+    const img = document.getElementById('fs-jb420-photo-img');
+    img.onerror = null;
+    img.removeAttribute('src');
+    img.alt = '';
+    document.getElementById('fs-jb420-photo-title').textContent = '';
+    document.getElementById('fs-jb420-photo-source').textContent = '';
   };
 
   window.zoomJb420Unified = function (delta) {
@@ -1467,7 +1571,7 @@
 
   window.zoomJb420Fullscreen = function (delta) {
     fsZoom = Math.max(0.75, Math.min(4.0, Math.round((fsZoom + delta) * 100) / 100));
-    syncFullscreenPhotoModal();
+    styleFullscreenPhoto();
   };
 
   window.getJb420FullscreenZoom = function () {
@@ -1476,46 +1580,26 @@
 
   window.setJb420FullscreenZoomAbs = function (val) {
     fsZoom = Math.max(0.75, Math.min(4.0, Number(val) || 1.0));
-    syncFullscreenPhotoModal();
+    styleFullscreenPhoto();
   };
 
-  window.openJb420AtlasByDtc = function (dtcRaw, preferredMode = 'flow') {
-    const code = String(dtcRaw || '').toUpperCase().split(/[,\s;]+/).map(s => s.trim()).find(Boolean) || '';
-    const atlas = getAtlas();
-    let hit = null;
-    if (code) {
-      hit = atlas.find(m => (m.dtcs || []).some(d => d.toUpperCase() === code));
-      if (!hit) {
-        if (/^P030[0-4]$/.test(code)) hit = atlas.find(m => m.id === 'gv_ign_coil');
-        else if (/^P017[12]$|^P219[56]$/.test(code)) hit = atlas.find(m => m.id === 'gv_nonwiring_p0171');
-        else if (/^P0420$/.test(code)) hit = atlas.find(m => m.id === 'gv_nonwiring_p0420');
-        else if (/^P040[1-3]$|^P0443$|^P0660$/.test(code)) hit = atlas.find(m => m.id === 'gv_egr_evap_imtv');
-        else if (/^P07|^P1603$/.test(code)) hit = atlas.find(m => m.id === 'gv_mod_tcm');
-        else if (/^C10/.test(code)) hit = atlas.find(m => m.id === 'gv_mod_abs');
-        else if (/^B10/.test(code)) hit = atlas.find(m => m.id === 'gv_mod_srs');
-        else if (/^B15/.test(code)) hit = atlas.find(m => m.id === 'gv_mod_hvac');
-        else if (/^B11/.test(code)) hit = atlas.find(m => m.id === 'gv_mod_bcm');
-        else if (/^P16[1-3]/.test(code)) hit = atlas.find(m => m.id === 'gv_mod_icm');
-        else if (/^U10|^U11|^P167|^P168/.test(code)) hit = atlas.find(m => m.id === 'gv_can_bus');
-      }
+  window.openJb420AtlasByDtc = function (dtcRaw, preferredMode = 'photo') {
+    const query = String(dtcRaw || '').trim();
+    if (document.getElementById('bk-q')?.value || document.getElementById('pustaka')?.classList.contains('bk-searching')) {
+      document.getElementById('bk-reset')?.click();
     }
-    if (typeof window.switchTab === 'function') {
-      window.switchTab('manuals');
-    }
-    if (hit) {
-      window.selectJb420Module(hit.id, preferredMode);
-    } else {
-      window.setJb420VisualMode(preferredMode);
-    }
+    window.switchTab?.('manuals');
+    searchBox().value = query;
+    if (query) window.filterJb420Atlas(preferredMode);
+    else noMatch('Belum ada DTC. Masukkan satu kode atau cari nama komponen.');
     const el = document.getElementById('jb420-cockpit-atlas');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el.setAttribute('tabindex','-1');
+    el.focus({preventScroll:true});
+    el.scrollIntoView({behavior:'smooth', block:'start'});
   };
 
   function initJb420Cockpit() {
-    if (!document.getElementById('jb420-cockpit-atlas')) return;
-    updateCategoryButtons();
-    renderModuleSelector();
-    renderActiveModuleStage();
+    if (searchBox()) window.filterJb420Atlas();
   }
 
   if (document.readyState === 'loading') {
