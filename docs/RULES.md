@@ -7,7 +7,7 @@ Dokumen ini adalah aturan permanen proyek **AGOS Smart Diagnostik (Suzuki Grand 
 ## 1. SINGLE SOURCE OF TRUTH (REPAIR MANUAL OEM)
 
 - **Dilarang keras menebak** jumlah pin soket, tata letak pin (`layout`), warna kabel, sumber relay/sekring, atau fungsi terminal dari pengetahuan umum/internet.
-  - *Contoh pelanggaran yang dilarang:* Dilarang berasumsi A/F Sensor-1 selalu 6-pin Bosch LSU apabila manual/standar target proyek mengunci konfigurasi **4-pin (`2x2`: 2 Heater `PNK` & `PNK/BLU` + 2 Sinyal `WHT` & `BLK`)**.
+  - A/F depan C36 memiliki 8 posisi (2×4, 9A-92). Hanya 6 jalur ditunjukkan pada 9A-43. G20 memiliki 16 posisi (9A-96). Pasangan CAN tidak mewakili seluruh konektor. Posisi yang tidak dicakup diagram diberi unmapped dan tidak boleh diberi kabel atau titik ukur.
 - Semua data konektor (`connector.connector_code`, `connector.pin_count`, `connector.layout`, `connector.pins[]`) **wajib berasal dari Repair Manual OEM** kendaraan target yang tersimpan di direktori referensi proyek (`manual repair suzuki grand vitara 2012.pdf` Vol 1 & `grand vitara 2.pdf` Vol 2, atau manual OEM resmi model target lain).
 - Tabel `wiring_pinout` wajib diturunkan langsung dari `connector.pins[]` sebagai satu sumber kebenaran (*Single Source of Truth*) agar tidak pernah terjadi ketidaksinkronan antara tabel pinout, gambar skematik, dan penampang fisik soket.
 
@@ -23,7 +23,7 @@ Dokumen ini adalah aturan permanen proyek **AGOS Smart Diagnostik (Suzuki Grand 
 
 ## 3. STRICT DATA-DRIVEN SOCKET SIMULATION
 
-- Komponen **Simulasi Jalur Wiring & Soket** (`backend/app/static/index.html` & `android_offline/www/index.html`) **WAJIB** me-render jumlah kabel, titik probe, dan rongga pin konektor secara 100% dinamis dari `advice.connector.pins` dan `advice.connector.layout` (`1x1`, `1x2`, `1x3`, `1x4`, `2x2`, `1x5`, `2x3`, `1x6`, `2x4`).
+- Komponen **Simulasi Jalur Wiring & Soket** (`backend/app/static/index.html` & `android_offline/www/index.html`) **WAJIB** me-render jalur yang dipetakan, titik probe yang telah ditelaah, dan rongga pin konektor secara 100% dinamis dari `advice.connector.pins` dan `advice.connector.layout` (`1x1`, `1x2`, `1x3`, `1x4`, `2x2`, `1x5`, `2x3`, `1x6`, `2x4`, `2x8`).
 - **Dilarang** meng-hardcode override jumlah pin di layer UI (seperti memaksa semua A/F ke 6-pin atau memaksa 1-pin ditambah dummy pin kedua).
 - Jumlah pin visual yang dirender di SVG **tidak boleh pernah berbeda** dari `connector.pin_count`.
 - Apabila `connector.pin_count !== connector.pins.length` atau terdapat duplikasi / nomor pin di luar rentang `1..pin_count`, UI wajib memblokir gambar soket perkiraan dan menampilkan banner peringatan keselamatan (**FR-05 Fallback**).

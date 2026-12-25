@@ -103,8 +103,8 @@
 
       <div class="agos-v3-rail-footer">
         <div class="agos-v3-status-box" role="status" aria-live="polite">
-          <div class="font-bold" style="color:var(--agos-text);" id="server-status-text">Siap Offline</div>
-          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);">v4.0.0-m1.1 · JB420 Engine</div>
+          <div class="font-bold" style="color:var(--agos-text);" id="server-status-text">Memeriksa penyimpanan lokal…</div>
+          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);">v4.0.0-m1.2 · JB420 Engine</div>
         </div>
       </div>
     </nav>
@@ -622,7 +622,7 @@
                   <h4 class="text-xs font-bold text-emerald-400 tracking-normal flex flex-wrap items-center gap-1.5">
                     <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-mono text-xs font-extrabold">B.2</span>
                     <i class="fa-solid fa-check-double"></i>
-                    <span>Tindakan Perbaikan Terbukti</span>
+                    <span>Tindakan yang dipertimbangkan</span>
                   </h4>
                   <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-800/60">
                     Pilih Opsi Tindakan
@@ -669,7 +669,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-700">
               <h4 class="text-xs sm:text-sm font-bold text-white flex flex-wrap items-center gap-2">
                 <span class="px-2 py-0.5 rounded bg-amber-950/70 border border-amber-500/60 text-amber-300 font-mono text-xs font-bold">SUB-BAB D</span>
-                <span>Standar Pengukuran 3-Tingkat &amp; Pinout Coupler ECU (Resmi OEM)</span>
+                <span>Referensi pengukuran 3 tingkat dan pinout</span>
               </h4>
               <span class="text-xs font-mono text-slate-400">Statis · Idle · Scanner · Terminal ECU</span>
             </div>
@@ -681,7 +681,7 @@
                   <i class="fa-solid fa-plug" aria-hidden="true"></i>
                   <span id="pinout-section-title">Jalur Wiring &amp; Pinout Coupler ECU</span>
                 </h4>
-                <span class="text-xs text-slate-400">Ketuk baris pin untuk langsung arahkan probe simulator</span>
+                <span class="text-xs text-slate-400">Pilih terminal untuk menyorot jalurnya</span>
               </div>
               <div class="p-3 sm:p-3.5 overflow-x-auto">
                 <table class="agos-oem-table agos-mobile-cards w-full text-left text-xs border-collapse">
@@ -789,7 +789,7 @@
                   <span id="sim-manual-source-badge" class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 font-mono">REF. BUKU MANUAL</span>
                   <h4 class="font-bold text-xs sm:text-sm text-white flex items-center gap-1.5">
                     <i class="fa-solid fa-diagram-project text-cyan-400"></i>
-                    Simulasi Jalur Wiring &amp; Soket Sesuai Kondisi Nyata Kendaraan
+                    Diagram jalur dan posisi soket JB420
                   </h4>
                 </div>
                 <p id="sim-manual-source-subtitle" class="text-xs text-slate-400 mt-0.5">Jumlah jalur kabel, pinout konektor &amp; bentuk soket otomatis mengikuti buku manual aktif model kendaraan</p>
@@ -798,12 +798,12 @@
               <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
                 <select id="sim-circuit-select" onchange="changeSimCircuit(this.value)" class="w-full sm:w-auto min-w-0 max-w-full bg-slate-950 text-white border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-semibold focus:border-brand-500 truncate">
                   <option value="auto">Otomatis Sesuai Hasil Diagnosa Ini</option>
-                  <option value="af_4w">A/F Sensor-1 Depan JB420 (4-Pin 2x2: O2 HTR RLY PNK · C37-32/38/37)</option>
+                  <option value="af_c36">C36 · A/F depan · 8 posisi (9A-92)</option>
                   <option value="o2_4w">Sensor O2 Belakang HO2S-2 JB420 C15 (4-Pin 2x2: O2 HTR RLY · C37-47/11/57)</option>
                   <option value="maf_5w">Sensor MAF + IAT JB420 C13 (5-Pin: Main Relay + MAF + IAT)</option>
                   <option value="map_3w">Sensor MAP Vakum JB420 C12 (3-Pin: +5V · Sinyal · GND)</option>
                   <option value="ect_2w">Sensor Suhu ECT JB420 C09 (2-Pin: C37-24 PPL/YEL · C37-57)</option>
-                  <option value="coil_4w">Koil Pengapian COP JB420 C40–C43 (3-Pin: +12V IG COIL · Trigger ECM · GND)</option>
+                  <option value="coil_4w">Koil Pengapian COP JB420 C40–C43 (3-Pin: +12V IG COIL · GND · Trigger ECM)</option>
                   <option value="ckp_3w">Sensor CKP JB420 C20 (3-Pin: Shield BLK · C37-36 PNK · C37-51 BLU)</option>
                   <option value="cmp_3w">Sensor CMP JB420 C08 (3-Pin Hall-IC: GND · C37-52 · Main Relay)</option>
                   <option value="knock_1w">Knock Sensor JB420 C26 (1-Pin Piezo: C37-56 WHT + Massa Bodi Baut)</option>
@@ -818,7 +818,7 @@
                   <option value="eld_3w">Electric Load Current Sensor JB420 C38 (3-Pin: C37-09/57/14)</option>
                   <option value="brake_4w">Switch Lampu Rem JB420 E67 (4-Pin 2x2: E23-20/08 · #38/#35)</option>
                   <option value="acpress_3w">Sensor Tekanan A/C JB420 E04 (3-Pin: C37-57/12/14)</option>
-                  <option value="can_2w">Jaringan CAN Bus JB420 (2-Pin: E23-04 CAN-H · E23-19 CAN-L · 60 Ω)</option>
+                  <option value="can_g20">G20 · DLC 16 posisi · jalur CAN</option>
                 </select>
 
                 <button type="button" id="sim-btn-oem-photo" onclick="openActiveDiagOemPhoto()" class="w-full sm:w-auto px-3 py-2 rounded-lg text-xs font-bold border border-amber-400/60 bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 transition text-center shrink-0 active:scale-95 flex items-center justify-center gap-1.5">
@@ -933,7 +933,7 @@
 
                 <div id="sim-verdict-box" class="rounded-md p-2.5 border text-xs space-y-1">
                   <div class="font-bold flex items-center justify-between">
-                    <span id="sim-verdict-title">HASIL UKUR: NORMAL (LULUS)</span>
+                    <span id="sim-verdict-title">SIMULASI NORMAL • BUKAN HASIL UKUR</span>
                   </div>
                   <p id="sim-verdict-desc" class="leading-relaxed text-slate-200"></p>
                 </div>
@@ -1017,7 +1017,7 @@
                     <th class="py-2 px-2.5">Rank</th>
                     <th class="py-2 px-2.5">ID</th>
                     <th class="py-2 px-2.5">Mobil</th>
-                    <th class="py-2 px-2.5">Diagnosis Terbukti</th>
+                    <th class="py-2 px-2.5">Diagnosis / rujukan</th>
                     <th class="py-2 px-2.5 text-right">Skor Total</th>
                     <th class="py-2 px-2.5">Tindakan Perbaikan</th>
                   </tr>
@@ -1897,7 +1897,7 @@
   <footer class="border-t border-slate-700 bg-[#111827] text-slate-400 text-xs py-3 px-4 mb-16 lg:mb-0">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
       <div>
-        <strong class="text-slate-100">AGOS Smart Diagnostik v3.0</strong> · Instrumen 3 Pilar: Diagnosa Cepat, Kasus Mirip (CBR), dan Wiring Asli OEM (61 Foto HD)
+        <strong class="text-slate-100">AGOS Smart Diagnostik v4.0.0-m1.2</strong> · Instrumen 3 Pilar: Diagnosa Cepat, Kasus Mirip (CBR), dan Wiring Asli OEM (50 Foto HD)
       </div>
       <div class="flex items-center gap-3">
         <button type="button" onclick="switchTab('manuals')" class="text-amber-300 hover:text-amber-200 font-semibold py-1">Wiring &amp; DTC OEM</button>
@@ -2117,7 +2117,7 @@
       <div class="flex items-center justify-between gap-2 pb-2.5" style="border-bottom:1px solid var(--agos-border);">
         <div>
           <h2 id="settings-modal-title" class="text-base font-extrabold m-0" style="color:var(--agos-text);">Pengaturan AGOS</h2>
-          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);" id="settings-status-text">v4.0.0-m1.1 · JB420 Engine · Siap Offline</div>
+          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);" id="settings-status-text">v4.0.0-m1.2 · JB420 Engine · Memeriksa penyimpanan…</div>
         </div>
         <button type="button" onclick="closeSettingsModal()" class="agos-v3-opt-btn" aria-label="Tutup Pengaturan">Tutup</button>
       </div>
@@ -2154,7 +2154,7 @@
       <div class="p-3 rounded space-y-2" style="background:var(--agos-inset);border:1px solid var(--agos-border);">
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-bold" style="color:var(--agos-text);">Pembaruan Web &amp; APK</span>
-          <span class="font-mono text-xs font-bold" style="color:var(--agos-accent-text);">v4.0.0-m1.1</span>
+          <span class="font-mono text-xs font-bold" style="color:var(--agos-accent-text);">v4.0.0-m1.2</span>
         </div>
         <p class="text-xs m-0 leading-relaxed" style="color:var(--agos-muted);">
           Pembaruan ditarik otomatis dari web online lalu disimpan untuk kerja offline. Data kasus lokal bengkel tidak ikut terhapus.
@@ -2506,6 +2506,7 @@
     <script src="js/xlsx.full.min.js" defer></script>
   <script src="js/embedded-data.js"></script>
   <script src="js/scope.js"></script>
+  <script src="js/jb420-reference.js"></script>
   <script src="js/jb420-wiring-atlas.js"></script>
   <script src="js/jb420-cockpit-ui.js"></script>
     <!-- AGOS Offline Local Engine Bundle (100% Tanpa Server) -->
@@ -2660,10 +2661,12 @@
       const custSummary = document.getElementById('res-customer-summary-text')?.textContent.trim() || cause;
       const action = document.getElementById('manual-proven-action')?.textContent.trim() || '-';
       const sectionLabel = document.getElementById('manual-book-section-label')?.textContent.trim() || 'Buku Pedoman Resmi Servis';
-      const adv = lastDiagnosticData && lastDiagnosticData.direct_manual_advice;
-      const pinStatusLabel = adv && adv.is_pinout_verified
-        ? 'PINOUT TERVERIFIKASI BUKU MANUAL RESMI'
-        : 'ILUSTRASI UMUM · WAJIB VERIFIKASI MULTITESTER';
+      const adv = window.__lastActiveDiagAdvice || lastDiagnosticData?.direct_manual_advice;
+      const pinStatusLabel = !adv?.connector
+        ? 'TANPA GAMBAR SOKET · RUJUK MANUAL'
+        : getActiveSimCircuit()?.referenceOnly
+          ? 'REFERENSI DIAGRAM · TITIK UKUR DITAHAN'
+          : 'KONFIRMASI VARIAN DAN SISI KONEKTOR PADA KENDARAAN';
 
       // Ambil tabel spesifikasi sensor/multimeter (ID aktual: #table-sensor-standards)
       const specsRows = Array.from(document.querySelectorAll('#table-sensor-standards tr')).map(tr => {
@@ -5451,6 +5454,12 @@
     }
 
     function resetForm() {
+      for (const code of Object.keys(sopCheckedByDtc)) delete sopCheckedByDtc[code];
+      activeResultDtcCode = '';
+      window.__lastActiveDiagAdvice = null;
+      dynamicAutoCircuit = null;
+      currentSimCircuitKey = 'auto';
+      renderWiringSimulator();
       document.getElementById('form-diagnostic').reset();
       document.getElementById('input-brand').value = 'Suzuki';
       document.getElementById('input-model').value = 'Grand Vitara JB420';
@@ -5786,6 +5795,16 @@
       banner.classList.remove('hidden');
       badgeEl.textContent = genText;
 
+      if (advice && advice.verification_status === 'UNVERIFIED') {
+        banner.className = 'rounded-md p-3.5 border text-xs space-y-2 bg-amber-950/30 border-amber-500/50';
+        titleEl.textContent = 'Rujukan manual • konfirmasi kendaraan diperlukan';
+        badgeEl.className = 'text-xs font-mono text-amber-300';
+        descEl.textContent = advice.primary_dtc_code
+          ? 'Cocokkan kode mesin, konektor fisik dan sisi pandang sebelum memakai diagram. ' + (advice.manual_page_ref || '')
+          : 'Komponen dan terminal belum teridentifikasi. Tidak ada titik ukur yang disarankan.';
+        transBar.classList.add('hidden');
+        return;
+      }
       if (isVerified) {
         banner.className = 'rounded-md p-3.5 border text-xs space-y-2 bg-emerald-950/30 border-emerald-500/40';
         titleEl.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-400"></i> <span class="text-emerald-300">Manual OEM / Paket Terverifikasi · Pinout &amp; SOP Akurat Untuk Unit Ini</span>';
@@ -5952,7 +5971,7 @@
           <td data-label="Standar" class="py-2 pr-2 sm:text-right text-amber-300 font-mono font-bold align-top break-words">${esc(st.normal_range)}</td>
           <td data-label="Satuan" class="py-2 sm:text-right text-slate-400 font-mono align-top">${esc(st.unit || '-')}</td>
         </tr>
-      `).join('') : '<tr><td colspan="3" class="py-2.5 text-slate-400">Ukur tegangan suplai (+12V / +5V) &amp; kontinuitas kabel (&lt; 2 Ω) sesuai manual.</td></tr>';
+      `).join('') : '<tr><td colspan="3" class="py-2.5 text-slate-400">Belum ada acuan yang sesuai.</td></tr>';
 
       // 2. Standar Idle
       const idleTable = document.getElementById('table-idle-standards');
@@ -5964,7 +5983,7 @@
             <td data-label="Standar" class="py-2 pr-2 sm:text-right text-emerald-300 font-mono font-bold align-top break-words">${esc(st.normal_range)}</td>
             <td data-label="Satuan" class="py-2 sm:text-right text-slate-400 font-mono align-top">${esc(st.unit || '-')}</td>
           </tr>
-        `).join('') : '<tr><td colspan="3" class="py-2.5 text-slate-400">Idle panas 650 ± 50 RPM · Pengisian aki 13.5-14.5 V DC stabil.</td></tr>';
+        `).join('') : '<tr><td colspan="3" class="py-2.5 text-slate-400">Belum ada acuan yang sesuai.</td></tr>';
       }
 
       // 3. Standar Scanner OBD-II
@@ -5977,7 +5996,7 @@
             <td data-label="Ref. OEM" class="py-2 pr-2 sm:text-right text-cyan-300 font-mono font-bold align-top break-words">${esc(st.normal_range)}</td>
             <td data-label="Satuan" class="py-2 sm:text-right text-slate-400 font-mono align-top">${esc(st.unit || '-')}</td>
           </tr>
-        `).join('') : '<tr><td colspan="3" class="py-2.5 text-slate-400">ECT 80-100°C · STFT/LTFT ±10% · MAF 1.0-4.0 g/s · MAP 24-38 kPa.</td></tr>';
+        `).join('') : '<tr><td colspan="3" class="py-2.5 text-slate-400">Belum ada acuan yang sesuai.</td></tr>';
       }
 
       window.__lastActiveDiagAdvice = advice;
@@ -5986,32 +6005,16 @@
       const pinTitleEl = document.getElementById('pinout-section-title');
       if (pinTitleEl) {
         if (isIcm10c) {
-          pinTitleEl.textContent = 'Pinout Modul ICM Immobilizer (Konektor G24 · 6 Pin · Bab 10C & 9A-50)';
+          pinTitleEl.textContent = 'ICM G24 · 6 jalur di 9A-50 · 12 posisi di 9A-96';
         } else {
           const pinPrefixes = [...new Set((advice.wiring_pinout || []).map(w => String(w.pin || '').split('-')[0].trim()).filter(p => /^[A-Z]\d{1,2}$/.test(p)))];
           const connTag = pinPrefixes.length ? `ECM ${pinPrefixes.join(' / ')}` : 'ECM C37 / E23';
-          pinTitleEl.textContent = `Jalur Wiring & Pinout Resmi (${connTag} · Grand Vitara JB420)`;
+          pinTitleEl.textContent = advice.connector ? 'Jalur · '+advice.connector.connector_code : 'Rujukan jalur · Grand Vitara JB420';
         }
       }
 
-      const wiringTable = document.getElementById('table-wiring-pinouts');
       const pinRows = Array.isArray(advice.wiring_pinout) ? advice.wiring_pinout : [];
-      if (pinRows.length > 0) {
-        const hasSocket = Boolean(advice.connector);
-        wiringTable.innerHTML = pinRows.map((w, idx) => `
-          <tr class="agos-pin-row hover:bg-slate-800/50 transition">
-            <td data-label="Terminal Pin" class="py-2.5 pr-3 align-top">${hasSocket
-              ? `<button type="button" onclick="selectSimWireByClick(${idx});scrollToPinout();" class="agos-pin-chip inline-flex items-center px-2 py-1 rounded bg-[#080c13] border border-slate-700 hover:border-amber-400 font-mono text-amber-300 font-bold break-words text-left" title="Pilih pin ${esc(w.pin)} pada simulator">${esc(w.pin)}</button>`
-              : `<span class="agos-pin-chip inline-block px-2 py-0.5 rounded bg-[#080c13] border border-slate-700 font-mono text-amber-300 font-bold break-words">${esc(w.pin)}</span>`
-            }</td>
-            <td data-label="Sinyal / Kabel" class="py-2.5 pr-3 font-mono font-semibold text-white align-top break-words">${esc(w.signal || '-')}</td>
-            <td data-label="Fungsi Terminal" class="py-2.5 text-slate-300 align-top break-words leading-relaxed">${esc(w.function || w.desc || '-')}</td>
-          </tr>
-        `).join('');
-      } else {
-        wiringTable.innerHTML = '<tr><td colspan="3" class="py-3 text-amber-200">Tabel pinout konektor belum tersedia di data katalog untuk kode ini. Gunakan foto wiring OEM di bawah dan buku manual fisik JB420.</td></tr>';
-      }
-
+      renderPinTable(pinRows, Boolean(advice.connector));
       const relearnContainer = document.getElementById('manual-relearn-steps');
       relearnContainer.innerHTML = (advice.relearn_reset_steps || []).map((r, rIdx) => {
         const cleanR = String(r || '').replace(/^\d+[.)]\s*/, '').trim();
@@ -6083,7 +6086,10 @@
       document.getElementById('res-diagnosis-title').textContent = data.top_diagnosis;
       document.getElementById('res-headline-summary').textContent = data.top_headline;
       document.getElementById('res-case-id').textContent = `Ref ${data.top_case_code}`;
-      document.getElementById('res-score-total').textContent = `${data.top_score_percent}%`;
+      const isBook = String(data.top_case_code || '').startsWith('MANUAL-');
+      const totalEl = document.getElementById('res-score-total');
+      totalEl.textContent = isBook ? '—' : `${data.top_score_percent}%`;
+      totalEl.closest('.agos-score-meter').style.display = isBook ? 'none' : '';
 
       const kmTag = document.getElementById('res-km-tag');
       const curKm = numOrNull(document.getElementById('input-km').value);
@@ -6097,7 +6103,11 @@
       }
 
       const topItem = (data.ranked_matches || [])[0] || null;
-      if (topItem) {
+      if (isBook) {
+        document.getElementById('res-system-tag').textContent = data.direct_manual_advice?.system_category || 'JB420';
+        document.getElementById('res-score-text').textContent = '—';
+        document.getElementById('res-score-live').textContent = '—';
+      } else if (topItem) {
         document.getElementById('res-system-tag').textContent = `Sistem ${topItem.system_category}`;
         document.getElementById('res-score-text').textContent = `${topItem.text_score}%`;
         document.getElementById('res-score-live').textContent = topItem.live_score !== null ? `${topItem.live_score}%` : 'N/A';
@@ -6147,7 +6157,7 @@
             const kmStr = m.odometer_km != null ? `${Number(m.odometer_km).toLocaleString('id-ID')} km` : '-';
             const kmDiffTxt = m.km_diff != null ? ` · Selisih ${Number(m.km_diff).toLocaleString('id-ID')} km` : '';
             const yrDiffTxt = m.year_diff != null ? ` (±${m.year_diff} thn)` : '';
-            const isVer = String(m.verification_status || 'TERVERIFIKASI').toUpperCase() === 'TERVERIFIKASI';
+            const isVer = String(m.verification_status || 'DRAFT').toUpperCase() === 'TERVERIFIKASI';
             const verBadge = isVer
               ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold">TERVERIFIKASI</span>'
               : '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-bold">DRAFT</span>';
@@ -6172,7 +6182,7 @@
       const rankedTbody = document.getElementById('table-ranked-cases');
       rankedTbody.innerHTML = data.ranked_matches.map(m => {
         const kmSub = m.odometer_km != null ? `<div class="text-xs font-mono text-cyan-300">${Number(m.odometer_km).toLocaleString('id-ID')} km${m.km_diff != null ? ` (Δ ${Number(m.km_diff).toLocaleString('id-ID')} km)` : ''}</div>` : '';
-        const isVer = String(m.verification_status || 'TERVERIFIKASI').toUpperCase() === 'TERVERIFIKASI';
+        const isVer = String(m.verification_status || 'DRAFT').toUpperCase() === 'TERVERIFIKASI';
         return `
         <tr class="hover:bg-slate-700/40 transition">
           <td class="py-2 px-2.5 font-bold ${m.rank === 1 ? 'text-amber-400' : 'text-slate-400'}">#${m.rank}</td>
@@ -6464,6 +6474,7 @@
     }
 
     function buildOemCoilCircuit(archKey, cylNum, opts) {
+      if (archKey === 'suzuki_jb420_builtin') return JB420Ref.reference('P030'+cylNum);
       const arch = OEM_COIL_ARCHITECTURES[archKey] || OEM_COIL_ARCHITECTURES.suzuki_jb420_builtin;
       const cyl = [1, 2, 3, 4].includes(Number(cylNum)) ? Number(cylNum) : 1;
       const cInfo = arch.cylinders[cyl] || arch.cylinders[1];
@@ -6705,95 +6716,9 @@
     }
 
     const WIRING_CIRCUITS = {
-      coil_4w: buildOemCoilCircuit('suzuki_jb420_builtin', 1),
+      coil_4w: JB420Ref.reference('P0301'),
 
-      af_4w: {
-        badge: 'SOKET 4-PIN (2x2 · A/F SENSOR-1)',
-        connectorLabel: '4-Pin (2x2) Soket A/F Sensor-1 Upstream JB420',
-        connectorLayout: '2x2',
-        pinCount: 4,
-        ecmHeader: 'O2 HTR RLY · ECM JB420 (C37)',
-        sensorHeader: 'SOKET A/F SENSOR-1 (4-PIN · 2x2)',
-        sensorTitle: 'A/F SENSOR-1',
-        sensorSub: '4-Pin (2 Heater + 2 Sinyal)',
-        wires: [
-          { sourceType: 'power', ecmPin: 'O2 HTR RLY', sensorPin: 'Pin 1', ecmFunc: 'O2 HTR RLY +12V', label: 'PNK (+12V Heater · #10 20A O2 HTR)', color: '#ec4899' },
-          { sourceType: 'ecm', ecmPin: 'C37-32', sensorPin: 'Pin 2', ecmFunc: 'Heater PWM (-)', label: 'PNK/BLU (Kontrol Heater Low-Side)', color: '#f59e0b' },
-          { sourceType: 'ecm', ecmPin: 'C37-38', sensorPin: 'Pin 3', ecmFunc: 'A/F Signal (+)', label: 'WHT (Sinyal A/F + 3.0–3.2V)', color: '#e2e8f0' },
-          { sourceType: 'ecm', ecmPin: 'C37-37', sensorPin: 'Pin 4', ecmFunc: 'A/F Signal (-)', label: 'BLK (Sinyal A/F − 2.6–2.8V)', color: '#38bdf8' }
-        ],
-        steps: [
-          {
-            title: '1. Tahanan Heater (Pin 1–2)',
-            sub: 'Pin 1 (PNK) & Pin 2 (PNK/BLU)',
-            activeWires: [0, 1],
-            faultWire: 1,
-            posSide: 'sensor', posWire: 0,
-            negSide: 'sensor', negWire: 1,
-            mode: 'OHMMETER (Ω)',
-            probePosLabel: 'Merah(+): Pin 1 Sensor (HTR+)',
-            probeNegLabel: 'Hitam(-): Pin 2 Sensor (HTR-)',
-            normalVal: '3.1 Ω',
-            faultVal: 'OL / PUTUS (P0030/P0031)',
-            spec: 'Standar JB420 Bab 1A-54: 2.3 – 4.3 Ω pada 20°C (Soket 4-Pin)',
-            instruction: 'Langkah 1: Kunci kontak OFF, lepas soket 4-pin (2x2) A/F Sensor-1. Ukur tahanan elemen pemanas antara Pin 1 dan Pin 2 sisi sensor.',
-            normalVerdict: 'Elemen pemanas A/F Sensor-1 utuh (3.1 Ω). Lanjut periksa suplai +12V dari HO2S Heater Relay di Pin 1.',
-            faultVerdict: 'Elemen heater A/F Sensor-1 putus (OL -> pemicu P0030/P0031)! Ganti unit A/F Sensor-1 (4-Pin).'
-          },
-          {
-            title: '2. Suplai +12V O2 HTR Relay (Pin 1)',
-            sub: 'Pin 1 (PNK) → Massa Bodi',
-            activeWires: [0],
-            faultWire: 0,
-            posSide: 'sensor', posWire: 0,
-            negSide: 'chassis_gnd', negWire: 0,
-            mode: 'DC VOLT (V)',
-            probePosLabel: 'Merah(+): Pin 1 (PNK O2 HTR RLY)',
-            probeNegLabel: 'Hitam(-): Massa Bodi / Mesin',
-            normalVal: '12.45 V',
-            faultVal: '0.00 V (SEKRING #10 / RELAY)',
-            spec: 'Standar JB420 Bab 1A-54: 10.0 – 14.0 V (IG ON)',
-            instruction: 'Langkah 2: Kunci kontak ON. Ukur tegangan suplai heater pada Pin 1 (PNK dari HO2S Heater Relay / Sekring #10 20A O2 HTR) terhadap Massa Bodi.',
-            normalVerdict: 'Suplai +12.45V dari HO2S Heater Relay masuk normal ke Pin 1 soket 4-pin A/F Sensor-1.',
-            faultVerdict: 'Tegangan 0V di Pin 1! Cek Sekring #10 (20A O2 HTR), HO2S Heater Relay, atau kabel PNK putus.'
-          },
-          {
-            title: '3. Kontrol PWM Heater (C37-32)',
-            sub: 'Pin 2 (PNK/BLU) → Massa (IG ON)',
-            activeWires: [0, 1],
-            faultWire: 1,
-            posSide: 'ecm', posWire: 1,
-            negSide: 'chassis_gnd', negWire: 1,
-            mode: 'DC VOLT (V)',
-            probePosLabel: 'Merah(+): C37-32 (PNK/BLU)',
-            probeNegLabel: 'Hitam(-): Massa Bodi (GND)',
-            normalVal: '12.4V IG ON · Pulsa Idle',
-            faultVal: '0.00 V / SHORT (P0031/P0032)',
-            spec: 'Standar JB420 Bab 1A-54: 10–14V (IG ON) · Pulsa Duty 20–80% saat Idle',
-            instruction: 'Langkah 3: Soket terpasang, back-probe C37-32 (PNK/BLU) terhadap massa saat IG ON (10–14V) lalu hidupkan mesin (berubah menjadi pulsa PWM).',
-            normalVerdict: 'Jalur kontrol PWM heater A/F Sensor-1 (C37-32 PNK/BLU) normal.',
-            faultVerdict: 'Kabel PNK/BLU putus/korslet ke massa (P0031) atau korslet ke +12V (P0032)!'
-          },
-          {
-            title: '4. Sinyal Sel A/F (C37-38/37)',
-            sub: 'Pin 3 (WHT) & Pin 4 (BLK)',
-            activeWires: [2, 3],
-            faultWire: 2,
-            posSide: 'ecm', posWire: 2,
-            negSide: 'ecm', negWire: 3,
-            mode: 'DC VOLT (V)',
-            probePosLabel: 'Merah(+): C37-38 (WHT A/F+)',
-            probeNegLabel: 'Hitam(-): C37-37 (BLK A/F-)',
-            normalVal: '3.10 V / 2.70 V',
-            faultVal: '0.01 V (LOW P0131)',
-            spec: 'Standar JB420 Bab 1A-94: C37-38 (3.0–3.2V) & C37-37 (2.6–2.8V)',
-            instruction: 'Langkah 4: Mesin hidup suhu kerja (>80°C). Ukur sinyal sel A/F pada Pin 3 / C37-38 (WHT) dan Pin 4 / C37-37 (BLK).',
-            normalVerdict: 'Sinyal A/F Sensor-1 pada C37-38/37 bekerja akurat sesuai campuran stoikiometri.',
-            faultVerdict: 'Sinyal A/F macet/hilang (P0131–P0134)! Cek kabel WHT/BLK atau ganti A/F Sensor-1 (4-Pin).'
-          }
-        ]
-      },
-
+      af_c36: JB420Ref.reference('P0030'),
       o2_4w: {
         badge: 'SOKET 4-PIN (2x2 · HO2S-2 C15)',
         connectorLabel: '4-Pin (2x2) Soket HO2S-2 Belakang C15 JB420',
@@ -6881,75 +6806,7 @@
         ]
       },
 
-      ckp_3w: {
-        badge: 'SOKET 3-PIN (1x3 · CKP C20)',
-        connectorLabel: '3-Pin (1x3) Soket CKP C20 JB420 (J20A)',
-        connectorLayout: '1x3',
-        pinCount: 3,
-        ecmHeader: 'GND BLOK · ECM JB420 (C37)',
-        sensorHeader: 'SOKET SENSOR CKP C20 (3-PIN)',
-        sensorTitle: 'CKP C20',
-        sensorSub: '3-Pin (Shield + Induktif)',
-        wires: [
-          { sourceType: 'ground', ecmPin: 'GND BLOK', sensorPin: 'Pin 1', ecmFunc: 'Shield Massa', label: 'BLK (Pelindung Shield ke Blok #3)', color: '#10b981' },
-          { sourceType: 'ecm', ecmPin: 'C37-36', sensorPin: 'Pin 2', ecmFunc: 'CKP Signal (-)', label: 'PNK (Sinyal Induktif CKP −)', color: '#f472b6' },
-          { sourceType: 'ecm', ecmPin: 'C37-51', sensorPin: 'Pin 3', ecmFunc: 'CKP Signal (+)', label: 'BLU (Sinyal Induktif CKP +)', color: '#38bdf8' }
-        ],
-        steps: [
-          {
-            title: '1. Tahanan Kumparan CKP (Pin 2–3)',
-            sub: 'Pin 2 (PNK) & Pin 3 (BLU)',
-            activeWires: [1, 2],
-            faultWire: 2,
-            posSide: 'sensor', posWire: 2,
-            negSide: 'sensor', negWire: 1,
-            mode: 'OHMMETER (Ω)',
-            probePosLabel: 'Merah(+): Pin 3 Sensor C20',
-            probeNegLabel: 'Hitam(-): Pin 2 Sensor C20',
-            normalVal: '2.10 kΩ',
-            faultVal: 'OL / PUTUS (P0335)',
-            spec: 'Standar JB420 Bab 1A-115: 1.68 – 2.52 kΩ pada 20°C (C20 3-Pin)',
-            instruction: 'Langkah 1: Lepas soket 3-pin C20 CKP. Ukur tahanan kumparan induktif antara Pin 2 dan Pin 3 langsung pada bodi sensor.',
-            normalVerdict: 'Kumparan induktif sensor CKP sehat (2.10 kΩ). Pastikan tidak ada serbuk besi di ujung magnet.',
-            faultVerdict: 'Kumparan CKP putus (OL -> P0335)! Mesin tidak akan bisa hidup/mati mendadak saat panas.'
-          },
-          {
-            title: '2. Kontinuitas Shield (Pin 1) & Kabel',
-            sub: 'Pin 1 (BLK) → Massa Blok #3',
-            activeWires: [0, 2],
-            faultWire: 0,
-            posSide: 'sensor', posWire: 0,
-            negSide: 'ground', negWire: 0,
-            mode: 'OHMMETER (Ω)',
-            probePosLabel: 'Merah(+): Pin 1 Soket C20 (BLK)',
-            probeNegLabel: 'Hitam(-): Massa Blok Mesin',
-            normalVal: '0.2 Ω',
-            faultVal: 'OL (SHIELD PUTUS / NOISE)',
-            spec: 'Standar Manual Vol 2 9A-45: < 1.0 Ω (Tidak boleh short ke Pin 2/3)',
-            instruction: 'Langkah 2: Kunci kontak OFF, ukur kontinuitas kabel Shield Pin 1 (BLK) ke massa blok #3 dan pastikan Pin 2/3 bebas korslet ke shield.',
-            normalVerdict: 'Jalur shield anti-noise C20 Pin 1 (BLK) terhubung rapat ke massa blok.',
-            faultVerdict: 'Shield putus atau korslet dengan kabel sinyal CKP!'
-          },
-          {
-            title: '3. Sinyal AC Saat Crank (C37-51/36)',
-            sub: 'Pin 3 (BLU) ↔ Pin 2 (PNK)',
-            activeWires: [1, 2],
-            faultWire: 1,
-            posSide: 'ecm', posWire: 2,
-            negSide: 'ecm', negWire: 1,
-            mode: 'AC VOLT (VAC)',
-            probePosLabel: 'Merah(+): C37-51 (BLU Pin 3)',
-            probeNegLabel: 'Hitam(-): C37-36 (PNK Pin 2)',
-            normalVal: '1.20 VAC (Crank)',
-            faultVal: '0.00 VAC (HILANG SINYAL)',
-            spec: 'Standar JB420 Bab 1A-115: > 0.5 VAC saat starter berputar',
-            instruction: 'Langkah 3: Pasang soket 3-pin C20, set multimeter ke AC Volt, starter mesin dan ukur tegangan AC antara C37-51 (BLU) dan C37-36 (PNK).',
-            normalVerdict: 'Sensor CKP membangkitkan sinyal AC 1.20 VAC normal saat mesin diputar starter.',
-            faultVerdict: 'Tidak ada sinyal AC! Cek celah udara sensor, kabel BLU/PNK, atau ganti sensor CKP.'
-          }
-        ]
-      },
-
+      ckp_3w: JB420Ref.reference('P0335'),
       cmp_3w: {
         badge: 'SOKET 3-PIN (1x3 · CMP C08)',
         connectorLabel: '3-Pin (1x3) Soket CMP C08 JB420',
@@ -7060,11 +6917,11 @@
             mode: 'OHMMETER (Ω)',
             probePosLabel: 'Merah(+): Terminal 2 ECT',
             probeNegLabel: 'Hitam(-): Terminal 1 ECT',
-            normalVal: '295 Ω (80°C)',
+            normalVal: '320 Ω (80°C)',
             faultVal: 'OL (PUTUS / P0118)',
-            spec: 'Standar JB420: ~2.45 kΩ (20°C) | ~290 Ω (80°C)',
+            spec: 'Standar JB420: ~2.45 kΩ (20°C) | 309–331 Ω (80°C)',
             instruction: 'Langkah 2: Ukur resistansi langsung pada 2 terminal sensor ECT C09 saat mesin suhu kerja (~80°C).',
-            normalVerdict: 'Thermistor NTC sensor ECT sehat (295 Ω pada 80°C).',
+            normalVerdict: 'Thermistor NTC sensor ECT sehat (320 Ω pada 80°C).',
             faultVerdict: 'Thermistor ECT putus (OL)! ECU membaca -40°C sehingga kipas menyala terus & bensin boros.'
           },
           {
@@ -8073,57 +7930,10 @@
         ]
       },
 
-      can_2w: {
-        badge: 'JARINGAN CAN BUS (CAN-H / CAN-L · 60 Ω)',
-        connectorLabel: 'Twisted Pair CAN Bus DLC 6–14 / ECM E23-04 & E23-19',
-        ecmHeader: 'ECM JB420 (E23) · DLC OBD-II',
-        sensorHeader: 'JARINGAN CAN BUS',
-        sensorTitle: 'CAN BUS',
-        sensorSub: 'ECM ↔ ABS ↔ TCM ↔ BCM',
-        wires: [
-          { sourceType: 'ecm', ecmPin: 'E23-04', sensorPin: 'DLC #6', ecmFunc: 'CAN High (+)', label: 'WHT/RED (CAN-H · 2.5–3.6V Pulsa)', color: '#ef4444' },
-          { sourceType: 'ecm', ecmPin: 'E23-19', sensorPin: 'DLC #14', ecmFunc: 'CAN Low (-)', label: 'WHT/BLU (CAN-L · 1.5–2.5V Pulsa)', color: '#38bdf8' }
-        ],
-        steps: [
-          {
-            title: '1. Tahanan Terminasi CAN (54–66 Ω)',
-            sub: 'DLC Pin 6 ↔ Pin 14 (Aki Dilepas!)',
-            activeWires: [0, 1],
-            faultWire: 0,
-            posSide: 'sensor', posWire: 0,
-            negSide: 'sensor', negWire: 1,
-            mode: 'OHMMETER (Ω)',
-            probePosLabel: 'Merah(+): DLC Pin 6 / E23-04 (CAN-H)',
-            probeNegLabel: 'Hitam(-): DLC Pin 14 / E23-19 (CAN-L)',
-            normalVal: '60.2 Ω',
-            faultVal: '120 Ω (PUTUS) / 2 Ω (SHORT)',
-            spec: 'Standar CAN ISO 11898: 54 – 66 Ω (2 Resistor 120 Ω Paralel)',
-            instruction: 'Langkah 1: WAJIB lepas kabel negatif aki dulu! Ukur tahanan antara DLC Pin 6 (CAN-H) dan Pin 14 (CAN-L). Normal 54–66 Ω.',
-            normalVerdict: 'Tahanan terminasi jaringan CAN Bus sempurna (60.2 Ω) · kedua resistor 120 Ω terhubung utuh.',
-            faultVerdict: 'Tahanan CAN menyimpang! Jika ~120 Ω salah satu jalur putus; jika < 10 Ω jalur CAN-H & CAN-L korslet.'
-          },
-          {
-            title: '2. Tegangan Pulsa CAN-H & CAN-L',
-            sub: 'E23-04 (~2.7V) & E23-19 (~2.3V)',
-            activeWires: [0, 1],
-            faultWire: 1,
-            posSide: 'ecm', posWire: 0,
-            negSide: 'chassis_gnd', negWire: 0,
-            mode: 'DC VOLT (V)',
-            probePosLabel: 'Merah(+): E23-04 (CAN-H) / E23-19 (CAN-L)',
-            probeNegLabel: 'Hitam(-): Massa Bodi (GND)',
-            normalVal: '2.72 V (H) · 2.28 V (L)',
-            faultVal: '0.00 V / 12.4 V (BUS OFF)',
-            spec: 'Bab 1A-205: CAN-H 2.5–4.5V · CAN-L 0.5–2.5V (Total H+L ≈ 5.0V)',
-            instruction: 'Langkah 2: Pasang aki, kunci kontak ON. Ukur tegangan CAN-H (E23-04) & CAN-L (E23-19) terhadap massa · jumlah keduanya harus ≈ 5.0V.',
-            normalVerdict: 'Tegangan diferensial jaringan CAN normal (H + L = 5.00 V).',
-            faultVerdict: 'Jalur CAN terganggu/korslet! Lepas soket modul ABS/TCM/BCM satu per satu untuk menemukan modul penyebab.'
-          }
-        ]
-      }
+      can_g20: JB420Ref.reference('P1674')
     };
 
-    let dynamicAutoCircuit = WIRING_CIRCUITS.coil_4w;
+    let dynamicAutoCircuit = null;
     let currentSimCircuitKey = 'auto';
     let currentSimStep = 0;
     let isSimFaultMode = false;
@@ -8588,6 +8398,13 @@
 
       if (imgPath) {
         if (imgEl) {
+          imgEl.onerror = () => {
+            imgWrap?.classList.add('hidden');
+            if (fbEl) {
+              fbEl.textContent = 'Foto belum tersedia di perangkat. Sambungkan kembali, tunggu status Siap Offline, lalu buka ulang kode ini.';
+              fbEl.classList.remove('hidden');
+            }
+          };
           imgEl.src = resolveOemImgUrl(imgPath);
           imgEl.alt = advice.wiring_cross_ref_note || advice.diagnosis_title || 'Diagram Wiring Asli OEM JB420';
         }
@@ -8736,7 +8553,7 @@
         : String(conn.connector_code || 'KOMPONEN').split('(')[0].trim().slice(0, 14).toUpperCase();
 
       return {
-        badge: `SOKET ${pinCount}-PIN (${layout} · OEM TERVERIFIKASI)`,
+        badge: `SOKET ${pinCount}-PIN (${layout} · KONFIRMASI FISIK)`,
         connectorLabel: conn.connector_code || `${pinCount}-Pin (${layout})`,
         connectorLayout: layout,
         pinCount,
@@ -8745,7 +8562,7 @@
         sensorTitle: shortTitle,
         sensorSub: `${pinCount}-Pin (${layout}) · Data OEM`,
         manualSourceVerified: true,
-        manualSourceLabel: 'PINOUT RESMI: SUZUKI GRAND VITARA JB420 (J20A)',
+        manualSourceLabel: 'RUJUKAN JB420 · BELUM DIKONFIRMASI',
         manualSourceSubtitle: `100% Data-Driven (${pinCount} Pin, Layout ${layout}) · ${advice.manual_page_ref || advice.manual_book_section || 'Buku Manual JB420'}.`,
         wires,
         steps
@@ -8837,130 +8654,68 @@
       }
     }
 
-    function selectSimCoilCylinder(cylNum) {
-      const c = getActiveSimCircuit();
-      if (!c || !c.isCoilCircuit || !c.coilArchKey) return;
-      const rebuilt = buildOemCoilCircuit(c.coilArchKey, cylNum, { useAltConnector: c.coilUseAlt });
-      if (c.manualSourceVerified === false) {
-        rebuilt.manualSourceVerified = false;
-        rebuilt.manualSourceLabel = c.manualSourceLabel;
-        rebuilt.manualSourceSubtitle = c.manualSourceSubtitle;
-        rebuilt.ecmHeader = 'FUSE · ECU (ILUSTRASI) · GND';
+    function renderPinTable(rows, selectable) {
+      const table = document.getElementById('table-wiring-pinouts');
+      if (!rows.length) {
+        table.innerHTML = '<tr><td colspan="3" class="py-3 text-amber-200">Pemetaan terminal belum tersedia. Gunakan rujukan manual untuk varian yang sesuai.</td></tr>';
+        return;
       }
-      if (currentSimCircuitKey === 'auto') {
-        dynamicAutoCircuit = rebuilt;
-      } else {
-        WIRING_CIRCUITS.coil_4w = rebuilt;
-      }
+      table.innerHTML = rows.map((r, i) => `
+        <tr class="agos-pin-row hover:bg-slate-800/40">
+          <td data-label="Terminal Pin" class="py-2.5 pr-3 align-top">${selectable
+            ? `<button type="button" class="agos-pin-chip text-amber-300" onclick="selectSimWireByClick(${i});scrollToPinout()">${esc(r.pin)}</button>`
+            : `<span class="agos-pin-chip text-amber-300">${esc(r.pin)}</span>`}</td>
+          <td data-label="Sinyal / Kabel" class="py-2.5 pr-3 align-top text-white font-mono">${esc(r.signal)}</td>
+          <td data-label="Fungsi Terminal" class="py-2.5 align-top">${esc(r.function)}</td>
+        </tr>`).join('');
+    }
+
+    function selectSimCoilCylinder(n) {
+      if (!getActiveSimCircuit()?.isCoilCircuit || ![1,2,3,4].includes(n)) return;
+      const circuit = JB420Ref.reference('P030'+n);
+      if (currentSimCircuitKey === 'auto') dynamicAutoCircuit = circuit;
+      else WIRING_CIRCUITS.coil_4w = circuit;
       currentSimStep = 0;
       renderWiringSimulator();
     }
 
     function syncWiringSimulatorFromAdvice(advice, appInfo) {
-      if (!advice) return;
       renderDiagInlineOemWiring(advice);
-
-      const baseKey = detectCircuitKindFromAdvice(advice);
-      const packId = advice.active_pack_id || (appInfo && appInfo.active_pack_id) || 'universal';
-      const fuelType = String((appInfo && appInfo.resolved_fuel_type) || 'Bensin').toLowerCase();
-      const isVerified = Boolean(advice.is_pinout_verified && packId !== 'universal');
-      const isCustomPack = isVerified && packId !== 'suzuki_jb420_builtin';
-      const targetCyl = detectCylinderFromAdvice(advice);
-      const yearNum = Number((appInfo && appInfo.year) || document.getElementById('input-year')?.value || 0);
-      const modelLow = String((appInfo && appInfo.model) || document.getElementById('input-model')?.value || '').toLowerCase();
-
-      const isUnverifiedStatus = String(advice.verification_status || '').toUpperCase() === 'UNVERIFIED';
-      const hasValidConnector = Boolean(advice.connector && Array.isArray(advice.connector.pins) && advice.connector.pins.length > 0);
-      // FR-05: Jika tidak ada data konektor (mis. 10 DTC Immobilizer Bab 10C & 6 DTC engine parsial) -> blokir gambar soket karangan!
-      if (!hasValidConnector && packId === 'suzuki_jb420_builtin') {
-        const isIcm10c = String(advice.section_code || '').toUpperCase().startsWith('10C');
-        dynamicAutoCircuit = {
-          unverifiedFallback: true,
-          needsPhysicalConfirm: false,
-          badge: 'GAMBAR SOKET BELUM TERSEDIA',
-          connectorLabel: 'Lihat Foto Wiring & Manual',
-          manualSourceVerified: false,
-          manualSourceLabel: 'Gambar soket belum tersedia di data, gunakan foto wiring dan buku manual',
-          manualSourceSubtitle: isIcm10c
-            ? `Untuk kode immobilizer (${advice.primary_dtc_code || 'Bab 10C'}), gunakan tabel 6 pin modul ICM (G24) di atas, foto wiring 9A-50 di bawah, dan buku manual fisik (${advice.manual_page_ref || 'Vol. 2 Bab 10C'}).`
-            : `Data tata letak rongga soket untuk kode ini belum tersedia di katalog. Gunakan foto wiring OEM di bawah dan buku manual fisik (${advice.manual_page_ref || advice.manual_book_section || 'Manual JB420'}).`,
-          wires: [],
-          steps: []
-        };
-      } else {
-        // 1. Khusus Koil Pengapian pada kendaraan Bensin yang punya arsitektur EWD OEM resmi -> pakai Builder Koil COP Per Silinder!
-        const coilArchKey = (baseKey === 'coil_4w' && fuelType !== 'diesel') ? resolveCoilArchKey(packId, appInfo) : null;
-        if (isVerified && coilArchKey) {
-          const useAlt = (coilArchKey === 'toyota_yaris_vios_1nzfe_2003_2016' && modelLow.includes('vios'))
-            || (coilArchKey === 'toyota_fortuner_gen1_2005_2015' && yearNum > 0 && yearNum <= 2008);
-          dynamicAutoCircuit = buildOemCoilCircuit(coilArchKey, targetCyl, { useAltConnector: useAlt });
-        } else if (isCustomPack) {
-          const built = buildDynamicCircuitFromPinout(advice, appInfo, baseKey === 'dynamic' ? null : baseKey);
-          if (built) {
-            dynamicAutoCircuit = built;
-          } else {
-            const tplKey = (baseKey && baseKey !== 'dynamic' && WIRING_CIRCUITS[baseKey]) ? baseKey : 'map_3w';
-            dynamicAutoCircuit = JSON.parse(JSON.stringify(WIRING_CIRCUITS[tplKey]));
-            dynamicAutoCircuit.manualSourceVerified = false;
-            dynamicAutoCircuit.manualSourceLabel = 'Peringatan: ILUSTRASI UMUM (PINOUT TUNGGAL · CEK SOKET FISIK)';
-            dynamicAutoCircuit.manualSourceSubtitle = `Gunakan tabel pinout resmi di atas; diagram di bawah adalah ilustrasi alur ukur prinsip kerja.`;
-          }
-        } else if (isVerified && packId === 'suzuki_jb420_builtin') {
-          if (baseKey === 'coil_4w') {
-            dynamicAutoCircuit = buildOemCoilCircuit('suzuki_jb420_builtin', targetCyl);
-          } else if (advice.connector) {
-            // FR-02: 100% Data-Driven langsung dari Single Source of Truth `advice.connector`!
-            dynamicAutoCircuit = buildCircuitFromVerifiedConnector(advice, appInfo, baseKey);
-          } else if (baseKey && baseKey !== 'dynamic' && WIRING_CIRCUITS[baseKey]) {
-            dynamicAutoCircuit = JSON.parse(JSON.stringify(WIRING_CIRCUITS[baseKey]));
-            dynamicAutoCircuit.manualSourceVerified = true;
-            dynamicAutoCircuit.manualSourceLabel = 'PINOUT RESMI: SUZUKI GRAND VITARA JB420 (J20A)';
-            dynamicAutoCircuit.manualSourceSubtitle = `Menggunakan topologi soket, warna kabel & standar multimeter asli JB420 (${advice.manual_book_section || 'Bab 1A & 9A'}).`;
-          } else {
-            dynamicAutoCircuit = buildDynamicCircuitFromPinout(advice, appInfo, null) || JSON.parse(JSON.stringify(WIRING_CIRCUITS.map_3w));
-          }
-        } else {
-          // Mode Universal / Diesel · prioritaskan connector / pinout DTC aktif; JANGAN pernah fallback ke Koil Pengapian!
-          const builtUniv = (baseKey === 'dynamic' || !baseKey) ? buildDynamicCircuitFromPinout(advice, appInfo, null) : null;
-          if (builtUniv) {
-            dynamicAutoCircuit = builtUniv;
-          } else {
-            const tplKey = (baseKey && baseKey !== 'dynamic' && WIRING_CIRCUITS[baseKey]) ? baseKey : (fuelType === 'diesel' ? 'ckp_3w' : 'map_3w');
-            dynamicAutoCircuit = tplKey === 'coil_4w'
-              ? buildOemCoilCircuit('suzuki_jb420_builtin', targetCyl)
-              : JSON.parse(JSON.stringify(WIRING_CIRCUITS[tplKey]));
-          }
-          const vehName = appInfo && (appInfo.brand || appInfo.model)
-            ? `${appInfo.brand || ''} ${appInfo.model || ''} ${appInfo.year || ''}`.trim()
-            : 'Model Ini';
-          dynamicAutoCircuit.ecmHeader = 'FUSE · ECU (ILUSTRASI) · GND';
-          dynamicAutoCircuit.manualSourceVerified = false;
-          dynamicAutoCircuit.manualSourceLabel = fuelType === 'diesel'
-            ? 'Peringatan: ILUSTRASI UMUM DIESEL (WAJIB CEK SOKET FISIK)'
-            : 'Peringatan: ILUSTRASI UMUM (REF. JB420 · BUKAN PINOUT ASLI)';
-          dynamicAutoCircuit.manualSourceSubtitle = `Tabel pinout OEM khusus kode ini pada ${vehName} belum tersedia · diagram di bawah adalah ilustrasi prinsip kerja sirkuit. Wajib ukur fisik dengan multitester.`;
-        }
+      const d = JB420Ref.entry(advice.primary_dtc_code);
+      const valid = d && JB420Ref.valid(advice.connector) && JB420Ref.valid(d.connector);
+      dynamicAutoCircuit = null;
+      if (valid) {
+        dynamicAutoCircuit = JB420Ref.requiresReference(d.sim_circuit_key) ? JB420Ref.reference(d.code) :
+          buildCircuitFromVerifiedConnector(advice, appInfo, d.sim_circuit_key);
       }
-
-      if (dynamicAutoCircuit && !dynamicAutoCircuit.unverifiedFallback && isUnverifiedStatus) {
-        dynamicAutoCircuit.needsPhysicalConfirm = true;
+      if (!dynamicAutoCircuit) {
+        dynamicAutoCircuit = {
+          unverifiedFallback:true, wires:[], steps:[],
+          badge:'TANPA GAMBAR SOKET',
+          manualSourceLabel: d ? 'Penampang belum tersedia atau belum lengkap' : 'Komponen belum teridentifikasi',
+          manualSourceSubtitle: !d ? 'Tidak ada diagram atau titik ukur generik. Gunakan kode aktif dan rujukan yang sesuai.'
+            : d.section_code.startsWith('10C-') ? 'Gunakan enam jalur ICM pada 9A-50. Posisi rumah G24 lihat 9A-96.'
+            : 'Periksa foto wiring dan buku manual. Jangan menebak posisi terminal.'
+        };
       }
       currentSimCircuitKey = 'auto';
       currentSimStep = 0;
-      const selEl = document.getElementById('sim-circuit-select');
-      if (selEl) selEl.value = 'auto';
+      if (isSimFaultMode) toggleSimFaultMode();
+      const sel = document.getElementById('sim-circuit-select');
+      sel.value='auto';
+      sel.disabled = Boolean(dynamicAutoCircuit.unverifiedFallback);
       renderWiringSimulator();
     }
 
     function getActiveSimCircuit() {
-      return currentSimCircuitKey === 'auto'
-        ? dynamicAutoCircuit
-        : (WIRING_CIRCUITS[currentSimCircuitKey] || WIRING_CIRCUITS.coil_4w);
+      return currentSimCircuitKey === 'auto' ? dynamicAutoCircuit : WIRING_CIRCUITS[currentSimCircuitKey];
     }
 
     function changeSimCircuit(key) {
+      if (!dynamicAutoCircuit || dynamicAutoCircuit.unverifiedFallback) return;
       currentSimCircuitKey = key;
       currentSimStep = 0;
+      if (isSimFaultMode) toggleSimFaultMode();
       renderWiringSimulator();
     }
 
@@ -8971,7 +8726,7 @@
 
     function selectSimWireByClick(wireIdx) {
       const c = getActiveSimCircuit();
-      if (c.wires[wireIdx] && c.wires[wireIdx].empty) return;
+      if (!c?.wires?.[wireIdx] || c.wires[wireIdx].empty) return;
       const foundStep = c.steps.findIndex(st => st.posWire === wireIdx || st.activeWires.includes(wireIdx));
       if (foundStep !== -1) {
         currentSimStep = foundStep;
@@ -8993,7 +8748,7 @@
     }
 
     function renderSimConnectorFace(c, s) {
-      const n = c.wires.length;
+      const n = c.connector?.pin_count || c.wires.length;
       const svg = document.getElementById('sim-connector-svg');
       if (!svg) return;
       const layout = String(c.connectorLayout || `1x${n}`).toLowerCase();
@@ -9014,28 +8769,25 @@
       const offsetX = Math.floor((220 - realTotalW) / 2);
 
       let cavities = '';
-      for (let i = 0; i < n; i++) {
+      for (let slot=0;slot<n;slot++) {
+        const number = c.connector?.face_order?.[slot] ?? slot+1;
+        const i = c.connector ? c.wires.findIndex(w=>w.pinNumber===number) : slot;
         const w = c.wires[i];
-        const r = isTwoRow ? Math.floor(i / cols) : 0;
-        const col = isTwoRow ? (i % cols) : i;
-        const x = offsetX + col * (pinW + gapX);
-        const y = 16 + r * (pinH + gapY);
-        if (w.empty) {
-          cavities += `
-            <g data-pin-index="${i + 1}">
-              <rect x="${x}" y="${y}" width="${pinW}" height="${pinH}" rx="4" fill="#020617" stroke="#475569" stroke-width="1.5" stroke-dasharray="3 2"/>
-              <text x="${x + pinW / 2}" y="${y + pinH - 10}" text-anchor="middle" fill="#64748b" font-size="11" font-weight="bold" font-family="monospace"> - </text>
-            </g>
-          `;
+        const x = offsetX + (slot % cols)*(pinW + gapX);
+        const y = 16 + Math.floor(slot/cols)*(pinH + gapY);
+        if (!w || w.empty) {
+          cavities += `<g data-pin-index="${number}" data-unmapped="true">
+            <rect x="${x}" y="${y}" width="${pinW}" height="${pinH}" rx="3" fill="#172130" stroke="#64748b" stroke-dasharray="2 2"/>
+            <text x="${x + pinW/2}" y="${y + 19}" text-anchor="middle" fill="#abbacf" font-size="9">${number}</text></g>`;
           continue;
         }
         const isPos = s.posWire === i;
         const isNeg = s.negSide !== 'chassis_gnd' && s.negWire === i && !(isPos && s.posSide === s.negSide);
-        const fill = isPos ? '#dc2626' : isNeg ? '#334155' : '#0f172a';
-        const stroke = isPos ? '#fecaca' : isNeg ? '#94a3b8' : w.color;
-        const badge = isPos ? '+' : isNeg ? '-' : (i + 1);
+        const fill = c.referenceOnly && s.activeWires.includes(i) ? '#92400e' : isPos ? '#dc2626' : isNeg ? '#334155' : '#0f172a';
+        const stroke = c.referenceOnly && s.activeWires.includes(i) ? '#fbbf24' : isPos ? '#fecaca' : isNeg ? '#94a3b8' : w.color;
+        const badge = number;
         cavities += `
-          <g class="cursor-pointer" data-pin-index="${i + 1}" onclick="selectSimWireByClick(${i})">
+          <g class="cursor-pointer" data-pin-index="${number}" onclick="selectSimWireByClick(${i})">
             <rect x="${x}" y="${y}" width="${pinW}" height="${pinH}" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
             <circle cx="${x + pinW / 2}" cy="${y + (isTwoRow ? 10 : 12)}" r="3.2" fill="${w.color}"/>
             <text x="${x + pinW / 2}" y="${y + (isTwoRow ? 25 : 29)}" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="bold" font-family="monospace">${badge}</text>
@@ -9058,7 +8810,15 @@
       const mainGrid = document.getElementById('sim-main-grid');
       const stepContainer = document.getElementById('sim-step-buttons');
 
-      if (!c || c.unverifiedFallback || !Array.isArray(c.wires) || c.wires.length === 0) {
+      const locked = !c || c.unverifiedFallback || !c.wires?.length || !c.steps?.length;
+      document.getElementById('sim-btn-fault-mode').classList.toggle('hidden', Boolean(locked || c.referenceOnly));
+      const chooser = document.getElementById('sim-cyl-switcher');
+      chooser.replaceChildren();
+      chooser.classList.add('hidden');
+      if (locked) {
+        for (const id of ['sim-manual-source-badge','sim-manual-source-subtitle','sim-wiring-svg','sim-connector-svg','sim-dmm-value','sim-dmm-spec','sim-dmm-probe-pos','sim-dmm-probe-neg','sim-instruction-bar','sim-connector-type-label']) {
+          document.getElementById(id)?.replaceChildren();
+        }
         if (orientBar) orientBar.classList.add('hidden');
         if (unvBanner) {
           unvBanner.classList.remove('hidden');
@@ -9075,7 +8835,22 @@
       }
 
       if (unvBanner) unvBanner.classList.add('hidden');
-      if (orientBar) orientBar.classList.toggle('hidden', !Boolean(c.needsPhysicalConfirm && currentSimCircuitKey === 'auto'));
+      if (orientBar) {
+        orientBar.classList.remove('hidden');
+        orientBar.textContent = 'Perlu konfirmasi fisik • '+(c.referenceOnly ? c.manualSourceSubtitle : 'Periksa sisi pandang dan pengunci konektor sesuai varian sebelum mengukur. Angka multimeter hanya simulasi.');
+      }
+      if (c.connector) {
+        renderPinTable(JB420Ref.pinRows(c.connector), true);
+        document.getElementById('pinout-section-title').textContent = 'Rujukan jalur · '+c.connectorLabel;
+      } else if (currentSimCircuitKey === 'auto' && window.__lastActiveDiagAdvice) {
+        const a=window.__lastActiveDiagAdvice;
+        renderPinTable(a.wiring_pinout || [], Boolean(a.connector));
+        document.getElementById('pinout-section-title').textContent = 'Jalur · '+(a.connector?.connector_code || 'JB420');
+      } else {
+        document.getElementById('pinout-section-title').textContent='Contoh terpisah · '+c.connectorLabel;
+        renderPinTable(c.wires.map(w=>({pin:w.sensorPin,signal:w.ecmPin,function:w.label})), true);
+      }
+      document.getElementById('diag-badge-pin').textContent = String(c.wires.length);
       if (mainGrid) mainGrid.classList.remove('hidden');
 
       const s = c.steps[currentSimStep] || c.steps[0];
@@ -9090,7 +8865,7 @@
       const srcSub = document.getElementById('sim-manual-source-subtitle');
       if (srcBadge) {
         if (currentSimCircuitKey !== 'auto') {
-          srcBadge.textContent = 'CONTOH SIRKUIT RESMI (JB420)';
+          srcBadge.textContent = 'CONTOH TERPISAH · JB420';
           srcBadge.className = 'px-2 py-0.5 rounded text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 font-mono';
         } else if (c.manualSourceVerified === false) {
           srcBadge.textContent = c.manualSourceLabel || 'Peringatan: ILUSTRASI UMUM (REF. JB420)';
@@ -9115,7 +8890,9 @@
           cylBar.innerHTML = `<span class="text-slate-400 font-semibold mr-1"><i class="fa-solid fa-gauge-high text-amber-400 mr-1"></i>Pilih Soket Koil Silinder:</span>` +
             [1, 2, 3, 4].map(num => {
               const ci = arch.cylinders[num];
-              const pCode = (c.coilUseAlt && ci.ecmPinAlt) ? ci.ecmPinAlt : ci.ecmPin;
+              const pCode = c.referenceOnly
+                ? JB420Ref.entry('P030'+num)?.connector?.pins.find(p=>p.pin===3)?.ecm_pin || '—'
+                : (c.coilUseAlt && ci.ecmPinAlt) ? ci.ecmPinAlt : ci.ecmPin;
               const act = Number(c.coilCyl) === num;
               const cls = act
                 ? 'px-2.5 py-1 rounded-md font-bold bg-amber-500/20 text-amber-300 border border-amber-500/60 font-mono'
@@ -9172,7 +8949,7 @@
         leftBoxesSvg += `
           <rect x="8" y="${minY}" width="152" height="${boxH}" rx="9" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
           <rect x="8" y="${minY}" width="152" height="${hdrH}" rx="7" fill="#1e293b"/>
-          <text x="18" y="${minY + hdrH - 4}" text-anchor="start" fill="#38bdf8" font-size="${n >= 6 ? '9.5' : '11'}" font-weight="bold" font-family="monospace">ECU / ECM</text>
+          <text x="18" y="${minY + hdrH - 4}" text-anchor="start" fill="#38bdf8" font-size="${n >= 6 ? '9.5' : '11'}" font-weight="bold" font-family="monospace">${c.pinCount===16?'CAN J/C':'ECU / ECM'}</text>
         `;
       }
 
@@ -9311,13 +9088,16 @@
         </g>
       `;
 
+      if (c.referenceOnly) {
+        document.querySelectorAll('#sim-wiring-svg .probe-transition').forEach(node=>node.remove());
+      }
       renderSimConnectorFace(c, s);
 
       const activePinNames = s.activeWires
         .filter(idx => c.wires[idx] && !c.wires[idx].empty)
         .map(idx => `${c.wires[idx].sensorPin} (${c.wires[idx].ecmPin})`)
         .join(' & ');
-      document.getElementById('sim-active-wire-badge').textContent = `Diuji: ${activePinNames}${s.negSide === 'chassis_gnd' ? ' → GND Bodi' : ''}`;
+      document.getElementById('sim-active-wire-badge').textContent = `Jalur: ${activePinNames}${s.negSide === 'chassis_gnd' ? ' → GND Bodi' : ''}`;
       document.getElementById('sim-dmm-mode-badge').textContent = s.mode;
       document.getElementById('sim-dmm-probe-pos').textContent = s.probePosLabel;
       document.getElementById('sim-dmm-probe-neg').textContent = s.probeNegLabel;
@@ -9329,18 +9109,25 @@
       const vTitle = document.getElementById('sim-verdict-title');
       const vDesc = document.getElementById('sim-verdict-desc');
 
-      if (!isSimFaultMode) {
+      if (c.referenceOnly) {
+        dmmVal.textContent='—';
+        dmmVal.className='text-2xl text-slate-300';
+        vBox.className='rounded-md p-2.5 border border-amber-500/40 text-xs space-y-1';
+        vTitle.className='text-amber-300 font-bold';
+        vTitle.textContent='IDENTIFIKASI JALUR • TANPA NILAI SIMULASI';
+        vDesc.textContent=s.normalVerdict;
+      } else if (!isSimFaultMode) {
         dmmVal.textContent = s.normalVal;
         dmmVal.className = 'text-2xl font-black text-emerald-400 tracking-tight mt-1';
         vBox.className = 'rounded-md p-2.5 border border-emerald-500/40 bg-emerald-950/40 text-xs space-y-1';
-        vTitle.textContent = 'HASIL UKUR: NORMAL (LULUS)';
+        vTitle.textContent = 'SIMULASI NORMAL • BUKAN HASIL UKUR';
         vTitle.className = 'text-emerald-400 font-bold';
         vDesc.textContent = s.normalVerdict;
       } else {
         dmmVal.textContent = s.faultVal;
         dmmVal.className = 'text-2xl font-black text-red-400 tracking-tight mt-1';
         vBox.className = 'rounded-md p-2.5 border border-red-500/50 bg-red-950/40 text-xs space-y-1';
-        vTitle.textContent = 'HASIL UKUR: ABNORMAL (PUTUS / RUSAK)';
+        vTitle.textContent = 'SIMULASI GANGGUAN • BUKAN HASIL UKUR';
         vTitle.className = 'text-red-400 font-bold';
         vDesc.textContent = s.faultVerdict;
       }
@@ -9611,7 +9398,7 @@
         sub = activeWire ? `${activeWire} · Cubit 2 jari / tombol + untuk zoom hingga 400%` : sub;
         agosSvgModalZoom = isPhone ? 1.8 : 1.3;
         if (instr) {
-          legendHtml = `<div class="flex items-start gap-2"><span class="text-cyan-400 font-bold shrink-0">Panduan Ukur:</span><span class="leading-relaxed">${esc(instr)}</span></div>`;
+          legendHtml = `<div class="flex items-start gap-2"><span class="text-cyan-400 font-bold shrink-0">Keterangan jalur</span><span class="leading-relaxed">${esc(instr)}</span></div>`;
         }
       } else if (sourceKey === 'sim-connector') {
         srcSvg = document.getElementById('sim-connector-svg');
@@ -9620,9 +9407,9 @@
         const negLbl = document.getElementById('sim-dmm-probe-neg')?.textContent || '';
         const specLbl = document.getElementById('sim-dmm-spec')?.textContent || '';
         const dmmVal = document.getElementById('sim-dmm-value')?.textContent || '';
-        title = `Penampang Soket Fisik (Tampak Depan) · ${cLbl}`;
-        sub = 'Nomor pin & posisi probe Merah (+) / Hitam (−) diperbesar penuh untuk mekanik senior';
-        agosSvgModalZoom = isPhone ? 1.5 : 1.15;
+        title = `Rujukan posisi soket · ${cLbl}`;
+        sub = 'Cocokkan sisi pandang dengan manual. Garis putus-putus menandai jalur di luar diagram.';
+        agosSvgModalZoom = 1;
         const pinRows = Array.from(document.querySelectorAll('#table-wiring-pinouts tr')).slice(0, 6).map(tr => {
           const tds = tr.querySelectorAll('td');
           if (tds.length < 2) return '';
@@ -10498,7 +10285,7 @@
         specs: [
           { label: 'Tegangan Referensi (Soket Dicabut)', val: '4.80 – 5.10 V (Pull-Up 5V dari ECU)' },
           { label: 'Suhu Dingin 20°C', val: 'Tahanan 2.2 – 2.7 kΩ (~3.4 V)' },
-          { label: 'Suhu Kerja Normal 80°C–90°C', val: 'Tahanan 0.29 – 0.35 kΩ (~0.85 V)' },
+          { label: 'Suhu Kerja Normal 80°C–90°C', val: 'Tahanan 309–331 Ω pada 80°C • 1C-7' },
           { label: 'Titik Nyala Kipas Radiator', val: '96°C ON → 91°C OFF' }
         ],
         pins: [
@@ -10781,7 +10568,7 @@
         steps: [
           '1. Baca scanner bagian Misfire Counter untuk mengetahui silinder mana yang pincang (misal P0302 = Silinder #2).',
           '2. Tukar posisi (Swap Test) koil Silinder #2 ke Silinder #1: jika kode pindah jadi P0301, dipastikan koil rusak.',
-          '3. Periksa karet selongsong bawah koil dari bekas loncatan api putih dan cek celah busi (0.8–1.1 mm).'
+          '3. Periksa karet selongsong bawah koil dari bekas loncatan api putih dan cek celah busi (1,0–1,1 mm).'
         ]
       }
     };
@@ -10804,7 +10591,7 @@
         shapeSubtitle: 'Direct Coil-On-Plug K14B (3-Pin: +12V IG, Trigger C01, Massa) terpasang di bawah boks filter udara',
         zoneName: 'Zona Atas Tutup Klep K14B (Di Bawah Boks Filter Udara)',
         locTitle: 'Letak Persis: Berjajar 4 Buah Melintang di Atas Kepala Silinder K14B (Lepas Boks Filter Udara Dahulu)',
-        torqueInfo: '1 Baut M6 per Koil (Torsi: 8–10 N·m) | Busi NGK KR6A-10 (18–22 N·m)',
+        torqueInfo: 'Busi yang sesuai tipe pada 1H-6 • 25 N·m',
         locDesc: 'Pada mesin melintang FWD Suzuki Ertiga K14B, keempat koil pengapian berada tepat di bawah rumah filter udara plastik hitam di atas mesin. Urutan Silinder #1 dimulai dari sisi kiri kendaraan (sisi puli/rantai timing) menuju Silinder #4 (sisi kanan/transmisi).',
         symptoms: 'Mesin brebet/pincang saat akselerasi atau idle AC ON, getaran mesin kasar, lampu MIL berkedip (P0300 / P0301–P0304), boros BBM.',
         sliderLabel: 'Beban Pengapian & Putaran Mesin K14B:',
@@ -11983,7 +11770,7 @@
           ${manSvgLbl(280, 66, 340, 44, 'Kumparan Primer (+B)', 'start')}
           ${manSvgLbl(236, 85, 150, 76, 'Inti Besi Berlapis', 'end')}
           ${manSvgLbl(276, 165, 340, 150, manIsFaultMode ? 'Boot Retak: Api Bocor' : 'Boot Karet Isolator', 'start')}
-          ${manSvgLbl(270, 216, 340, 210, 'Busi (Celah 0.8–1.1 mm)', 'start')}
+          ${manSvgLbl(270, 216, 340, 210, 'Busi (Celah 1,0–1,1 mm)', 'start')}
           ${manSvgLbl(222, 24, 150, 24, 'Soket 4-Pin', 'end')}`;
       }
 
@@ -12467,18 +12254,7 @@
       }
     } catch (_) {}
 
-    // Auto-check health on start
-    fetch('/health')
-      .then(r => r.json())
-      .then(d => {
-        const el = document.getElementById('server-status-text');
-        if (el) el.textContent = `${d.service || 'Engine'} · Aktif`;
-      })
-      .catch(() => {
-        const el = document.getElementById('server-status-text');
-        if (el) el.textContent = 'Mode Offline';
-      });
-  
+    // Status offline dikelola updater.js setelah semua aset diperiksa.
     // ---------- TOMBOL ORIENTASI LAYAR ANDROID & HANDLER TOMBOL BACK ----------
     let isHorizontalOrientation = false;
     function syncOrientationButtonUI() {

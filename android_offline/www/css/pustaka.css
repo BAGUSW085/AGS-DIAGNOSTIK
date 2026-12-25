@@ -1,0 +1,54 @@
+.bk{--bg:#101b29;--fg:#f2f6fa;--sub:#b7c8da;--line:#34495d;--panel:#162536;--tint:#112f35;--teal:#71e6cb;--warn:#ffcd86;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2vw,25px);font:14px/1.5 system-ui,sans-serif;overflow-wrap:anywhere;scroll-margin-top:114px}
+.agos-light .bk{--bg:#fff;--fg:#142633;--sub:#42586b;--line:#c1d1dc;--panel:#f5f9fc;--tint:#dcf6ef;--teal:#076654;--warn:#854700}
+.bk [hidden]{display:none!important}
+.bk h2,.bk h3{color:var(--fg);font-weight:720}
+.bk h2{font-size:23px;letter-spacing:-.025em}
+.bk h3{font-size:16px;line-height:1.35;margin:4px 0}
+.bk p{color:var(--sub);font-size:13px;margin-top:3px}
+.bk small,.bk strong{font-weight:660;font-size:12px;color:var(--teal)}
+.bk-head small,#bk-form small{letter-spacing:.14em;font-size:11px}
+.bk-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.bk-head,.bk-result .bk-row{justify-content:space-between}
+.bk button,.bk input:not([type=checkbox]),.bk select{min-width:0;max-width:100%;border:1px solid var(--line);font:inherit;border-radius:8px;background:var(--bg);color:var(--fg);padding:9px 12px}
+.bk button{font-size:13px;cursor:pointer;font-weight:620;min-height:39px}
+.bk button:hover{border-color:var(--teal)}
+.bk button.bk-main{background:#60e0c1;color:#062f31;border-color:#60e0c1;padding:11px 16px}
+.bk button.bk-main:hover{background:#83ebd1}
+.bk button:disabled{opacity:.6;cursor:wait}
+.bk :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.bk-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,28%) auto;gap:10px;margin:18px 0 14px}
+.bk-tools label{position:relative;min-width:0}
+.bk-tools i{position:absolute;top:14px;left:14px;color:var(--sub)}
+.bk #bk-q{width:100%;padding-left:38px;background:var(--panel);font-size:16px}
+.bk #bk-list,.bk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bk-card,.bk-result{padding:16px;background:var(--panel);border-radius:10px;border:1px solid var(--line);margin:0}
+.bk-card{display:flex;gap:14px}
+.bk-copy{min-width:0}
+.bk-book{background:var(--tint);color:var(--teal);display:grid;place-content:center;gap:6px;text-align:center;font-size:21px;border-left:4px solid currentColor;min-width:52px;height:72px;border-radius:3px 7px 7px 3px}
+.bk-book span{font:600 11px monospace}
+.bk-card .bk-row,.bk-result,#bk-more{margin-top:12px}
+.bk-tag{font-size:12px;background:var(--tint);color:var(--teal);border-radius:6px;padding:5px 8px}
+.bk-off .bk-tag{color:var(--warn)}
+.bk .bk-foot{margin-top:16px;font-size:12px}
+.bk-foot i{margin-right:5px}
+.bk .bk-warn,.bk #bk-status,.bk #bk-msg,.bk #bk-remove{color:var(--warn)}
+.bk #bk-msg:not(:empty),.bk #bk-note:not(:empty),.bk #bk-scope{margin:10px 0}
+.bk mark{background:#9cf1dc;color:#0e2c32;padding:1px 3px}
+dialog.bk{margin:auto;width:min(94vw,580px);max-height:92dvh;overflow:auto}
+dialog.bk::backdrop{background:#020a14cf}
+#bk-form label{display:block;font-size:13px;margin:10px 0 0;color:var(--fg)}
+#bk-form input:not([type=checkbox]){display:block;width:100%;margin-top:4px;font-size:16px;background:var(--panel)}
+#bk-form input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:#10b99e}
+#bk-form input[readonly]{opacity:.75}
+#bk-form .bk-grid{gap:0 12px}
+#bk-form p,#bk-form .bk-row{margin-top:13px}
+#bk-cancel{margin-left:auto}
+@media(max-width:920px){.bk #bk-list{grid-template-columns:1fr}.bk-tools{grid-template-columns:minmax(0,1fr) auto}.bk-tools label{grid-column:1/-1}}
+@media(max-width:520px){.bk-book{display:none}.bk-card,.bk-result{padding:13px}.bk button{padding:9px}.bk-head .bk-main{width:100%}.bk h2{font-size:21px}.bk-grid{grid-template-columns:1fr}}
+
+#tab-content-manuals > #pustaka.bk-searching ~ *{display:none!important}
+#jb420-cockpit-atlas{scroll-margin-top:114px}
+#bk-reference{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:10px;padding:14px;margin-top:12px}
+#bk-reference .bk-row{margin-top:6px;justify-content:space-between}
+#bk-location{text-wrap:balance}
+.bk button i.fa-arrow-up-right-from-square{font-size:11px;margin-left:4px}

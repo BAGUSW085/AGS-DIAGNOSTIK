@@ -719,7 +719,7 @@
           `<circle cx="735" cy="250" r="3.2" fill="#111827" stroke="#ffffff" stroke-width="1"/>
            <text x="748" y="236" text-anchor="end" style="font-size:8.5px;font-family:Consolas,monospace;font-weight:700;fill:#334155;">C37-15/29/48 (GND)</text>`
         )}
-        ${szNode('CKP_GV', 490, 315, 200, 68, '1. CKP Sensor (2-Pin)', '2. Baca Gigi Sensor Plate', 'Induktif: PNK (+) & BLU (-)',
+        ${szNode('CKP_GV', 490, 315, 200, 68, '1. CKP C20 (3 posisi)', '2. Baca Gigi Sensor Plate', 'C37-36 PNK / C37-51 BLU',
           `<circle cx="550" cy="315" r="3.2" fill="#be185d" stroke="#ffffff" stroke-width="1"/>
            <circle cx="645" cy="315" r="3.2" fill="#1d4ed8" stroke="#ffffff" stroke-width="1"/>`
         )}
@@ -868,7 +868,7 @@
         render_mode: 'suzuki_schematic', schematic_key: 'GV_P0335',
         scope: 'Suzuki Grand Vitara JB420 (J20A 2.0L)',
         stages: [
-          { shortLabel: '1. CKP → ECM', cat: 'INPUT', badge: 'INPUT PULSA CKP', title: 'Sensor CKP (PNK & BLU) → ECM C37-36 & C37-51', direction: 'Sensor CKP ──▶ ECM C37-36 (PNK) & C37-51 (BLU)', fromNodes: ['CKP_GV'], toNodes: ['ECM'], wireIds: ['GV_W9', 'GV_W10'], func: 'Sensor CKP induktif 2-pin membaca gigi crank plate saat starter & hidup.', prereq: 'Cek tahanan koil sensor CKP saat IG OFF.', asKey: 'IG OFF, Soket CKP Lepas', asTool: 'Multimeter Mode Ohm (Ω)', asSpec: '1.8 – 2.5 kΩ (20°C)', wires: [{ id: 'GV_W9', from: 'CKP (+)', to: 'ECM C37-36', color: 'PNK', role: 'Sinyal CKP' }, { id: 'GV_W10', from: 'CKP (-)', to: 'ECM C37-51', color: 'BLU', role: 'Sinyal CKP' }], nextHandoff: 'Cek Ground ECM & Starter.' }
+          { shortLabel: '1. CKP → ECM', cat: 'INPUT', badge: 'INPUT PULSA CKP', title: 'Sensor CKP (PNK & BLU) → ECM C37-36 & C37-51', direction: 'Sensor CKP ──▶ ECM C37-36 (PNK) & C37-51 (BLU)', fromNodes: ['CKP_GV'], toNodes: ['ECM'], wireIds: ['GV_W9', 'GV_W10'], func: 'Sensor CKP C20 membaca gigi crank plate saat starter & hidup.', prereq: 'Konfirmasi varian dan penomoran pada 1C-9 dan 9A-45.', asKey: 'Acuan diagram', asTool: 'Titik ukur ditahan', asSpec: '1C-10 • 480–660 Ω pada 20 °C, referensi saja', wires: [{ id: 'GV_W9', from: 'CKP PNK', to: 'ECM C37-36', color: 'PNK', role: 'Sinyal CKP' }, { id: 'GV_W10', from: 'CKP BLU', to: 'ECM C37-51', color: 'BLU', role: 'Sinyal CKP' }], nextHandoff: 'Cek Ground ECM & Starter.' }
         ]
       },
       hv_safety_interlock: {

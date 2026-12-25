@@ -127,7 +127,7 @@
       ],
       wires: [
         { colorCode: 'BLK', from: 'Sensor CKP C20 Pin 1 (Shield)', to: 'Massa Blok Mesin #3', dir: 'ground', role: 'Perisai anti-noise elektromagnetik (Pin 1 C20)', func: 'Menyaring gangguan medan magnet dari koil pengapian dan alternator.', keyState: 'IG OFF (Mode Ohm)', probe: 'Pin 1 C20 ↔ Massa Bodi', spec: '< 1 Ω (Tidak boleh short ke Pin 2/3)', faultHint: 'Shield putus bisa menimbulkan RPM melompat-lompat saat digas.' },
-        { colorCode: 'PNK', from: 'Sensor CKP C20 Pin 2 (−)', to: 'ECM Pin C37-36', dir: 'in', role: 'Sinyal pulsa posisi kruk as (−)', func: 'Pasangan diferensial jalur sinyal CKP yang terhubung langsung ke input ECM.', keyState: 'IG OFF (Mode Ohm)', probe: 'Tahanan Sensor Pin 2 ↔ Pin 3', spec: '1,68 – 2,52 kΩ @ 20°C · Kontinuitas kabel < 1 Ω', faultHint: 'Bila tahanan OL (putus) saat mesin panas → ganti Sensor CKP.' },
+        { colorCode: 'PNK', from: 'Sensor CKP C20 Pin 2 (−)', to: 'ECM Pin C37-36', dir: 'in', role: 'Sinyal pulsa posisi kruk as (−)', func: 'Pasangan diferensial jalur sinyal CKP yang terhubung langsung ke input ECM.', keyState: 'IG OFF (Mode Ohm)', probe: 'Titik ukur ditahan', spec: '480–660 Ω pada 20 °C (1C-10)', faultHint: 'Penomoran sensor 1C-9 dan harness 9A-45 perlu dikonfirmasi.' },
         { colorCode: 'BLU', from: 'Sensor CKP C20 Pin 3 (+)', to: 'ECM Pin C37-51', dir: 'in', role: 'Sinyal pulsa posisi kruk as (+)', func: 'Mengirimkan gelombang pulsa induktif saat kruk as berputar untuk hitung RPM & timing.', keyState: 'Cranking / Idle (AC Volt)', probe: 'Merah (+) C37-51 · Hitam (−) C37-36', spec: '> 0,5 V AC saat cranking (simetris)', faultHint: 'Pastikan kabel tidak terjepit dekat knalpot/blok mesin.' }
       ]
     },
@@ -222,7 +222,7 @@
         { step: 3, tag: 'GROUND', title: 'Massa Sensor C37-57', from: 'Sensor ECT C09 Pin 1', via: 'Kabel GRY/GRN', to: 'ECM Pin C37-57', wire: 'GRY/GRN', desc: 'Menutup rangkaian pembagi tegangan thermistor kembali ke ECM.' }
       ],
       wires: [
-        { colorCode: 'PPL/YEL', from: 'Sensor ECT C09 Pin 2', to: 'ECM Pin C37-24', dir: 'in', role: 'Sinyal suhu air radiator', func: 'Mengatur kekayaan BBM saat start dingin dan titik nyala kipas radiator.', keyState: 'IG ON', probe: 'Merah (+) C37-24 · Hitam (−) C37-57', spec: '~2,5 V @20°C · 0,5–0,7 V @80°C (Tahanan 2,0–3,0 kΩ @20°C / 0,29–0,35 kΩ @80°C)', faultHint: 'Jika ~5V terus (scanner -40°C) → soket lepas/putus (P0118), kipas langsung nyala fail-safe.' },
+        { colorCode: 'PPL/YEL', from: 'Sensor ECT C09 Pin 2', to: 'ECM Pin C37-24', dir: 'in', role: 'Sinyal suhu air radiator', func: 'Mengatur kekayaan BBM saat start dingin dan titik nyala kipas radiator.', keyState: 'IG ON', probe: 'Merah (+) C37-24 · Hitam (−) C37-57', spec: '~2,5 V @20°C · 0,5–0,7 V @80°C (Tahanan 2,29–2,62 kΩ @20°C / 309–331 Ω @80°C • 1C-7)', faultHint: 'Jika ~5V terus (scanner -40°C) → soket lepas/putus (P0118), kipas langsung nyala fail-safe.' },
         { colorCode: 'GRY/GRN', from: 'Sensor ECT C09 Pin 1', to: 'ECM Pin C37-57', dir: 'ground', role: 'Massa analog sensor', func: 'Jalur balik sensor suhu ke ECM.', keyState: 'IG OFF (Mode Ohm)', probe: 'Pin 1 ECT ↔ C37-57', spec: '< 1 Ω', faultHint: 'Periksa korosi pada soket dekat rumah thermostat.' }
       ]
     },
@@ -230,8 +230,8 @@
       id: 'gv_af_ho2s',
       category: 'efi',
       badge: '1A-54 · A/F & O2',
-      title: 'Sensor A/F Depan (4-Pin Upstream) & HO2S-2 Belakang (4-Pin C15)',
-      subtitle: 'Sensor-1 (4-Pin 2x2: O2 HTR RLY PNK, C37-32/38/37) & Sensor-2 Belakang C15 (C37-47/11/57)',
+      title: 'Sensor A/F Depan (C36) & HO2S-2 Belakang (4-Pin C15)',
+      subtitle: 'C36 (8 posisi • 6 jalur, 9A-43) & Sensor-2 Belakang C15 (C37-47/11/57)',
       dtcs: ['P0030', 'P0031', 'P0032', 'P0037', 'P0038', 'P0131', 'P0132', 'P0133', 'P0134', 'P0137', 'P0138', 'P0140'],
       isNonWiring: false,
       safetyGuard: 'ohm',
@@ -243,15 +243,15 @@
         { img: 'img/jb420_wiring/v2_a5_ecm_p3_9a45.webp', label: 'A-5 Lembar 3 (9A-45)', source: 'Vol 2 Bab 9A-45 (Diagram A-5 Kontrol Mesin)' }
       ],
       stages: [
-        { step: 1, tag: 'POWER', title: 'Suplai +12V HO2S Heater Relay & Kontrol PWM Heater', from: 'HO2S Heater Relay (#10 20A O2 HTR) & ECM C37-32 / C37-47', via: 'Kabel PNK (+12V) & PNK/BLU (PWM)', to: 'Heater A/F Sensor-1 (4-Pin) & HO2S-2 (C15)', wire: 'PNK', desc: 'HO2S Heater Relay menyuplai +12V ke Pin 1 Heater, sementara ECM memodulasi ground PWM (C37-32/47) agar elemen keramik mencapai > 350°C dengan cepat.' },
-        { step: 2, tag: 'INPUT', title: 'Sinyal Rasio Udara-BBM (4-Pin A/F Sensor-1)', from: 'A/F Sensor-1 (Pin 3 WHT & Pin 4 BLK)', via: 'C37-38 & C37-37', to: 'ECM Input Rasio Lambda', wire: 'WHT', desc: 'Membaca perbandingan udara-bahan bakar secara presisi (3,0–3,2V & 2,6–2,8V) untuk koreksi STFT/LTFT.' },
+        { step:1, tag:'POWER', title:'Pemanas A/F C36', from:'Relay O2 HTR', via:'C36 posisi 3 dan 4', to:'ECM C37-32', wire:'PNK', desc:'Cocokkan sisi terminal pada 1C-7 dan 9A-92. Jangan gunakan diagram sebagai instruksi probe.' },
+        { step:2, tag:'INPUT', title:'Sinyal dan resistor penyetel', from:'C36 posisi 7 dan 8', via:'C37-38 dan C37-37', to:'ECM', wire:'WHT', desc:'Resistor penyetel terhubung lewat posisi 1 dan 2. Lihat diagram 9A-43.' },
         { step: 3, tag: 'INPUT', title: 'Monitor Katalis HO2S Sensor-2 (4-Pin C15)', from: 'HO2S-2 Belakang C15 (Pin 2 RED & Pin 1 GRN)', via: 'ECM C37-11 & C37-57', to: 'Monitor Efisiensi Katalis', wire: 'RED', desc: 'Tegangan 0,1–0,9V stabil menandakan katalis sehat; berosilasi cepat menandakan katalis bocor/lemah.' }
       ],
       wires: [
-        { colorCode: 'PNK', from: 'HO2S Heater Relay (Sekring #10 20A O2 HTR)', to: 'Pin 1 Heater A/F Sensor-1 & Pin 4 HO2S-2 (+12V)', dir: 'power', role: 'Suplai +12V elemen pemanas (Heater) Sensor-1 & Sensor-2', func: 'Menyuplai tegangan kerja +12V ke kumparan pemanas keramik saat IG ON.', keyState: 'IG ON', probe: 'Merah (+) Pin 1 PNK · Hitam (−) Massa Bodi', spec: '10,0 – 14,0 V DC', faultHint: 'Jika 0V → periksa Sekring #10 (20A O2 HTR) dan HO2S Heater Relay di kotak relay.' },
-        { colorCode: 'PNK/BLU', from: 'ECM Pin C37-32 (S1) / C37-47 (S2 BLK/RED)', to: 'Pin 2 Heater (−) A/F Sensor-1 / Pin 3 HO2S-2', dir: 'out', role: 'Kontrol Heater PWM Low-Side dari ECM (P0030–P0032)', func: 'ECM memodulasi ground heater agar suhu elemen stabil > 350°C.', keyState: 'IG OFF (Mode Ohm, Soket Lepas)', probe: 'Ukur Pin 1 ↔ Pin 2 pada soket 4-pin sensor', spec: 'Sensor-1: 2,3–4,3 Ω · Sensor-2: 5–7 Ω @20°C', faultHint: 'Jika tahanan OL (putus) → muncul P0030/P0031 (depan) atau P0037 (belakang).' },
-        { colorCode: 'WHT', from: 'A/F Sensor-1 Pin 3 (+)', to: 'ECM Pin C37-38', dir: 'in', role: 'Sinyal utama A/F Sensor (+)', func: 'Mengukur arus pemompaan oksigen pada gas buang sebelum katalis.', keyState: 'IG ON / Idle Hangat', probe: 'Merah (+) C37-38 · Hitam (−) Massa', spec: '3,0 – 3,2 V DC', faultHint: 'Jika jatuh < 1V atau > 4,5V → cek korsleting harness/sensor rusak (P0131/P0132).' },
-        { colorCode: 'BLK', from: 'A/F Sensor-1 Pin 4 (−)', to: 'ECM Pin C37-37', dir: 'in', role: 'Sinyal referensi A/F Sensor (−)', func: 'Pasangan tegangan diferensial A/F Sensor-1 (4-Pin 2x2).', keyState: 'IG ON / Idle Hangat', probe: 'Merah (+) C37-37 · Hitam (−) Massa', spec: '2,6 – 2,8 V DC', faultHint: 'Selisih antara C37-38 dan C37-37 sekitar ~0,4 V pada campuran stoikiometri.' }
+        ...window.JB420Ref.paths(window.JB420Ref.entry('P0030')?.connector).map(p=>({
+          colorCode:p.wire_color,from:'C36 posisi '+p.pin,to:p.ecm_pin,dir:p.source_type==='power'?'power':'in',
+          role:p.terminal,func:p.function,keyState:'Acuan 9A-43',probe:'Titik ukur ditahan',spec:'Lihat Vol. 1, 1C-7',faultHint:'Cocokkan varian dan sisi pandang.'
+        }))
       ]
     },
     {
@@ -471,7 +471,7 @@
       badge: '1A-159 · CAN BUS',
       title: 'Jaringan Komunikasi CAN Bus (ECM ↔ TCM ↔ ABS ↔ BCM)',
       subtitle: 'Kabel Pilin CAN-High (RED/WHT) & CAN-Low (WHT/BLU) · Terminasi 60 Ω',
-      dtcs: ['P1674', 'P1676', 'P1678', 'P1685', 'U1073', 'U1100'],
+      dtcs: ['P1674', 'P1676', 'P1678', 'P1685', 'P1603'],
       isNonWiring: false,
       safetyGuard: 'ohm',
       photos: [
@@ -679,7 +679,7 @@
       id: 'gv_mod_icm',
       category: 'modules',
       badge: 'A-7 · IMMOBILIZER (10 DTC)',
-      title: 'Sistem Immobilizer (Modul ICM — G24 6-Pin)',
+      title: 'Sistem Immobilizer (Modul ICM — G24 • 6 jalur pada 9A-50)',
       subtitle: 'Antena Transponder Kunci → ICM G24 ↔ ECM (P1614, P1615, P1616, P1618)',
       dtcs: ['P1614', 'P1615', 'P1616', 'P1618', 'P1636'],
       isNonWiring: false,

@@ -44,7 +44,7 @@
         return makeJsonResponse({
           status: 'healthy',
           service: 'Siap Offline · JB420 Engine (94 DTC)',
-          version: '4.0.0-m1.1',
+          version: '4.0.0-m1.2',
           active_manuals_count: 1,
           jb420_catalog_loaded: true
         });
@@ -59,7 +59,7 @@
         const result = mm
           ? await mm.enhanceOfflineSearchResultAsync(bodyObj, raw)
           : raw;
-        return makeJsonResponse(result, 200);
+        return makeJsonResponse(global.JB420Ref.apply(result), 200);
       }
 
       // 3. GET /api/v1/diagnostics/cases (atau /api/cases)

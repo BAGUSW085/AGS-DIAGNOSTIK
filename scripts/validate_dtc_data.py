@@ -14,7 +14,7 @@ GAGAL (exit code 1) jika ditemukan:
      atau sisa file gambar text-only lama yang masih direferensikan di kode/atlas/JSON.
   3. Ketidakcocokan antara `connector.pin_count`, `len(connector.pins)`, `len(wiring_pinout)`,
      dan konfigurasi jumlah kabel di simulator UI (`WIRING_CIRCUITS` pada `index.html`),
-     atau pelanggaran kunci Opsi A (A/F Sensor-1 WAJIB 4-Pin 2x2, dilarang 6-Pin `af_6w`).
+     atau pelanggaran kunci Opsi A (A/F C36 wajib 8 posisi 2x4, dilarang 6-Pin `af_6w`).
   4. Duplikasi nomor pin, nomor pin < 1, nomor pin > `pin_count`, atau pin tidak berurutan 1..N.
   5. Ketidaksinkronan antara katalog Web & Offline APK atau adanya CDN eksternal di bundle offline.
 """
@@ -54,7 +54,7 @@ TEXT_ONLY_REF_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Ground truth OEM kritis yang dikunci dari audit Vol 1 & Vol 2 + keputusan user (Opsi A 4-Pin A/F)
+# Ground truth OEM kritis yang dikunci dari audit Vol 1 & Vol 2 + gambar C36 9A-43 dan 9A-92
 OEM_LOCKED_ASSERTIONS: dict[str, dict] = {
     "P0101": {"pin_count": 5, "layout": "1x5", "image": "img/jb420_wiring/v1_maf_p0101_1a62.webp"},
     "P0102": {"pin_count": 5, "layout": "1x5", "image": "img/jb420_wiring/v1_maf_p0101_1a62.webp"},
@@ -66,13 +66,13 @@ OEM_LOCKED_ASSERTIONS: dict[str, dict] = {
     "P0108": {"pin_count": 3, "layout": "1x3", "image": "img/jb420_wiring/v1_map_p0106_1a68.webp"},
     "P0116": {"pin_count": 2, "layout": "1x2", "image": "img/jb420_wiring/v1_ect_p0116_1a81.webp"},
     "P0118": {"pin_count": 2, "layout": "1x2", "image": "img/jb420_wiring/v1_ect_p0116_1a81.webp"},
-    "P0030": {"pin_count": 4, "layout": "2x2", "image": "img/jb420_wiring/v1_af_heater_p0030_1a54.webp"},
-    "P0031": {"pin_count": 4, "layout": "2x2", "image": "img/jb420_wiring/v1_af_heater_p0030_1a54.webp"},
-    "P0032": {"pin_count": 4, "layout": "2x2", "image": "img/jb420_wiring/v1_af_heater_p0030_1a54.webp"},
-    "P0131": {"pin_count": 4, "layout": "2x2", "image": "img/jb420_wiring/v1_af_p0131_1a94.webp"},
-    "P0132": {"pin_count": 4, "layout": "2x2", "image": "img/jb420_wiring/v1_af_p0131_1a94.webp"},
-    "P0133": {"pin_count": 4, "layout": "2x2", "image": "img/jb420_wiring/v1_af_p0131_1a94.webp"},
-    "P0134": {"pin_count": 4, "layout": "2x2", "image": "img/jb420_wiring/v1_af_p0131_1a94.webp"},
+    "P0030": {"pin_count": 8, "layout": "2x4", "image": "img/jb420_wiring/v1_af_heater_p0030_1a54.webp"},
+    "P0031": {"pin_count": 8, "layout": "2x4", "image": "img/jb420_wiring/v1_af_heater_p0030_1a54.webp"},
+    "P0032": {"pin_count": 8, "layout": "2x4", "image": "img/jb420_wiring/v1_af_heater_p0030_1a54.webp"},
+    "P0131": {"pin_count": 8, "layout": "2x4", "image": "img/jb420_wiring/v1_af_p0131_1a94.webp"},
+    "P0132": {"pin_count": 8, "layout": "2x4", "image": "img/jb420_wiring/v1_af_p0131_1a94.webp"},
+    "P0133": {"pin_count": 8, "layout": "2x4", "image": "img/jb420_wiring/v1_af_p0131_1a94.webp"},
+    "P0134": {"pin_count": 8, "layout": "2x4", "image": "img/jb420_wiring/v1_af_p0131_1a94.webp"},
     "P0037": {"pin_count": 4, "layout": "2x2", "image": "img/jb420_wiring/v1_ho2s_p0037_1a59.webp"},
     "P0137": {"pin_count": 4, "layout": "2x2", "image": "img/jb420_wiring/v1_ho2s2_p0137_1a97.webp"},
     "P0335": {"pin_count": 3, "layout": "1x3", "image": "img/jb420_wiring/v1_ckp_p0335_1a115.webp"},
@@ -105,9 +105,11 @@ def parse_ui_wiring_circuit_wire_counts(html_text: str) -> dict[str, int]:
     block = html_text[m_start.start(): m_start.start() + m_end.start()]
     counts: dict[str, int] = {}
 
-    # coil_4w dibuat lewat buildOemCoilCircuit('suzuki_jb420_builtin', 1) -> 3 pin COP J20A
-    if "coil_4w: buildOemCoilCircuit('suzuki_jb420_builtin'" in block:
-        counts["coil_4w"] = 3
+    # Diagram from catalog. Validate the binding independently of the actual data.
+    for key, code, positions in (("coil_4w","P0301",3), ("af_c36","P0030",8),
+                                 ("can_g20","P1674",16), ("ckp_3w","P0335",3)):
+        if f"{key}: JB420Ref.reference('{code}')" in block:
+            counts[key] = positions
 
     key_pattern = re.compile(r"^\s{6}([a-z0-9_]+):\s*\{", re.MULTILINE)
     matches = list(key_pattern.finditer(block))
@@ -208,7 +210,7 @@ def main() -> int:
             pcount = conn.get("pin_count")
             pins = conn.get("pins")
             layout = str(conn.get("layout") or "")
-            if not isinstance(pcount, int) or pcount < 1 or pcount > 8:
+            if not isinstance(pcount, int) or pcount < 1 or pcount > 16:
                 errors.append(f"[{code}] connector.pin_count tidak valid: {pcount!r}")
             elif not isinstance(pins, list) or len(pins) != pcount:
                 errors.append(f"[{code}] Mismatch connector.pin_count ({pcount}) vs len(connector.pins) ({len(pins) if isinstance(pins, list) else 'N/A'})!")
@@ -245,10 +247,10 @@ def main() -> int:
                         f"vs connector.pin_count ({pcount})!"
                     )
 
-            if not re.match(r"^[12]x[1-8]$", layout):
+            if not re.fullmatch(r"[12]x[1-8]", layout) or int(layout[0])*int(layout[2]) != pcount:
                 errors.append(f"[{code}] connector.layout tidak valid: '{layout}'")
 
-    # ── CHECK 5: VERIFIKASI KUNCI OEM GROUND TRUTH & OPSI A (4-PIN A/F) ────────
+    # ── CHECK 5: VERIFIKASI KUNCI OEM GROUND TRUTH & C36 (8 POSISI) ────────
     for code, expected in OEM_LOCKED_ASSERTIONS.items():
         ent = by_code.get(code)
         if not ent:
@@ -286,9 +288,9 @@ def main() -> int:
             continue
         txt = fpath.read_text(encoding="utf-8")
         if "af_6w" in txt:
-            errors.append(f"[OPSI A VIOLATION] Identifier 'af_6w' masih ditemukan di {label}!")
+            errors.append(f"[C36] Identifier 'af_6w' masih ditemukan di {label}!")
         if re.search(r"6-Pin\s*(?:Wideband|Soket\s*A/F|JB420)|6-Kabel\s*A/F|A/F\s*\(6-Kabel", txt, re.IGNORECASE):
-            errors.append(f"[OPSI A VIOLATION] Teks asumsi A/F 6-Pin masih ditemukan di {label}!")
+            errors.append(f"[C36] Teks asumsi A/F 6-Pin masih ditemukan di {label}!")
         for obs in OBSOLETE_TEXT_ONLY_FILES:
             if obs in txt:
                 errors.append(f"[TEXT-ONLY ASSET] Referensi file text-only lama '{obs}' masih ada di {label}!")
@@ -422,9 +424,8 @@ def main() -> int:
             errors.append(
                 f"[OFFLINE PARITY] Jumlah wiring_diagrams offline ({len(off_data.get('wiring_diagrams', {}))}) != web ({len(registry)})!"
             )
-        off_p0030 = next((d for d in off_data.get("dtc_catalog", []) if d.get("code") == "P0030"), None)
-        if not off_p0030 or (off_p0030.get("connector") or {}).get("pin_count") != 4:
-            errors.append("[OFFLINE PARITY] P0030 di android_offline/www/data/jb420_catalog.json belum 4-pin!")
+        if off_data != data:
+            errors.append("[OFFLINE PARITY] Versi katalog PWA dan www berbeda.")
     else:
         errors.append(f"[OFFLINE PARITY] File katalog offline tidak ditemukan: {CATALOG_OFFLINE}")
 
@@ -434,6 +435,50 @@ def main() -> int:
             if forbidden in off_html:
                 errors.append(f"[OFFLINE ZERO-CDN] URL CDN eksternal terdeteksi di offline index.html: {forbidden}")
 
+    # Physical cavities, function and order are independent assertions.
+    # References: 9A-41, 9A-43, 9A-45, 9A-50, 9A-91, 9A-92, 9A-96, 1A-159.
+    def check_map(code, key, count, expected, face=None):
+        e = by_code.get(code, {})
+        co = e.get("connector") or {}
+        positions = co.get("pins") or []
+        mapped = {p.get("pin"):(p.get("ecm_pin"),p.get("wire_color"))
+                  for p in positions if not p.get("unmapped")}
+        if e.get("sim_circuit_key") != key or co.get("pin_count") != count or mapped != expected:
+            errors.append(f"[{code}] Cavity count or wiring conflicts with OEM cross-check.")
+        if face and co.get("face_order") != face:
+            errors.append(f"[{code}] Urutan rongga salah.")
+        for p in positions:
+            if p.get("unmapped") and any(p.get(k) for k in ("ecm_pin", "wire_color", "terminal")):
+                errors.append(f"[{code}] Jalur rekaan pada posisi tanpa pemetaan.")
+    for i, wire in enumerate(("BRN","BRN/BLK","BRN/WHT","BRN/YEL"),1):
+        check_map(f"P030{i}", "coil_4w", 3, {1:("IG COIL","BLK/WHT"),2:("GND BLOK","BLK/ORN"),3:(f"C37-{22-i}",wire)})
+    for code in "P0030 P0031 P0032 P0131 P0132 P0133 P0134 P0171 P0172 P2195 P2196".split():
+        check_map(code,"af_c36",8,{1:("C37-35","RED/YEL"),2:("C37-34","RED/BLU"),3:("O2 HTR RLY","PNK"),
+            4:("C37-32","PNK/BLU"),7:("C37-38","WHT"),8:("C37-37","BLK")},list(range(1,9)))
+    for code in ("P1674","P1676","P1678","P1685"):
+        check_map(code,"can_g20",16,{6:("CAN J/C","RED"),14:("CAN J/C","WHT")},list(range(16,0,-1)))
+    check_map("P0335","ckp_3w",3,{1:("GND BLOK","BLK"),2:("C37-36","PNK"),3:("C37-51","BLU")})
+    for e in catalog:
+        if e["section_code"].split("-")[0] not in ("1A","10C"):
+            continue
+        code=e["code"]
+        if e["oem_wiring_image"] not in sw_txt or e["atlas_module_id"] not in scope_cfg["active_atlas_modules"]:
+            errors.append(f"[{code}] Foto atau modul di luar daftar luring aktif.")
+        for p,row in zip((e.get("connector") or {}).get("pins",[]),e.get("wiring_pinout") or []):
+            if p.get("unmapped"):
+                continue
+            if row["pin"] != "{} (Pin {})".format(p["ecm_pin"],p["pin"]) or row["signal"] != "{} — {}".format(p["wire_color"],p["terminal"]) or row["function"] != p["function"]:
+                errors.append(f"[{code}] Baris pinout dan katalog tidak sinkron.")
+        if re.search(r"Ground Koil Pin 3|1[.,]68\s*[-–]\s*2[.,]52\s*kΩ|18\s*[-–]\s*22\s*N·m",json.dumps(e,ensure_ascii=False),re.I):
+            errors.append(f"[{code}] Nilai lama masih ditemukan.")
+    for base in (WEB_PWA, OFFLINE_WWW):
+        raw=(base/"js/embedded-data.js").read_text(encoding="utf-8")
+        if json.loads(raw.split("=",1)[1].strip().rstrip(";"))["jb420_catalog"] != data:
+            errors.append(f"[{base}] Katalog tertanam tidak sesuai.")
+        if "js/jb420-reference.js" not in (base/"index.html").read_text(encoding="utf-8") or "/js/jb420-reference.js" not in sw_txt:
+            errors.append(f"[{base}] Modul rujukan tidak terpasang.")
+    if CATALOG_WEB.exists() and json.loads(CATALOG_WEB.read_text(encoding="utf-8")) != data:
+        errors.append("Katalog sumber dan PWA berbeda.")
     # ── RINGKASAN LAPORAN QA GATE ──────────────────────────────────────────────
     print("=" * 72)
     print("  AGOS SMART DIAGNOSTIK — AUTOMATED DTC & WIRING OEM QA GATE REPORT")
@@ -441,7 +486,7 @@ def main() -> int:
     print(f"  Total DTC Diaudit          : {len(catalog)}")
     print(f"  Shared Wiring Assets       : {len(registry)}")
     print(f"  UI WIRING_CIRCUITS Parsed  : {len(ui_wire_counts)} sirkuit")
-    print(f"  OEM Ground-Truth Locks     : {len(OEM_LOCKED_ASSERTIONS)} DTC kritis (termasuk P0101, P0030 4-Pin, P0106)")
+    print(f"  OEM Ground-Truth Locks     : {len(OEM_LOCKED_ASSERTIONS)} DTC kritis (termasuk P0101, P0030 C36, P0106)")
     print(f"  Total Warnings             : {len(warnings)}")
     print(f"  Total Errors               : {len(errors)}")
     print("-" * 72)
@@ -459,10 +504,10 @@ def main() -> int:
 
     print("  [PASS]  100% DTC memiliki wiring_ref_id & file gambar OEM HD fisik (Web + Offline).")
     print("  [PASS]  0 referensi text-only tanpa gambar & 0 file text-only usang tersisa.")
-    print("  [PASS]  100% connector.pin_count === len(pins) === len(wiring_pinout) === UI wires.")
+    print("  [PASS]  100% connector.pin_count === len(pins) === len(wiring_pinout) === posisi UI.")
     print("  [PASS]  0 duplikasi pin & 0 nomor pin di luar rentang 1..pin_count.")
-    print("  [PASS]  Opsi A A/F Sensor-1 4-Pin (2x2) terkunci ketat (0 sisa af_6w / 6-pin).")
-    print("  [PASS]  Paritas katalog Web ↔ Offline APK 100% identik & Zero-CDN terverifikasi.")
+    print("  [PASS]  C36 8 posisi / 6 jalur, G20 16 posisi / 2 jalur CAN, koil dan CKP sesuai kunci dokumen.")
+    print("  [PASS]  Katalog web dan www sinkron. Ini bukan pengujian APK atau kendaraan.")
     print("=" * 72)
     print("  STATUS QA GATE: 100% LULUS (EXIT CODE 0)")
     print("=" * 72)

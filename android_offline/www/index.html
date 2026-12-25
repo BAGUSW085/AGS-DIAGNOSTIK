@@ -3,22 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=4.0, user-scalable=yes, viewport-fit=cover">
-  <meta name="theme-color" content="#020617">
+  <meta name="theme-color" content="#0c1017">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="AGOS Diagnostik">
-  
+  <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <title>AGOS Smart Diagnostik | Asisten Diagnosa ECU, DTC &amp; Wiring OEM</title>
-  <!-- Compiled Local Stylesheet & Local Font Awesome (100% Zero-CDN, Identik Web & APK Offline) -->
-    <link rel="stylesheet" href="css/app.css">
+  <title>AGOS Smart Diagnostik | Diagnosa Engine Suzuki Grand Vitara JB420</title>
+  <!-- Compiled Local Stylesheet, Single Theme Token & Local Font Awesome (100% Zero-CDN) -->
+  <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/fontawesome.min.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/pustaka.css">
   <script>
     (function () {
       try {
-        if (localStorage.getItem('agos_theme') === 'light') {
+        const pref = localStorage.getItem('agos_theme') || 'dark';
+        const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        if (pref === 'light' || (pref === 'auto' && prefersLight)) {
           document.documentElement.classList.add('agos-light');
         }
         if (localStorage.getItem('agosSeniorText') === '1') {
@@ -28,78 +32,99 @@
     })();
   </script>
 </head>
-<body class="bg-[#0b0f17] text-slate-100 min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col">
 
-  <!-- TOP APPBAR & DESKTOP NAVIGATION HEADER (WORKSHOP DIAGNOSTIC INSTRUMENT · 3 PILAR) -->
-  <header class="bg-[#111827] border-b border-slate-700 sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-      <!-- ROW 1: BRAND LOGO + TITLE + ACTION CLUSTER (BERSIH & TANPA TERPOTONG) -->
-      <div class="agos-header-row h-14 sm:h-15 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-md overflow-hidden border border-slate-700 bg-[#080c13] flex items-center justify-center shrink-0">
-            <img src="icon-192.png" alt="Logo AGOS Smart Diagnostik" width="36" height="36" fetchpriority="high" class="w-full h-full object-cover">
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">AGOS DIAGNOSTIK</h1>
-              <span class="hidden xs:inline text-xs px-1.5 py-0.5 rounded bg-[#080c13] text-amber-300 border border-slate-700 font-mono font-bold shrink-0">SEC 1A · v2.3.1</span>
-            </div>
-            <p class="text-xs text-slate-400 truncate hidden lg:block">Bench &amp; Manual OEM 3-Pilar · Grand Vitara JB420 (J20A) &amp; Weighted CBR</p>
-          </div>
+  <!-- BAR ATAS TIPIS: LOGO + PENCARIAN GLOBAL 1-BARIS MULTI-DTC + 1 IKON PENGATURAN -->
+  <header class="agos-v3-topbar">
+    <div class="agos-v3-topbar-inner">
+      <div class="agos-v3-brand">
+        <div class="agos-v3-brand-logo">
+          <img src="icon-192.png" alt="Logo AGOS Smart Diagnostik" width="36" height="36" fetchpriority="high" class="w-full h-full object-cover">
         </div>
-
-        <!-- ACTION CLUSTER: SAKELAR INDUSTRIAL GELAP / MANUAL OEM + A+ + ORIENTASI + STATUS -->
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" id="btn-toggle-theme" onclick="toggleWorkshopTheme()" class="flex items-center gap-1.5 text-xs font-semibold text-slate-200 bg-[#080c13] hover:bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-md shrink-0 active:scale-95 transition whitespace-nowrap" title="Pindah antara Industrial Dark Tool (Kolong Mobil) dan OEM Service Manual (Kertas Terang)" aria-label="Ganti antara Industrial Gelap dan Manual OEM Terang">
-            <i id="icon-theme-mode" class="fa-solid fa-book-open text-amber-400" aria-hidden="true"></i>
-            <span id="label-theme-mode" class="hidden sm:inline">Manual OEM</span>
-          </button>
-          <button type="button" id="btn-toggle-senior-text" onclick="toggleSeniorTextMode()" class="flex items-center gap-1 text-xs font-bold text-amber-300 bg-amber-950/70 hover:bg-amber-900/80 border border-amber-500/60 px-2.5 py-1.5 rounded-md shrink-0 active:scale-95 transition whitespace-nowrap" title="Perbesar ukuran teks untuk kemudahan baca mekanik senior" aria-label="Perbesar ukuran teks">
-            <i class="fa-solid fa-magnifying-glass-plus text-amber-400" aria-hidden="true"></i>
-            <span id="label-senior-text">A+</span><span class="hidden md:inline"> Teks</span>
-          </button>
-          <button type="button" id="btn-toggle-orientation" onclick="toggleAppOrientation()" class="flex items-center gap-1.5 text-xs font-semibold text-cyan-300 bg-[#080c13] hover:bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-md shrink-0 active:scale-95 transition whitespace-nowrap" title="Putar layar Horizontal atau Vertikal" aria-label="Putar orientasi layar"><i class="fa-solid fa-mobile-screen-button rotate-90 text-cyan-300" id="icon-orientation" aria-hidden="true"></i><span id="label-orientation" class="hidden sm:inline">Horizontal</span></button>
-          <div class="hidden md:flex items-center gap-1.5 text-xs font-mono text-emerald-300 bg-[#080c13] border border-slate-700 px-2.5 py-1.5 rounded-md shrink-0 max-w-[260px]" role="status" aria-live="polite">
-            <span class="w-2 h-2 rounded-sm bg-emerald-400 shrink-0" aria-hidden="true"></span>
-            <span id="server-status-text" class="font-medium truncate">Engine Siap</span>
-          </div>
+        <div class="min-w-0">
+          <h1 class="agos-v3-brand-title">AGOS</h1>
+          <div class="agos-v3-brand-idx">JB420 Engine · v4.0</div>
         </div>
       </div>
 
-      <!-- ROW 2: DESKTOP/TABLET NAVIGATION TABS · 3 PILAR UTAMA -->
-      <nav aria-label="Navigasi Utama 3 Pilar" class="hidden sm:flex items-center gap-2 overflow-x-auto no-scrollbar pb-3">
-        <button type="button" onclick="switchTab('diagnostic')" id="tab-btn-diagnostic" class="nav-tab shrink-0 px-4 py-2 text-xs sm:text-sm font-bold rounded-md text-white bg-brand-600 border border-brand-400 transition flex items-center gap-2 active:scale-95">
-          <i class="fa-solid fa-stethoscope text-xs" aria-hidden="true"></i>
-          <span>1. Diagnosis Cepat</span>
+      <!-- PENCARIAN GLOBAL 1-BARIS (MULTI-DTC, GEJALA ENGINE + RIWAYAT) -->
+      <form id="global-search-form" class="agos-v3-search-form" role="search" aria-label="Pencarian cepat Multi-DTC atau gejala engine JB420" onsubmit="event.preventDefault(); runExpressSearchInstant(document.getElementById('input-express-search').value, true);">
+        <label for="input-express-search" class="sr-only">Cari kode DTC atau gejala engine JB420</label>
+        <input
+          type="search"
+          id="input-express-search"
+          class="agos-v3-search-input"
+          autocomplete="off"
+          onfocus="toggleGlobalRecentBar(true)"
+          onclick="toggleGlobalRecentBar(true)"
+          oninput="runExpressSearchInstant(this.value)"
+          placeholder="Cari DTC / gejala (mis. P0302 P0118, mesin tidak mau hidup)..."
+        >
+        <button type="submit" class="agos-v3-search-btn" aria-label="Cari dan analisa sekarang">
+          <i class="fa-solid fa-magnifying-glass text-xs" aria-hidden="true"></i>
+          <span class="hidden sm:inline">Cari</span>
         </button>
-        <button type="button" onclick="switchTab('database')" id="tab-btn-database" class="nav-tab shrink-0 px-4 py-2 text-xs sm:text-sm font-medium rounded-md text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700 transition flex items-center gap-2 active:scale-95">
-          <i class="fa-solid fa-database text-xs text-cyan-300" aria-hidden="true"></i>
-          <span>2. Data Kasus Kemiripan (CBR)</span>
-        </button>
-        <button type="button" onclick="switchTab('manuals')" id="tab-btn-manuals" class="nav-tab shrink-0 px-4 py-2 text-xs sm:text-sm font-medium rounded-md text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700 transition flex items-center gap-2 active:scale-95">
-          <i class="fa-solid fa-diagram-project text-xs text-amber-400" aria-hidden="true"></i>
-          <span>3. Wiring Asli &amp; DTC (JB420)</span>
-        </button>
-      </nav>
+      </form>
+
+      <!-- 1 IKON PENGATURAN (TEMA, TEKS A+, ORIENTASI, UPDATE, EKSPOR) -->
+      <button type="button" id="btn-open-settings" onclick="openSettingsModal()" class="agos-v3-icon-btn" aria-label="Buka Pengaturan" aria-haspopup="dialog" title="Pengaturan tema, teks A+, pembaruan, dan cadangan data">
+        <i class="fa-solid fa-gear text-sm" aria-hidden="true"></i>
+        <span class="hidden md:inline">Pengaturan</span>
+      </button>
+    </div>
+
+    <!-- TRAY RIWAYAT TERAKHIR & DETEKSI INSTAN MULTI-DTC -->
+    <div id="global-search-tray" class="agos-v3-search-tray hidden">
+      <div id="global-recent-bar" class="agos-v3-recent-bar hidden">
+        <span class="text-xs font-bold" style="color:var(--agos-muted);">Terakhir:</span>
+        <div id="global-recent-chips" class="flex flex-wrap items-center gap-1.5"></div>
+        <button type="button" id="btn-close-recent-bar" onclick="toggleGlobalRecentBar(false)" class="ml-auto text-xs font-semibold px-2.5 py-1 rounded" style="min-height:36px;color:var(--agos-muted);border:1px solid var(--agos-border);">Tutup</button>
+      </div>
+      <div id="express-search-results" class="hidden space-y-2 pt-2"></div>
     </div>
   </header>
 
-  <!-- MAIN CONTAINER (WITH BOTTOM SAFE PADDING FOR ANDROID BOTTOM NAVIGATION BAR) -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 pt-4 pb-24 sm:py-6">
+  <!-- SHELL UTAMA: RAIL KIRI 3 PILAR (TABLET/DESKTOP >= 900px) + AREA KONTEN -->
+  <div class="agos-v3-shell-body">
+    <nav id="agos-left-rail" aria-label="Navigasi 3 Pilar Utama" role="tablist">
+      <div class="agos-v3-rail-heading">3 PILAR INTI</div>
+      <button type="button" role="tab" aria-selected="true" onclick="switchTab('diagnostic')" id="tab-btn-diagnostic" class="nav-tab agos-v3-nav-btn is-active">
+        <i class="fa-solid fa-stethoscope text-sm" aria-hidden="true"></i>
+        <span>Diagnosa</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" onclick="switchTab('database')" id="tab-btn-database" class="nav-tab agos-v3-nav-btn">
+        <i class="fa-solid fa-database text-sm" aria-hidden="true"></i>
+        <span>Kasus (CBR)</span>
+      </button>
+      <button type="button" role="tab" aria-selected="false" onclick="switchTab('manuals')" id="tab-btn-manuals" class="nav-tab agos-v3-nav-btn">
+        <i class="fa-solid fa-diagram-project text-sm" aria-hidden="true"></i>
+        <span>Wiring &amp; Manual</span>
+      </button>
+
+      <div class="agos-v3-rail-footer">
+        <div class="agos-v3-status-box" role="status" aria-live="polite">
+          <div class="font-bold" style="color:var(--agos-text);" id="server-status-text">Memeriksa penyimpanan lokal…</div>
+          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);">v4.0.0-m1.2 · JB420 Engine</div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- MAIN CONTAINER (DENGAN PADDING AMAN UNTUK BOTTOM NAV HP) -->
+    <main class="agos-v3-main">
 
     <!-- ============================================================== -->
     <!-- TAB 1: DIAGNOSA BERBOBOT & SARAN MANUAL REPAIR BOOK (UTAMA)     -->
     <!-- ============================================================== -->
     <section id="tab-content-diagnostic" class="tab-pane space-y-4 sm:space-y-6">
 
-      <!-- COLLAPSIBLE QUICK SAMPLE PICKER (PRESET UJI DIAGNOSTIK) -->
+      <!-- COLLAPSIBLE QUICK SAMPLE PICKER (PRESET UJI ENGINE & IMMOBILIZER JB420) -->
       <details class="group bg-[#111827] border border-slate-700 rounded-lg overflow-hidden transition">
         <summary class="cursor-pointer list-none px-4 py-3 flex items-center justify-between gap-2 select-none hover:bg-slate-800 transition">
           <div class="flex items-center gap-2 text-xs font-bold text-slate-200">
             <span class="w-6 h-6 rounded bg-amber-950/70 border border-amber-500/50 text-amber-300 flex items-center justify-center shrink-0">
               <i class="fa-solid fa-flask-vial text-xs" aria-hidden="true"></i>
             </span>
-            <span>Uji Coba Cepat: Kasus Suzuki Grand Vitara JB420 &amp; Multi-Merek (8 Kasus)</span>
+            <span>Uji Coba Cepat: Engine &amp; Immobilizer Grand Vitara JB420 (7 Preset)</span>
           </div>
           <div class="flex items-center gap-1.5 text-xs text-cyan-300 font-semibold shrink-0">
             <span class="hidden sm:inline">Buka/tutup preset</span>
@@ -107,51 +132,34 @@
           </div>
         </summary>
         <div class="px-4 pb-3.5 pt-2 border-t border-slate-700">
-          <p class="text-xs text-slate-400 mb-2.5">Pilih salah satu preset kasus di bawah untuk langsung mencoba Diagnosis Cepat, Kemiripan CBR, dan Foto Wiring Asli:</p>
+          <p class="text-xs text-slate-400 mb-2.5">Pilih preset engine JB420 (J20A) di bawah untuk menguji Diagnosa Cepat, Gambar Soket SVG, Foto Wiring OEM, atau alur Mesin Tidak Mau Hidup:</p>
           <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap">
             <button type="button" onclick="loadSample('GV01')" class="shrink-0 px-3 py-2 rounded-md bg-[#080c13] hover:bg-brand-600 text-xs font-semibold text-slate-100 hover:text-white transition border border-slate-700 hover:border-brand-400 flex items-center gap-2 whitespace-nowrap">
-              <span class="px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-500/50 font-mono text-xs font-bold">P0302</span> GV01: Grand Vitara Koil #2
+              <span class="px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-500/50 font-mono text-xs font-bold">P0302</span> Koil #2 (3-Pin)
             </button>
             <button type="button" onclick="loadSample('GV02')" class="shrink-0 px-3 py-2 rounded-md bg-[#080c13] hover:bg-brand-600 text-xs font-semibold text-slate-100 hover:text-white transition border border-slate-700 hover:border-brand-400 flex items-center gap-2 whitespace-nowrap">
-              <span class="px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-500/50 font-mono text-xs font-bold">P0335</span> GV02: Grand Vitara CKP Mati
+              <span class="px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-500/50 font-mono text-xs font-bold">P0335</span> CKP Mati Panas (3-Pin)
             </button>
-            <button type="button" onclick="loadSample('GV09')" class="shrink-0 px-3 py-2 rounded-md bg-[#080c13] hover:bg-brand-600 text-xs font-semibold text-slate-100 hover:text-white transition border border-amber-500/50 hover:border-brand-400 flex items-center gap-2 whitespace-nowrap">
-              <span class="px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-500/50 font-mono text-xs font-bold">P0171</span> GV09: Grand Vitara Non-Wiring
+            <button type="button" onclick="loadSample('GV03')" class="shrink-0 px-3 py-2 rounded-md bg-[#080c13] hover:bg-brand-600 text-xs font-semibold text-slate-100 hover:text-white transition border border-slate-700 hover:border-brand-400 flex items-center gap-2 whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-500/50 font-mono text-xs font-bold">P0101</span> Sensor MAF (5-Pin)
             </button>
-            <button type="button" onclick="loadSample('GV07')" class="shrink-0 px-3 py-2 rounded-md bg-[#080c13] hover:bg-brand-600 text-xs font-semibold text-slate-100 hover:text-white transition border border-slate-700 hover:border-brand-400 flex items-center gap-2 whitespace-nowrap">
-              <span class="px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-500/50 font-mono text-xs font-bold">P0131</span> GV07: Grand Vitara A/F Sensor
+            <button type="button" onclick="loadSample('GV04')" class="shrink-0 px-3 py-2 rounded-md bg-[#080c13] hover:bg-brand-600 text-xs font-semibold text-slate-100 hover:text-white transition border border-slate-700 hover:border-brand-400 flex items-center gap-2 whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-500/50 font-mono text-xs font-bold">P0030</span> A/F Heater (4-Pin 2x2)
             </button>
-            <button type="button" onclick="loadSample('GV12')" class="shrink-0 px-3 py-2 rounded-md bg-[#080c13] hover:bg-brand-600 text-xs font-semibold text-slate-100 hover:text-white transition border border-slate-700 hover:border-brand-400 flex items-center gap-2 whitespace-nowrap">
-              <span class="px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-500/50 font-mono text-xs font-bold">P0480</span> GV12: Grand Vitara Fan Radiator
+            <button type="button" onclick="loadSample('GV05')" class="shrink-0 px-3 py-2 rounded-md bg-[#080c13] hover:bg-brand-600 text-xs font-semibold text-slate-100 hover:text-white transition border border-slate-700 hover:border-brand-400 flex items-center gap-2 whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-500/50 font-mono text-xs font-bold">P0116</span> Sensor ECT (2-Pin)
             </button>
-            <button type="button" onclick="loadSample('GV14')" class="shrink-0 px-3 py-2 rounded-md bg-[#080c13] hover:bg-brand-600 text-xs font-semibold text-slate-100 hover:text-white transition border border-slate-700 hover:border-brand-400 flex items-center gap-2 whitespace-nowrap">
-              <span class="px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-500/50 font-mono text-xs font-bold">C1021</span> GV14: Grand Vitara ABS Roda
+            <button type="button" onclick="loadSample('GV_ICM')" class="shrink-0 px-3 py-2 rounded-md bg-[#080c13] hover:bg-brand-600 text-xs font-semibold text-slate-100 hover:text-white transition border border-slate-700 hover:border-brand-400 flex items-center gap-2 whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-500/50 font-mono text-xs font-bold">P1623</span> Immobilizer (Bab 10C)
             </button>
-            <button type="button" onclick="loadSample('K001')" class="shrink-0 px-3 py-2 rounded-md bg-[#080c13] hover:bg-brand-600 text-xs font-medium text-slate-200 hover:text-white transition border border-slate-700 flex items-center gap-2 whitespace-nowrap">
-              <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700 font-mono text-xs font-bold">K001</span> Avanza Brebet (Multi-Merek)
-            </button>
-            <button type="button" onclick="loadSample('K005')" class="shrink-0 px-3 py-2 rounded-md bg-[#080c13] hover:bg-brand-600 text-xs font-medium text-slate-200 hover:text-white transition border border-slate-700 flex items-center gap-2 whitespace-nowrap">
-              <span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700 font-mono text-xs font-bold">K005</span> Ertiga ECT Dingin (Multi-Merek)
+            <button type="button" onclick="loadSample('GV_NOSTART')" class="shrink-0 px-3 py-2 rounded-md bg-[#080c13] hover:bg-brand-600 text-xs font-semibold text-slate-100 hover:text-white transition border border-amber-500/50 hover:border-brand-400 flex items-center gap-2 whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded bg-rose-950/80 text-rose-300 border border-rose-500/50 font-mono text-xs font-bold">ALUR</span> Mesin Tidak Mau Hidup
             </button>
           </div>
         </div>
       </details>
 
-      <!-- EXPRESS SEARCH: PENCARIAN KILAT 1 BARIS (FOKUS UTAMA TAB 1) -->
-      <div id="express-search-bar" class="bg-[#111827] border border-brand-600/80 rounded-lg p-3.5 sm:p-4 space-y-2.5">
-        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-          <div class="relative flex-1 min-w-0">
-            <label for="input-express-search" class="sr-only">Pencarian kilat kode DTC atau gejala kendaraan</label>
-            <i class="fa-solid fa-magnifying-glass text-amber-400 absolute left-3 top-1/2 -translate-y-1/2 text-xs" aria-hidden="true"></i>
-            <input type="text" id="input-express-search" oninput="runExpressSearchInstant(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();runExpressSearchInstant(this.value, true);}" placeholder="Cari cepat: Ketik Kode DTC / Gejala Grand Vitara (Contoh: J20A P0302, P0335 susah hidup, P0171 kurus, C1021 ABS)..." class="w-full bg-[#080c13] border border-slate-700 focus:border-brand-400 rounded-md pl-9 pr-3 py-2.5 text-sm text-white placeholder-slate-400 transition">
-          </div>
-          <button type="button" onclick="runExpressSearchInstant(document.getElementById('input-express-search').value, true)" class="px-4 py-2.5 rounded-md bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shrink-0 transition active:scale-95">
-            <i class="fa-solid fa-magnifying-glass-chart" aria-hidden="true"></i>
-            <span>Cari Kilat</span>
-          </button>
-        </div>
-        <div id="express-search-results" class="hidden space-y-2 pt-1"></div>
-      </div>
+      <!-- Pencarian global 1-baris (Multi-DTC & riwayat) kini aktif di bar atas pada semua 3 pilar -->
 
       <!-- FORM DIAGNOSA INPUT (DUAL-PANEL) -->
       <form id="form-diagnostic" novalidate onsubmit="event.preventDefault(); executeSearch();" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -180,123 +188,23 @@
             <p class="leading-relaxed">Sistem mencocokkan keluhan dengan Basis Pengetahuan Bengkel (34 Kasus Terverifikasi &amp; Impor Excel): <strong>Merek (10%)</strong>, <strong>Model (15%)</strong>, <strong>Kedekatan Tahun (10%)</strong>, <strong>Kedekatan Kilometer (15%)</strong>, <strong>Keluhan &amp; Gejala (25%)</strong>, dan <strong>Kode DTC (25%)</strong>, disertai redistribusi bobot otomatis bila DTC/KM kosong + bonus +2% untuk kasus terverifikasi Kepala Bengkel.</p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-            <div class="sm:col-span-3">
-              <label for="input-brand" class="block text-xs font-medium text-slate-300 mb-1">Merk Mobil</label>
-              <input type="text" id="input-brand" list="dl-brands" oninput="updateContextualDatalists(); scheduleVehicleResolution();" placeholder="Suzuki, Toyota..." class="w-full bg-slate-900 border border-slate-700 rounded-md px-3 py-2 text-sm text-white focus:border-brand-400 transition">
-              <datalist id="dl-brands">
-                <option value="Suzuki">
-                <option value="Toyota">
-                <option value="Daihatsu">
-                <option value="Honda">
-                <option value="Mitsubishi">
-                <option value="Nissan">
-                <option value="Mazda">
-                <option value="Isuzu">
-                <option value="Hyundai">
-                <option value="Kia">
-                <option value="Subaru">
-                <option value="BMW">
-                <option value="Mercedes-Benz">
-                <option value="Volkswagen">
-                <option value="Audi">
-                <option value="Peugeot">
-                <option value="Renault">
-                <option value="MINI">
-                <option value="Volvo">
-                <option value="Wuling">
-                <option value="Chery">
-                <option value="DFSK">
-                <option value="MG">
-                <option value="BYD">
-                <option value="GWM">
-                <option value="BAIC">
-                <option value="Jetour">
-              </datalist>
-            </div>
-            <div class="sm:col-span-4">
-              <label for="input-model" class="block text-xs font-medium text-slate-300 mb-1">Model &amp; Varian</label>
-              <input type="text" id="input-model" list="dl-models" oninput="updateContextualDatalists(); scheduleVehicleResolution();" placeholder="Innova, Reborn, Ertiga, Almaz, 320i..." class="w-full bg-slate-900 border border-slate-700 rounded-md px-3 py-2 text-sm text-white focus:border-brand-500 transition">
-              <datalist id="dl-models">
-                <option value="Grand Vitara">
-                <option value="Ertiga">
-                <option value="XL7">
-                <option value="APV">
-                <option value="Innova">
-                <option value="Innova Reborn">
-                <option value="Innova Zenix">
-                <option value="Fortuner">
-                <option value="Avanza">
-                <option value="Yaris">
-                <option value="Brio">
-                <option value="Mobilio">
-                <option value="CR-V">
-                <option value="Xpander">
-                <option value="Pajero Sport">
-                <option value="Grand Livina">
-                <option value="Stargazer">
-                <option value="BMW 320i F30">
-                <option value="Mercedes C200 W205">
-                <option value="VW Golf TSI">
-                <option value="Peugeot 3008">
-                <option value="Wuling Almaz">
-                <option value="Wuling Confero">
-                <option value="Chery Omoda 5">
-                <option value="BYD Atto 3">
-              </datalist>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:col-span-5 items-end">
-              <div class="sm:col-span-2">
-                <label for="input-year" class="block text-xs font-medium text-slate-300 mb-1">Tahun <span class="text-rose-400 font-bold">*</span></label>
-                <input type="number" id="input-year" required min="1990" max="2027" oninput="updateContextualDatalists(); scheduleVehicleResolution();" placeholder="2008" class="w-full bg-slate-900 border border-amber-500/60 rounded-md px-2.5 py-2 text-sm text-amber-300 font-mono font-semibold focus:border-brand-400 transition">
+          <!-- KENDARAAN ACUAN TUNGGAL: SUZUKI GRAND VITARA JB420 (J20A) -->
+          <div class="rounded-md bg-[#080c13] border border-amber-500/45 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="space-y-0.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-500/50 font-mono text-xs font-bold">ACUAN TUNGGAL v4.0</span>
+                <span class="px-2 py-0.5 rounded bg-emerald-950/70 text-emerald-300 border border-emerald-700/80 font-mono text-xs font-bold">94 DTC ENGINE + IMMOBILIZER</span>
               </div>
-              <div class="sm:col-span-3">
-                <div class="flex items-center justify-between gap-1 mb-1">
-                  <label for="input-engine" class="block text-xs font-medium text-slate-300 whitespace-nowrap">Kode Mesin</label>
-                  <button type="button" onclick="openEnginePickerModal()" title="Buka Kamus Kode Mesin Asia, Eropa & China" class="text-xs font-bold text-cyan-300 hover:text-white bg-[#080c13] hover:bg-slate-800 border border-slate-700 px-2 py-0.5 rounded flex items-center gap-1 transition shrink-0">
-                    <i class="fa-solid fa-magnifying-glass text-xs" aria-hidden="true"></i> Cari
-                  </button>
-                </div>
-                <input type="text" id="input-engine" list="dl-engines" oninput="scheduleVehicleResolution()" placeholder="J20A / 1TR / 2GD" class="w-full bg-slate-900 border border-slate-700 rounded-md px-2.5 py-2 text-sm text-white font-mono focus:border-brand-400 transition">
-                <datalist id="dl-engines">
-                  <option value="1TR-FE">1TR-FE (alias 1TR-VE) · Toyota Innova / Reborn 2.0 Bensin</option>
-                  <option value="1TR-VE">1TR-VE (alias 1TR-FE) · Toyota Innova 2.0 Bensin</option>
-                  <option value="2GD-FTV">2GD-FTV (2GD) · Toyota Innova Reborn / Fortuner 2.4 Diesel</option>
-                  <option value="2KD-FTV">2KD-FTV (2KD) · Toyota Innova / Fortuner 2.5 Diesel</option>
-                  <option value="1GD-FTV">1GD-FTV (1GD) · Toyota Fortuner / Hilux 2.8 Diesel</option>
-                  <option value="J20A">J20A · Suzuki Grand Vitara JB420 2.0</option>
-                  <option value="K14B">K14B · Suzuki Ertiga Gen 1 1.4</option>
-                  <option value="K15B">K15B · Suzuki All New Ertiga / XL7 1.5</option>
-                  <option value="1NR-VE">1NR-VE · Toyota Avanza / Xenia 1.3 Dual VVT-i</option>
-                  <option value="2NR-VE">2NR-VE · Toyota Avanza / Rush / Terios 1.5 Dual VVT-i</option>
-                  <option value="3NR-VE">3NR-VE · Toyota Calya / Sigra / Agya 1.2</option>
-                  <option value="K3-VE">K3-VE · Toyota Avanza / Xenia Lama 1.3</option>
-                  <option value="3SZ-VE">3SZ-VE · Toyota Avanza 1.5 / Rush / Gran Max</option>
-                  <option value="4A91">4A91 · Mitsubishi Xpander / XForce 1.5</option>
-                  <option value="4D56">4D56 · Mitsubishi Pajero Sport / L300 2.5 Diesel</option>
-                  <option value="4N15">4N15 · All New Pajero Sport Dakar 2.4 Diesel</option>
-                  <option value="L12B">L12B · Honda Brio 1.2 i-VTEC</option>
-                  <option value="L15Z1">L15Z1 · Honda Mobilio / Jazz GK5 / BR-V 1.5</option>
-                  <option value="L15B7">L15B7 · Honda CR-V / Civic 1.5 Turbo</option>
-                  <option value="HR15DE">HR15DE · Nissan Grand Livina / Juke 1.5</option>
-                  <option value="PE-VPS">PE-VPS · Mazda CX-5 / Mazda3 2.0 SkyActiv</option>
-                  <option value="4JA1-L">4JA1-L · Isuzu Panther / Traga 2.5 Diesel</option>
-                  <option value="G4FL">G4FL · Hyundai Stargazer / Creta / Kia Sonet 1.5</option>
-                  <option value="D4HB">D4HB · Hyundai Palisade / Santa Fe / Kia Carnival 2.2 CRDi</option>
-                  <option value="N20B20">N20B20 · BMW F30 320i / F10 520i 2.0T (Eropa)</option>
-                  <option value="B48B20">B48B20 · BMW G20 320i / 330i / G30 2.0T (Eropa)</option>
-                  <option value="M271">M271 · Mercedes-Benz W204 / W212 1.8 CGI (Eropa)</option>
-                  <option value="M274">M274 · Mercedes-Benz W205 / W213 2.0T (Eropa)</option>
-                  <option value="EA888">EA888 · VW Golf GTI / Audi A4 / Q5 2.0 TSI (Eropa)</option>
-                  <option value="EP6CDT">EP6CDT · Peugeot 3008 / 5008 / 308 1.6 THP (Eropa)</option>
-                  <option value="L2B">L2B · Wuling Confero / Alvez 1.5 (China)</option>
-                  <option value="LJO">LJO · Wuling Almaz / Cortez 1.5 Turbo (China)</option>
-                  <option value="SQRE4T15C">SQRE4T15C · Chery Omoda 5 / Tiggo 7 Pro 1.5T (China)</option>
-                  <option value="SFG15T">SFG15T · DFSK Glory 560 / 580 1.5T (China)</option>
-                  <option value="15E4E">15E4E · MG HS 1.5 Turbo (China)</option>
-                </datalist>
-              </div>
+              <div class="text-sm font-extrabold text-white">Suzuki Grand Vitara JB420 · Mesin J20A (2.0L Bensin EFI)</div>
+              <p class="text-xs text-slate-400">Fokus Sistem Engine (Bab 1A) &amp; Immobilizer (Bab 10C). ABS, TCM, SRS, HVAC, BCM dan Keyless diarsipkan.</p>
             </div>
+            <div class="shrink-0 flex items-center gap-2">
+              <label for="input-year" class="text-xs font-semibold text-slate-300 whitespace-nowrap">Tahun:</label>
+              <input type="number" id="input-year" required min="2006" max="2015" value="2009" oninput="scheduleVehicleResolution();" class="w-24 bg-slate-900 border border-amber-500/60 rounded-md px-2.5 py-2 text-sm text-amber-300 font-mono font-semibold text-center focus:border-brand-400 transition">
+            </div>
+            <input type="hidden" id="input-brand" value="Suzuki">
+            <input type="hidden" id="input-model" value="Grand Vitara JB420">
+            <input type="hidden" id="input-engine" value="J20A">
           </div>
 
           <!-- DETEKSI OTOMATIS GENERASI, TAHUN PERALIHAN & STATUS MANUAL WIRING -->
@@ -379,18 +287,14 @@
           </div>
         </div>
 
-        <!-- PANEL KANAN: LIVE DATA SCANNER ADAPTIF (BENSIN · DIESEL · HYBRID/EV) (5 COLS) -->
+        <!-- PANEL KANAN: LIVE DATA SCANNER EFI J20A (5 COLS) -->
         <div class="lg:col-span-5 bg-slate-800/80 border border-slate-700 rounded-lg p-5 space-y-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-3">
             <h2 class="text-sm font-semibold text-white flex items-center gap-2">
               <i class="fa-solid fa-gauge-high text-cyan-400"></i>
-              Live Data Scanner Adaptif
+              Live Data Scanner EFI (J20A)
             </h2>
-            <div class="flex items-center gap-1 bg-slate-950/90 p-0.5 rounded-lg border border-slate-700">
-              <button type="button" onclick="setLiveDataMode('Bensin')" data-ldmode="Bensin" class="ldmode-btn px-2 py-0.5 rounded text-xs font-bold bg-brand-600 text-white transition">Bensin</button>
-              <button type="button" onclick="setLiveDataMode('Diesel')" data-ldmode="Diesel" class="ldmode-btn px-2 py-0.5 rounded text-xs font-semibold text-slate-400 hover:text-white transition">Diesel</button>
-              <button type="button" onclick="setLiveDataMode('EV')" data-ldmode="EV" class="ldmode-btn px-2 py-0.5 rounded text-xs font-semibold text-slate-400 hover:text-white transition">Hybrid/EV</button>
-            </div>
+            <span class="px-2 py-0.5 rounded bg-brand-600/20 border border-brand-400/50 text-cyan-200 font-mono text-xs font-bold">Bensin EFI · Opsional</span>
           </div>
 
           <!-- KOTAK TOOLTIP EDUKASI MEKANIK JUNIOR (REQ-06) -->
@@ -540,8 +444,17 @@
       <!-- BANNER STATUS LOADING / VALIDASI / ERROR DENGAN COBA LAGI (R-27) -->
       <div id="diag-status-banner" role="alert" aria-live="polite" class="hidden rounded-lg border px-4 py-3 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3"></div>
 
+      <!-- BANNER JUJUR KODE DI LUAR CAKUPAN ENGINE (ABS / TCM / SRS / HVAC / BCM / KEYLESS) -->
+      <div id="out-of-scope-banner" role="alert" aria-live="polite" class="hidden rounded-lg border-2 border-amber-500/70 bg-amber-950/60 p-4 text-xs sm:text-sm text-amber-100 space-y-2"></div>
+
       <!-- HASIL DIAGNOSA (RESULT CONTAINER - INDUSTRIAL BENCH & MANUAL OEM) -->
       <div id="result-container" class="space-y-4 hidden">
+
+        <!-- ALUR PEMERIKSAAN MESIN TIDAK MAU HIDUP (IMMOBILIZER -> ECM -> POMPA -> CKP/CMP -> KOIL) -->
+        <div id="no-start-flow-card" class="hidden bg-[#111827] border-2 border-amber-500/60 rounded-lg p-4 space-y-3"></div>
+
+        <!-- SWITCHER MULTI-DTC (TAMPIL OTOMATIS JIKA > 1 KODE, MIS. P0302 P0118) -->
+        <div id="multi-dtc-switcher" class="hidden bg-[#111827] border border-cyan-500/50 rounded-lg p-3 space-y-2"></div>
 
         <!-- KARTU TOP HEADLINE HASIL DIAGNOSA (EDITORIAL INDEX + LED METER) -->
         <div class="agos-result-headline bg-[#111827] border border-slate-700 border-l-4 border-l-brand-600 rounded-lg overflow-hidden">
@@ -606,8 +519,8 @@
               <button type="button" onclick="openInteractiveWiringViewer();" class="col-span-2 sm:col-span-1 text-xs px-3 py-2 rounded-md bg-brand-600 hover:bg-brand-700 text-white font-bold flex items-center justify-center gap-1.5 transition active:scale-95">
                 <i class="fa-solid fa-diagram-project" aria-hidden="true"></i><span>Wiring Interaktif</span>
               </button>
-              <button type="button" onclick="openWiringFromDiagnosis();" class="text-xs px-2.5 py-2 rounded-md bg-[#080c13] hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold flex items-center justify-center gap-1.5 transition active:scale-95">
-                <i class="fa-solid fa-book-open text-amber-400" aria-hidden="true"></i><span>Manual &amp; Pin</span>
+              <button type="button" onclick="openDtcInPustaka();" id="btn-cari-manual-dtc" class="text-xs px-2.5 py-2 rounded-md bg-[#080c13] hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold flex items-center justify-center gap-1.5 transition active:scale-95">
+                <i class="fa-solid fa-book-open text-amber-400" aria-hidden="true"></i><span id="btn-cari-manual-dtc-lbl">Cari di Manual</span>
               </button>
               <button type="button" onclick="scrollToPinout();" class="text-xs px-2.5 py-2 rounded-md bg-[#080c13] hover:bg-slate-800 border border-slate-700 text-slate-200 font-semibold flex items-center justify-center gap-1.5 transition active:scale-95">
                 <i class="fa-solid fa-gauge-high text-amber-400" aria-hidden="true"></i><span>Multimeter</span>
@@ -709,7 +622,7 @@
                   <h4 class="text-xs font-bold text-emerald-400 tracking-normal flex flex-wrap items-center gap-1.5">
                     <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 font-mono text-xs font-extrabold">B.2</span>
                     <i class="fa-solid fa-check-double"></i>
-                    <span>Tindakan Perbaikan Terbukti</span>
+                    <span>Tindakan yang dipertimbangkan</span>
                   </h4>
                   <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-800/60">
                     Pilih Opsi Tindakan
@@ -756,7 +669,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-700">
               <h4 class="text-xs sm:text-sm font-bold text-white flex flex-wrap items-center gap-2">
                 <span class="px-2 py-0.5 rounded bg-amber-950/70 border border-amber-500/60 text-amber-300 font-mono text-xs font-bold">SUB-BAB D</span>
-                <span>Standar Pengukuran 3-Tingkat &amp; Pinout Coupler ECU (Resmi OEM)</span>
+                <span>Referensi pengukuran 3 tingkat dan pinout</span>
               </h4>
               <span class="text-xs font-mono text-slate-400">Statis · Idle · Scanner · Terminal ECU</span>
             </div>
@@ -768,7 +681,7 @@
                   <i class="fa-solid fa-plug" aria-hidden="true"></i>
                   <span id="pinout-section-title">Jalur Wiring &amp; Pinout Coupler ECU</span>
                 </h4>
-                <span class="text-xs text-slate-400">Ketuk baris pin untuk langsung arahkan probe simulator</span>
+                <span class="text-xs text-slate-400">Pilih terminal untuk menyorot jalurnya</span>
               </div>
               <div class="p-3 sm:p-3.5 overflow-x-auto">
                 <table class="agos-oem-table agos-mobile-cards w-full text-left text-xs border-collapse">
@@ -876,7 +789,7 @@
                   <span id="sim-manual-source-badge" class="px-2 py-0.5 rounded text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 font-mono">REF. BUKU MANUAL</span>
                   <h4 class="font-bold text-xs sm:text-sm text-white flex items-center gap-1.5">
                     <i class="fa-solid fa-diagram-project text-cyan-400"></i>
-                    Simulasi Jalur Wiring &amp; Soket Sesuai Kondisi Nyata Kendaraan
+                    Diagram jalur dan posisi soket JB420
                   </h4>
                 </div>
                 <p id="sim-manual-source-subtitle" class="text-xs text-slate-400 mt-0.5">Jumlah jalur kabel, pinout konektor &amp; bentuk soket otomatis mengikuti buku manual aktif model kendaraan</p>
@@ -885,12 +798,12 @@
               <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
                 <select id="sim-circuit-select" onchange="changeSimCircuit(this.value)" class="w-full sm:w-auto min-w-0 max-w-full bg-slate-950 text-white border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-semibold focus:border-brand-500 truncate">
                   <option value="auto">Otomatis Sesuai Hasil Diagnosa Ini</option>
-                  <option value="af_4w">A/F Sensor-1 Depan JB420 (4-Pin 2x2: O2 HTR RLY PNK · C37-32/38/37)</option>
+                  <option value="af_c36">C36 · A/F depan · 8 posisi (9A-92)</option>
                   <option value="o2_4w">Sensor O2 Belakang HO2S-2 JB420 C15 (4-Pin 2x2: O2 HTR RLY · C37-47/11/57)</option>
                   <option value="maf_5w">Sensor MAF + IAT JB420 C13 (5-Pin: Main Relay + MAF + IAT)</option>
                   <option value="map_3w">Sensor MAP Vakum JB420 C12 (3-Pin: +5V · Sinyal · GND)</option>
                   <option value="ect_2w">Sensor Suhu ECT JB420 C09 (2-Pin: C37-24 PPL/YEL · C37-57)</option>
-                  <option value="coil_4w">Koil Pengapian COP JB420 C40–C43 (3-Pin: +12V IG COIL · Trigger ECM · GND)</option>
+                  <option value="coil_4w">Koil Pengapian COP JB420 C40–C43 (3-Pin: +12V IG COIL · GND · Trigger ECM)</option>
                   <option value="ckp_3w">Sensor CKP JB420 C20 (3-Pin: Shield BLK · C37-36 PNK · C37-51 BLU)</option>
                   <option value="cmp_3w">Sensor CMP JB420 C08 (3-Pin Hall-IC: GND · C37-52 · Main Relay)</option>
                   <option value="knock_1w">Knock Sensor JB420 C26 (1-Pin Piezo: C37-56 WHT + Massa Bodi Baut)</option>
@@ -905,7 +818,7 @@
                   <option value="eld_3w">Electric Load Current Sensor JB420 C38 (3-Pin: C37-09/57/14)</option>
                   <option value="brake_4w">Switch Lampu Rem JB420 E67 (4-Pin 2x2: E23-20/08 · #38/#35)</option>
                   <option value="acpress_3w">Sensor Tekanan A/C JB420 E04 (3-Pin: C37-57/12/14)</option>
-                  <option value="can_2w">Jaringan CAN Bus JB420 (2-Pin: E23-04 CAN-H · E23-19 CAN-L · 60 Ω)</option>
+                  <option value="can_g20">G20 · DLC 16 posisi · jalur CAN</option>
                 </select>
 
                 <button type="button" id="sim-btn-oem-photo" onclick="openActiveDiagOemPhoto()" class="w-full sm:w-auto px-3 py-2 rounded-lg text-xs font-bold border border-amber-400/60 bg-amber-500/20 hover:bg-amber-500/35 text-amber-300 transition text-center shrink-0 active:scale-95 flex items-center justify-center gap-1.5">
@@ -918,7 +831,13 @@
               </div>
             </div>
 
-            <!-- FR-05 SAFETY FALLBACK BANNER (TAMPIL OTOMATIS JIKA DATA WIRING / PINOUT UNVERIFIED ATAU MISMATCH) -->
+            <!-- PITA KEJUJURAN VERIFIKASI FISIK (NON-BLOCKING UNTUK 78 DTC ENGINE DENGAN DATA SOKET) -->
+            <div id="sim-orientation-caution" class="hidden rounded-md border border-amber-500/60 bg-amber-950/45 px-3 py-2 text-xs text-amber-200 flex items-start gap-2">
+              <i class="fa-solid fa-triangle-exclamation text-amber-400 mt-0.5 shrink-0" aria-hidden="true"></i>
+              <span><strong>Perlu konfirmasi fisik:</strong> cek orientasi rongga konektor pada buku manual dan soket fisik sebelum mengukur dengan multitester.</span>
+            </div>
+
+            <!-- FR-05 SAFETY FALLBACK BANNER (TAMPIL OTOMATIS JIKA DATA SOKET BELUM TERSEDIA / MISMATCH) -->
             <div id="sim-unverified-banner" class="hidden rounded-md border-2 border-amber-500/70 bg-amber-950/50 p-3.5 text-xs text-amber-100 space-y-1.5">
               <div class="font-extrabold text-amber-300 flex items-center gap-2">
                 <i class="fa-solid fa-shield-halved text-amber-400"></i>
@@ -1014,7 +933,7 @@
 
                 <div id="sim-verdict-box" class="rounded-md p-2.5 border text-xs space-y-1">
                   <div class="font-bold flex items-center justify-between">
-                    <span id="sim-verdict-title">HASIL UKUR: NORMAL (LULUS)</span>
+                    <span id="sim-verdict-title">SIMULASI NORMAL • BUKAN HASIL UKUR</span>
                   </div>
                   <p id="sim-verdict-desc" class="leading-relaxed text-slate-200"></p>
                 </div>
@@ -1098,7 +1017,7 @@
                     <th class="py-2 px-2.5">Rank</th>
                     <th class="py-2 px-2.5">ID</th>
                     <th class="py-2 px-2.5">Mobil</th>
-                    <th class="py-2 px-2.5">Diagnosis Terbukti</th>
+                    <th class="py-2 px-2.5">Diagnosis / rujukan</th>
                     <th class="py-2 px-2.5 text-right">Skor Total</th>
                     <th class="py-2 px-2.5">Tindakan Perbaikan</th>
                   </tr>
@@ -1174,18 +1093,17 @@
           </div>
         </div>
 
-        <!-- DUAL-DATASET FILTER BAR -->
+        <!-- FILTER PEMISAHAN KASUS MEKANIK VS CONTOH LATIHAN JB420 -->
         <div class="flex flex-wrap items-center justify-between gap-2 bg-[#080c13] border border-slate-700 rounded-md p-2.5">
-          <div class="flex flex-wrap items-center gap-1.5" id="db-dataset-filter-bar">
-            <button type="button" onclick="setCaseDatasetFilter('all')" data-ds="all" class="db-ds-btn px-3 py-2 rounded-md text-xs font-bold bg-brand-600 text-white border border-brand-400 transition inline-flex items-center gap-1.5">
-              <i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>Semua Kasus (<span id="ds-cnt-all" class="font-mono">0</span>)</span>
-            </button>
-            <button type="button" onclick="setCaseDatasetFilter('jb420')" data-ds="jb420" class="db-ds-btn px-3 py-2 rounded-md text-xs font-semibold bg-[#111827] text-slate-200 border border-slate-700 hover:border-brand-400 transition inline-flex items-center gap-1.5">
-              <i class="fa-solid fa-crosshairs text-amber-400" aria-hidden="true"></i><span>Khusus Suzuki Grand Vitara JB420 (<span id="ds-cnt-jb420" class="font-mono">0</span>)</span>
-            </button>
-            <button type="button" onclick="setCaseDatasetFilter('multi')" data-ds="multi" class="db-ds-btn px-3 py-2 rounded-md text-xs font-semibold bg-[#111827] text-slate-200 border border-slate-700 hover:border-brand-400 transition inline-flex items-center gap-1.5">
-              <i class="fa-solid fa-car-side text-cyan-300" aria-hidden="true"></i><span>Bengkel Umum Multi-Merek (<span id="ds-cnt-multi" class="font-mono">0</span>)</span>
-            </button>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="px-2.5 py-1.5 rounded-md text-xs font-bold bg-brand-600/25 text-cyan-200 border border-brand-400/50 inline-flex items-center gap-1.5">
+              <i class="fa-solid fa-wrench" aria-hidden="true"></i>
+              <span>Kasus Mekanik (<span id="ds-cnt-mechanic" class="font-mono">0</span>)</span>
+            </span>
+            <label for="toggle-show-practice-cases" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-[#111827] border border-slate-700 hover:border-amber-400 text-xs font-semibold text-slate-200 cursor-pointer select-none min-h-[38px]">
+              <input type="checkbox" id="toggle-show-practice-cases" onchange="toggleShowPracticeCases(this.checked)" class="w-4 h-4 accent-amber-400">
+              <span>Tampilkan Contoh Latihan JB420 (<span id="ds-cnt-practice" class="font-mono">0</span>)</span>
+            </label>
           </div>
           <button type="button" onclick="toggleCbrInfoModal(true)" class="text-xs font-semibold text-cyan-300 hover:text-white px-3 py-2 rounded-md bg-[#111827] border border-slate-700 hover:border-brand-400 flex items-center gap-1.5">
             <i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Rumus Weighted CBR</span>
@@ -1224,24 +1142,82 @@
     </section>
 
     <!-- ============================================================== -->
-    <!-- PILAR 3: ATLAS WIRING ASLI OEM & KODE DTC (JB420)              -->
+    <!-- PILAR 3: PUSTAKA MANUAL PDF (BYOD) & ATLAS WIRING OEM JB420    -->
     <!-- ============================================================== -->
     <section id="tab-content-manuals" class="tab-pane space-y-5 hidden">
 
-      <!-- ATLAS WIRING DIAGRAM ASLI + ALUR PENJELASAN (SAKELAR 2-MODE) -->
+      <!-- PUSTAKA MANUAL LOKAL BYOD (PDF OFFLINE DI INDEXEDDB + INDEKS RUJUKAN JB420) -->
+      <div id="pustaka" class="bk">
+        <div class="bk-row bk-head">
+          <div>
+            <small>REFERENSI BENGKEL · JB420 ENGINE + IMMOBILIZER</small>
+            <h2>Pustaka manual PDF lokal</h2>
+            <p id="bk-count" aria-live="polite">Membuka koleksi...</p>
+          </div>
+          <div class="bk-row">
+            <button type="button" id="bk-atlas">Lihat Atlas Wiring</button>
+            <button type="button" class="bk-main" id="bk-new" disabled><i class="fa-solid fa-plus" aria-hidden="true"></i> Tambah manual PDF</button>
+          </div>
+        </div>
+        <div class="bk-tools">
+          <label><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="bk-q" type="search" aria-label="Cari isi manual JB420" placeholder="Cari DTC engine (mis. P0302, P0118, P1623) atau kata kunci" maxlength="100"></label>
+          <select id="bk-filter" aria-label="Pilih manual"></select>
+          <button type="button" id="bk-reset">Semua buku</button>
+        </div>
+        <div id="bk-scope" hidden>Filter kendaraan · <b id="bk-car"></b><p>Draf disembunyikan. Indeks awal hanya menunjukkan lokasi dalam buku. Cocokkan tahun, mesin dan varian sebelum digunakan.</p></div>
+        <p id="bk-msg" role="status"></p>
+        <p id="bk-note" role="status"></p>
+        <article id="bk-reference" hidden>
+          <small id="bk-source"></small>
+          <div class="bk-row">
+            <h3 id="bk-location"></h3>
+            <button type="button" id="bk-wiring" hidden></button>
+          </div>
+          <p>Nomor halaman berasal dari indeks bawaan JB420. Periksa edisi buku dan varian kendaraan sebelum menggunakannya.</p>
+        </article>
+        <div id="bk-list"></div>
+        <div id="bk-hit"></div>
+        <button type="button" id="bk-more" hidden>Tampilkan lagi</button>
+        <p class="bk-foot"><i class="fa-solid fa-hard-drive" aria-hidden="true"></i> PDF tambahan tersimpan lokal di browser ini (IndexedDB offline, tidak diunggah ke server). Simpan berkas asli sebagai cadangan.</p>
+        <dialog id="bk-dialog" class="bk" aria-labelledby="bk-heading">
+          <form id="bk-form">
+            <small>PUSTAKA LOKAL</small><h2 id="bk-heading">Tambah manual</h2>
+            <label id="bk-filebox">Berkas PDF · maks. 150 MB<input type="file" id="bk-file" accept=".pdf,application/pdf"></label>
+            <label>Judul dan volume *<input required name="title" placeholder="Manual Repair Grand Vitara · Vol. 1" maxlength="100"></label>
+            <div class="bk-grid">
+              <label>Merek *<input required name="brand" value="Suzuki" placeholder="Suzuki" maxlength="50"></label>
+              <label>Model *<input required name="model" value="Grand Vitara" placeholder="Grand Vitara" maxlength="60"></label>
+              <label>Kode model<input name="variant" value="JB420" placeholder="JB420" maxlength="30"></label>
+              <label>Kode mesin<input name="engine" value="J20A" placeholder="J20A" maxlength="30"></label>
+              <label>Tahun awal kendaraan<input name="start" type="number" min="1900" max="2100" placeholder="2006"></label>
+              <label>Tahun akhir kendaraan<input name="end" type="number" min="1900" max="2100" placeholder="2015"></label>
+            </div>
+            <label>Edisi buku *<input required name="edition" placeholder="Tahun terbit atau nomor revisi" maxlength="50"></label>
+            <div id="bk-review">
+              <label>Nama penelaah<input id="bk-author" maxlength="60"></label>
+              <label><input type="checkbox" id="bk-approved"> Saya sudah mencocokkan cakupan kendaraan dengan buku ini.</label>
+            </div>
+            <p>Peninjauan hanya berlaku untuk cakupan kendaraan. Isi teknis tetap memerlukan pemeriksaan ahli.</p>
+            <p role="status" id="bk-status"></p>
+            <div class="bk-row"><button type="button" id="bk-toggle">Nonaktifkan</button><button type="button" id="bk-remove">Hapus</button><button type="button" id="bk-cancel">Batal</button><button class="bk-main" id="bk-save">Simpan draf</button></div>
+          </form>
+        </dialog>
+      </div>
+
+      <!-- ATLAS WIRING DIAGRAM ASLI + ALUR PENJELASAN (ENGINE + IMMOBILIZER JB420) -->
       <div id="jb420-cockpit-atlas" class="bg-[#111827] border border-slate-700 rounded-lg p-4 sm:p-5 space-y-4">
         <!-- Header Atlas -->
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-slate-700 pb-3.5">
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-2 py-0.5 rounded bg-[#080c13] text-cyan-300 border border-slate-700 font-mono text-xs font-bold">PILAR 3 · ATLAS OEM</span>
-              <span class="px-2 py-0.5 rounded bg-emerald-950/70 text-emerald-300 border border-emerald-700/80 font-mono text-xs font-bold">61 FOTO WIRING ASLI OEM · 207 DTC</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-950/70 text-emerald-300 border border-emerald-700/80 font-mono text-xs font-bold">50 FOTO WIRING ENGINE &amp; ICM · 94 DTC AKTIF</span>
             </div>
             <h2 class="text-base sm:text-xl font-extrabold text-white mt-1.5 flex items-center gap-2">
               <i class="fa-solid fa-diagram-project text-amber-400" aria-hidden="true"></i>
-              Wiring Diagram Asli &amp; Alur Sinyal: Suzuki Grand Vitara JB420 (J20A)
+              Wiring Diagram Asli Engine &amp; Immobilizer: Grand Vitara JB420 (J20A)
             </h2>
-            <p class="text-xs text-slate-400 mt-0.5">Fokus <strong>Kategori 1 (Mesin &amp; EFI)</strong> + <strong>Kategori 2 (7 Modul Kontrol Ber-DTC)</strong> + <strong>Kategori 4 (Sekring, Ground, Warna Kabel &amp; Konektor)</strong>.</p>
+            <p class="text-xs text-slate-400 mt-0.5">Fokus <strong>Mesin &amp; EFI (Bab 1A)</strong> + <strong>Immobilizer (Bab 10C)</strong> + <strong>Peta Dasar (Sekring, Ground, Warna Kabel &amp; Konektor)</strong>.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0">
             <a href="ewd_viewer.html" class="px-3.5 py-2 rounded-md bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
@@ -1251,16 +1227,16 @@
           </div>
         </div>
 
-        <!-- Category Filter Bar (Kategori 1 + 2 + 4) + Instant Search -->
+        <!-- Category Filter Bar (Engine + Immobilizer + Peta Dasar) + Instant Search -->
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
             <button type="button" data-cat="efi" onclick="setJb420Category('efi')" class="jb420-cat-btn shrink-0 px-3 py-2 rounded-md text-xs font-bold bg-brand-600 text-white border border-brand-400 flex items-center gap-1.5">
               <i class="fa-solid fa-gears" aria-hidden="true"></i><span>Mesin &amp; EFI</span>
-              <span class="jb420-cat-cnt px-1.5 py-0.5 rounded bg-black/30 font-mono text-xs">20</span>
+              <span class="jb420-cat-cnt px-1.5 py-0.5 rounded bg-black/30 font-mono text-xs">21</span>
             </button>
             <button type="button" data-cat="modules" onclick="setJb420Category('modules')" class="jb420-cat-btn shrink-0 px-3 py-2 rounded-md text-xs font-semibold bg-[#080c13] text-slate-200 border border-slate-700 flex items-center gap-1.5">
-              <i class="fa-solid fa-microchip" aria-hidden="true"></i><span>7 Modul Kontrol</span>
-              <span class="jb420-cat-cnt px-1.5 py-0.5 rounded bg-black/30 font-mono text-xs">7</span>
+              <i class="fa-solid fa-key" aria-hidden="true"></i><span>Immobilizer (ICM)</span>
+              <span class="jb420-cat-cnt px-1.5 py-0.5 rounded bg-black/30 font-mono text-xs">1</span>
             </button>
             <button type="button" data-cat="base" onclick="setJb420Category('base')" class="jb420-cat-btn shrink-0 px-3 py-2 rounded-md text-xs font-semibold bg-[#080c13] text-slate-200 border border-slate-700 flex items-center gap-1.5">
               <i class="fa-solid fa-map" aria-hidden="true"></i><span>Peta Dasar (Sekring/Ground)</span>
@@ -1268,13 +1244,13 @@
             </button>
             <button type="button" data-cat="all" onclick="setJb420Category('all')" class="jb420-cat-btn shrink-0 px-3 py-2 rounded-md text-xs font-semibold bg-[#080c13] text-slate-200 border border-slate-700 flex items-center gap-1.5">
               <i class="fa-solid fa-list" aria-hidden="true"></i><span>Semua</span>
-              <span class="jb420-cat-cnt px-1.5 py-0.5 rounded bg-black/30 font-mono text-xs">31</span>
+              <span class="jb420-cat-cnt px-1.5 py-0.5 rounded bg-black/30 font-mono text-xs">26</span>
             </button>
           </div>
           <div class="relative w-full lg:w-80 shrink-0">
-            <label for="jb420-atlas-search" class="sr-only">Cari kode DTC atau komponen wiring JB420</label>
+            <label for="jb420-atlas-search" class="sr-only">Cari kode DTC atau komponen wiring engine JB420</label>
             <i class="fa-solid fa-magnifying-glass text-cyan-300 absolute left-3 top-1/2 -translate-y-1/2 text-xs" aria-hidden="true"></i>
-            <input type="text" id="jb420-atlas-search" oninput="filterJb420Atlas()" placeholder="Cari DTC/Komponen (P0302, P0171, C1021, Koil, Sekring)..." class="w-full bg-[#080c13] border border-slate-700 focus:border-brand-400 rounded-md pl-8 pr-3 py-2 text-xs text-white placeholder-slate-400">
+            <input type="text" id="jb420-atlas-search" oninput="filterJb420Atlas()" placeholder="Cari DTC/Komponen (P0302, P0101, P0030, P1623, Koil, Sekring)..." class="w-full bg-[#080c13] border border-slate-700 focus:border-brand-400 rounded-md pl-8 pr-3 py-2 text-xs text-white placeholder-slate-400">
           </div>
         </div>
 
@@ -1915,17 +1891,18 @@
     </section>
 
   </main>
+  </div>
 
   <!-- FOOTER RESMI 3 PILAR (WORKSHOP DIAGNOSTIC INSTRUMENT) -->
-  <footer class="border-t border-slate-700 bg-[#111827] text-slate-400 text-xs py-3 px-4 mb-16 sm:mb-0">
+  <footer class="border-t border-slate-700 bg-[#111827] text-slate-400 text-xs py-3 px-4 mb-16 lg:mb-0">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
       <div>
-        <strong class="text-slate-100">AGOS Smart Diagnostik v2.3.1</strong> · Instrumen 3 Pilar: Suzuki Grand Vitara JB420 (61 Foto Wiring OEM) &amp; Weighted CBR
+        <strong class="text-slate-100">AGOS Smart Diagnostik v4.0.0-m1.2</strong> · Instrumen 3 Pilar: Diagnosa Cepat, Kasus Mirip (CBR), dan Wiring Asli OEM (50 Foto HD)
       </div>
       <div class="flex items-center gap-3">
-        <button type="button" onclick="switchTab('manuals')" class="text-amber-300 hover:text-amber-200 font-semibold py-1">Atlas Wiring JB420</button>
+        <button type="button" onclick="switchTab('manuals')" class="text-amber-300 hover:text-amber-200 font-semibold py-1">Wiring &amp; DTC OEM</button>
         <span aria-hidden="true">·</span>
-        <a href="ewd_viewer.html" class="text-cyan-300 hover:text-cyan-200 font-semibold py-1">Wiring Viewer Layar Penuh</a>
+        <a href="ewd_viewer.html" class="text-amber-300 hover:text-amber-200 font-semibold py-1">Wiring Viewer Layar Penuh</a>
       </div>
     </div>
   </footer>
@@ -2116,23 +2093,91 @@
     <div id="modal-svg-zoom-legend" class="hidden shrink-0 max-h-[34vh] overflow-y-auto bg-[#111827] border-t border-slate-700 px-3.5 py-2.5 text-xs text-slate-200 space-y-1.5"></div>
   </div>
 
-  <!-- FIXED MOBILE BOTTOM NAVIGATION BAR (3 PILAR UTAMA) -->
-  <nav id="mobile-bottom-nav" aria-label="Navigasi Mobile 3 Pilar" class="sm:hidden fixed bottom-0 inset-x-0 bg-[#111827] border-t border-slate-700 z-40 px-2 pt-1.5">
-    <div class="grid grid-cols-3 gap-1.5 max-w-md mx-auto">
-      <button type="button" onclick="switchTab('diagnostic')" id="mob-tab-btn-diagnostic" class="mob-nav-tab flex flex-col items-center justify-center py-2 rounded-md text-white bg-brand-600 border border-brand-400 font-bold transition active:scale-95">
-        <i class="fa-solid fa-stethoscope text-base mb-0.5" aria-hidden="true"></i>
-        <span class="text-xs tracking-tight">1. Diagnosa</span>
+  <!-- FIXED MOBILE BOTTOM NAVIGATION BAR (3 PILAR UTAMA · OTOMATIS HILANG DI >= 900px) -->
+  <nav id="mobile-bottom-nav" aria-label="Navigasi Bawah 3 Pilar" role="tablist" class="agos-v3-bottom-nav">
+    <div class="agos-v3-bottom-grid">
+      <button type="button" role="tab" aria-selected="true" onclick="switchTab('diagnostic')" id="mob-tab-btn-diagnostic" class="mob-nav-tab agos-v3-nav-btn is-active">
+        <i class="fa-solid fa-stethoscope text-base" aria-hidden="true"></i>
+        <span>Diagnosa</span>
       </button>
-      <button type="button" onclick="switchTab('database')" id="mob-tab-btn-database" class="mob-nav-tab flex flex-col items-center justify-center py-2 rounded-md text-slate-300 hover:text-white font-medium transition active:scale-95">
-        <i class="fa-solid fa-database text-base mb-0.5" aria-hidden="true"></i>
-        <span class="text-xs tracking-tight">2. Data Kasus</span>
+      <button type="button" role="tab" aria-selected="false" onclick="switchTab('database')" id="mob-tab-btn-database" class="mob-nav-tab agos-v3-nav-btn">
+        <i class="fa-solid fa-database text-base" aria-hidden="true"></i>
+        <span>Kasus</span>
       </button>
-      <button type="button" onclick="switchTab('manuals')" id="mob-tab-btn-manuals" class="mob-nav-tab flex flex-col items-center justify-center py-2 rounded-md text-slate-300 hover:text-white font-medium transition active:scale-95">
-        <i class="fa-solid fa-diagram-project text-base mb-0.5" aria-hidden="true"></i>
-        <span class="text-xs tracking-tight">3. Wiring JB420</span>
+      <button type="button" role="tab" aria-selected="false" onclick="switchTab('manuals')" id="mob-tab-btn-manuals" class="mob-nav-tab agos-v3-nav-btn">
+        <i class="fa-solid fa-diagram-project text-base" aria-hidden="true"></i>
+        <span>Wiring &amp; Manual</span>
       </button>
     </div>
   </nav>
+
+  <!-- MODAL PENGATURAN TERPUSAT (1 IKON DI BAR ATAS: TEMA, A+, ORIENTASI, UPDATE, EKSPOR) -->
+  <div id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title" class="agos-v3-modal-backdrop hidden" onclick="if(event.target.id==='modal-settings') closeSettingsModal();">
+    <div class="agos-v3-modal-sheet space-y-4">
+      <div class="flex items-center justify-between gap-2 pb-2.5" style="border-bottom:1px solid var(--agos-border);">
+        <div>
+          <h2 id="settings-modal-title" class="text-base font-extrabold m-0" style="color:var(--agos-text);">Pengaturan AGOS</h2>
+          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);" id="settings-status-text">v4.0.0-m1.2 · JB420 Engine · Memeriksa penyimpanan…</div>
+        </div>
+        <button type="button" onclick="closeSettingsModal()" class="agos-v3-opt-btn" aria-label="Tutup Pengaturan">Tutup</button>
+      </div>
+
+      <!-- 1. TEMA TAMPILAN (OTOMATIS IKUTI HP / GELAP / MANUAL OEM TERANG) -->
+      <div class="space-y-2">
+        <div class="text-xs font-bold" style="color:var(--agos-muted);">TEMA TAMPILAN</div>
+        <div class="grid grid-cols-3 gap-2" role="group" aria-label="Pilih mode tema tampilan">
+          <button type="button" id="theme-opt-auto" onclick="setWorkshopThemeMode('auto')" class="agos-v3-opt-btn" aria-pressed="false">Ikuti HP</button>
+          <button type="button" id="theme-opt-dark" onclick="setWorkshopThemeMode('dark')" class="agos-v3-opt-btn" aria-pressed="true">Gelap</button>
+          <button type="button" id="theme-opt-light" onclick="setWorkshopThemeMode('light')" class="agos-v3-opt-btn" aria-pressed="false">Terang OEM</button>
+        </div>
+      </div>
+
+      <!-- 2. UKURAN TEKS (MEKANIK SENIOR A+) -->
+      <div class="space-y-2">
+        <div class="text-xs font-bold" style="color:var(--agos-muted);">UKURAN TEKS (MEKANIK SENIOR)</div>
+        <div class="grid grid-cols-2 gap-2" role="group" aria-label="Pilih ukuran teks">
+          <button type="button" id="senior-opt-normal" onclick="setSeniorTextMode(false)" class="agos-v3-opt-btn" aria-pressed="true">Normal</button>
+          <button type="button" id="senior-opt-large" onclick="setSeniorTextMode(true)" class="agos-v3-opt-btn" aria-pressed="false">Besar (A+)</button>
+        </div>
+      </div>
+
+      <!-- 3. ORIENTASI LAYAR (HP / APK) -->
+      <div class="space-y-2">
+        <div class="text-xs font-bold" style="color:var(--agos-muted);">ORIENTASI LAYAR</div>
+        <button type="button" id="btn-toggle-orientation" onclick="toggleAppOrientation()" class="agos-v3-opt-btn w-full" aria-label="Putar orientasi layar">
+          <i class="fa-solid fa-mobile-screen-button rotate-90" id="icon-orientation" aria-hidden="true"></i>
+          <span id="label-orientation">Putar ke Horizontal</span>
+        </button>
+      </div>
+
+      <!-- 4. PEMBARUAN OTOMATIS & CACHE OFFLINE -->
+      <div class="p-3 rounded space-y-2" style="background:var(--agos-inset);border:1px solid var(--agos-border);">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold" style="color:var(--agos-text);">Pembaruan Web &amp; APK</span>
+          <span class="font-mono text-xs font-bold" style="color:var(--agos-accent-text);">v4.0.0-m1.2</span>
+        </div>
+        <p class="text-xs m-0 leading-relaxed" style="color:var(--agos-muted);">
+          Pembaruan ditarik otomatis dari web online lalu disimpan untuk kerja offline. Data kasus lokal bengkel tidak ikut terhapus.
+        </p>
+        <button type="button" onclick="if(window.AgosUpdater){window.AgosUpdater.checkNow(true);}" class="agos-v3-primary-btn w-full">
+          <i class="fa-solid fa-arrows-rotate text-xs" aria-hidden="true"></i>
+          <span>Cek Pembaruan Sekarang</span>
+        </button>
+      </div>
+
+      <!-- 5. CADANGAN DATA & MODE KEPALA BENGKEL -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="closeSettingsModal(); exportCasesToExcel();" class="agos-v3-opt-btn w-full">
+          <i class="fa-solid fa-file-excel text-xs" aria-hidden="true"></i>
+          <span>Ekspor Kasus Excel</span>
+        </button>
+        <button type="button" onclick="closeSettingsModal(); openAdminSecurityModal('kelola PIN dan cadangan data');" class="agos-v3-opt-btn w-full">
+          <i class="fa-solid fa-shield-halved text-xs" aria-hidden="true"></i>
+          <span>PIN &amp; Backup Bengkel</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL: PASANG APLIKASI ANDROID (APK/PWA) & BAGIKAN KE MEKANIK -->
   <div id="modal-app-install" role="dialog" aria-modal="true" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-3 sm:p-4 hidden">
@@ -2459,15 +2504,19 @@
   </div>
 
     <script src="js/xlsx.full.min.js" defer></script>
+  <script src="js/embedded-data.js"></script>
+  <script src="js/scope.js"></script>
+  <script src="js/jb420-reference.js"></script>
   <script src="js/jb420-wiring-atlas.js"></script>
   <script src="js/jb420-cockpit-ui.js"></script>
     <!-- AGOS Offline Local Engine Bundle (100% Tanpa Server) -->
-  <script src="js/embedded-data.js"></script>
   <script src="js/data-store.js"></script>
   <script src="js/engine.js"></script>
   <script src="js/manual-search.js"></script>
   <script src="js/offline-multi-model.js"></script>
   <script src="js/offline-api.js"></script>
+  <script src="js/pustaka.js" defer></script>
+  <script src="js/updater.js" defer></script>
   <script>
     (function () {
       const _origFetch = window.fetch ? window.fetch.bind(window) : null;
@@ -2612,10 +2661,12 @@
       const custSummary = document.getElementById('res-customer-summary-text')?.textContent.trim() || cause;
       const action = document.getElementById('manual-proven-action')?.textContent.trim() || '-';
       const sectionLabel = document.getElementById('manual-book-section-label')?.textContent.trim() || 'Buku Pedoman Resmi Servis';
-      const adv = lastDiagnosticData && lastDiagnosticData.direct_manual_advice;
-      const pinStatusLabel = adv && adv.is_pinout_verified
-        ? 'PINOUT TERVERIFIKASI BUKU MANUAL RESMI'
-        : 'ILUSTRASI UMUM · WAJIB VERIFIKASI MULTITESTER';
+      const adv = window.__lastActiveDiagAdvice || lastDiagnosticData?.direct_manual_advice;
+      const pinStatusLabel = !adv?.connector
+        ? 'TANPA GAMBAR SOKET · RUJUK MANUAL'
+        : getActiveSimCircuit()?.referenceOnly
+          ? 'REFERENSI DIAGRAM · TITIK UKUR DITAHAN'
+          : 'KONFIRMASI VARIAN DAN SISI KONEKTOR PADA KENDARAAN';
 
       // Ambil tabel spesifikasi sensor/multimeter (ID aktual: #table-sensor-standards)
       const specsRows = Array.from(document.querySelectorAll('#table-sensor-standards tr')).map(tr => {
@@ -3489,18 +3540,20 @@
       return result;
     }
 
-    function toggleGuidanceChecklistItem(el) {
+    const sopCheckedByDtc = {};
+    let activeResultDtcCode = '';
+
+    function applyChecklistVisualState(el, isDone) {
       if (!el) return;
-      const done = el.getAttribute('data-done') === '1';
-      el.setAttribute('data-done', done ? '0' : '1');
+      el.setAttribute('data-done', isDone ? '1' : '0');
       const box = el.querySelector('.gchk-box');
       const txt = el.querySelector('.gchk-text');
-      if (!done) {
+      if (isDone) {
         el.classList.add('border-emerald-500/60', 'bg-emerald-950/30', 'opacity-80');
         el.classList.remove('border-slate-800', 'bg-slate-950/90');
         if (box) {
-          box.className = 'gchk-box w-5 h-5 rounded-md bg-emerald-500 text-slate-950 flex items-center justify-center text-xs font-black shrink-0 mt-0.5';
-          box.textContent = '';
+          box.className = 'gchk-box w-6 h-6 rounded-lg bg-emerald-500 text-slate-950 flex items-center justify-center text-xs font-black shrink-0 mt-0.5';
+          box.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i>';
         }
         if (txt) txt.classList.add('line-through', 'text-slate-400');
       } else {
@@ -3508,10 +3561,24 @@
         el.classList.add('border-slate-800', 'bg-slate-950/90');
         const num = el.getAttribute('data-num') || '•';
         if (box) {
-          box.className = 'gchk-box w-5 h-5 rounded-md bg-slate-800 border border-slate-600 text-cyan-300 flex items-center justify-center text-xs font-mono font-bold shrink-0 mt-0.5';
+          box.className = 'gchk-box w-6 h-6 rounded-lg bg-slate-800 border border-slate-600 text-cyan-300 flex items-center justify-center text-xs font-mono font-bold shrink-0 mt-0.5';
           box.textContent = num;
         }
         if (txt) txt.classList.remove('line-through', 'text-slate-400');
+      }
+    }
+
+    function toggleGuidanceChecklistItem(el) {
+      if (!el) return;
+      const nextDone = el.getAttribute('data-done') !== '1';
+      applyChecklistVisualState(el, nextDone);
+      const stepIdx = el.getAttribute('data-num');
+      if (activeResultDtcCode && stepIdx && el.closest('#manual-repair-steps')) {
+        if (!sopCheckedByDtc[activeResultDtcCode]) sopCheckedByDtc[activeResultDtcCode] = {};
+        sopCheckedByDtc[activeResultDtcCode][stepIdx] = nextDone;
+        if (lastDiagnosticData && Array.isArray(lastDiagnosticData.active_dtc_codes) && lastDiagnosticData.active_dtc_codes.length > 1) {
+          renderMultiDtcSwitcher(lastDiagnosticData);
+        }
       }
     }
 
@@ -3841,7 +3908,7 @@
       }
     }
 
-    // DATA CONTOH KASUS UNGGULAN SUZUKI GRAND VITARA JB420 & MULTI-MEREK
+    // PRESET UJI ENGINE & IMMOBILIZER SUZUKI GRAND VITARA JB420 (J20A)
     const SAMPLE_CASES = {
       'GV01': {
         brand: 'Suzuki', model: 'Grand Vitara JB420', year: 2008, engine: 'J20A', km: 98000,
@@ -3857,81 +3924,40 @@
         dtc: 'P0335', stft: '', ltft: '', rpm: 0, o2: '', map: '', maf: '', ect: 92,
         system_filter: 'Pengapian'
       },
-      'GV07': {
-        brand: 'Suzuki', model: 'Grand Vitara JB420', year: 2010, engine: 'J20A', km: 125000,
-        complaint: 'Mesin brebet ringan, knalpot bau bensin dan lampu check engine menyala',
-        symptom: 'Tegangan A/F sensor depan tidak responsif di live data',
-        dtc: 'P0131', stft: 14, ltft: 9, rpm: 780, o2: 0.18, map: 38, maf: 3.1, ect: 90,
+      'GV03': {
+        brand: 'Suzuki', model: 'Grand Vitara JB420', year: 2009, engine: 'J20A', km: 105000,
+        complaint: 'Tarikan berat, akselerasi tersendat, lampu check engine menyala',
+        symptom: 'Pembacaan aliran udara MAF di scanner tidak sesuai bukaan gas',
+        dtc: 'P0101', stft: 9, ltft: 7, rpm: 760, o2: 0.42, map: 40, maf: 1.6, ect: 89,
+        system_filter: 'Udara'
+      },
+      'GV04': {
+        brand: 'Suzuki', model: 'Grand Vitara JB420', year: 2010, engine: 'J20A', km: 122000,
+        complaint: 'Check engine menyala saat mesin baru dihidupkan pagi hari',
+        symptom: 'Sirkuit pemanas A/F Sensor-1 depan (4-Pin 2x2) terdeteksi bermasalah',
+        dtc: 'P0030', stft: 6, ltft: 4, rpm: 780, o2: 0.35, map: 36, maf: 2.7, ect: 88,
         system_filter: 'Emisi'
       },
-      'GV09': {
-        brand: 'Suzuki', model: 'Grand Vitara JB420', year: 2009, engine: 'J20A', km: 115000,
-        complaint: 'Idle kasar bergetar, tarikan loyo di tanjakan, lampu check engine menyala',
-        symptom: 'Campuran bahan bakar terlalu kurus (STFT/LTFT tinggi), suara desis vakum',
-        dtc: 'P0171', stft: 18, ltft: 21, rpm: 740, o2: 0.25, map: 44, maf: 2.4, ect: 89,
-        system_filter: 'Bahan Bakar'
-      },
-      'GV12': {
-        brand: 'Suzuki', model: 'Grand Vitara JB420', year: 2008, engine: 'J20A', km: 128000,
-        complaint: 'Suhu mesin naik hampir overheat saat macet dan AC tidak dingin saat berhenti',
-        symptom: 'Kipas radiator utama tidak berputar saat suhu panas atau AC ON',
-        dtc: 'P0480', stft: '', ltft: '', rpm: 800, o2: '', map: '', maf: '', ect: 105,
+      'GV05': {
+        brand: 'Suzuki', model: 'Grand Vitara JB420', year: 2008, engine: 'J20A', km: 112000,
+        complaint: 'Mesin susah hidup saat dingin dan kipas radiator menyala terus',
+        symptom: 'Pembacaan suhu air pendingin ECT melonjak tidak wajar di scanner',
+        dtc: 'P0116', stft: '', ltft: '', rpm: 820, o2: '', map: '', maf: '', ect: -40,
         system_filter: 'Pendingin'
       },
-      'GV14': {
-        brand: 'Suzuki', model: 'Grand Vitara JB420', year: 2011, engine: 'J20A', km: 88000,
-        complaint: 'Lampu indikator ABS menyala terus di speedometer saat berjalan',
-        symptom: 'Sensor kecepatan roda depan kanan terbaca 0 km/jam',
-        dtc: 'C1021', stft: '', ltft: '', rpm: 760, o2: '', map: '', maf: '', ect: 88,
+      'GV_ICM': {
+        brand: 'Suzuki', model: 'Grand Vitara JB420', year: 2009, engine: 'J20A', km: 115000,
+        complaint: 'Mesin tidak mau hidup, lampu indikator kunci immobilizer berkedip terus',
+        symptom: 'Starter berputar normal tetapi injektor dan pengapian terblokir',
+        dtc: 'P1623', stft: '', ltft: '', rpm: 0, o2: '', map: '', maf: '', ect: 85,
         system_filter: 'Kelistrikan'
       },
-      'K001': {
-        brand: 'Toyota', model: 'Avanza', year: 2015, engine: '1.3 K3-VE', km: 85400, complaint: 'Mesin brebet saat idle',
-        symptom: 'Idle tidak stabil, RPM naik turun, tenaga sedikit berkurang',
-        dtc: 'P0171', stft: 18, ltft: 12, rpm: 750, o2: 0.50, map: 38, maf: 2.8, ect: 88,
-        system_filter: 'Udara'
-      },
-      'K002': {
-        brand: 'Honda', model: 'Brio', year: 2017, engine: '1.2 L12B', km: 62300, complaint: 'Mesin pincang saat idle',
-        symptom: 'RPM rendah, mesin bergetar, normal saat rpm dinaikkan',
-        dtc: 'P0171', stft: 16, ltft: 10, rpm: 720, o2: 0.45, map: 40, maf: 2.6, ect: 90,
-        system_filter: 'Udara'
-      },
-      'K003': {
-        brand: 'Mitsubishi', model: 'Xpander', year: 2019, engine: '1.5 4A91', km: 94200, complaint: 'Check engine menyala',
-        symptom: 'Konsumsi BBM meningkat, respons mesin kurang baik',
-        dtc: 'P0131', stft: 14, ltft: 8, rpm: 800, o2: 0.22, map: 39, maf: 3.0, ect: 91,
-        system_filter: 'Bahan Bakar'
-      },
-      'K005': {
-        brand: 'Suzuki', model: 'Ertiga', year: 2017, engine: '1.4 K14B', km: 71500, complaint: 'Mesin susah hidup pagi hari',
-        symptom: 'Starter lama, setelah hidup mesin normal',
-        dtc: '', stft: 5, ltft: 3, rpm: 850, o2: 0.45, map: 36, maf: '', ect: 48,
-        system_filter: 'Pendingin'
-      },
-      'K006': {
-        brand: 'Toyota', model: 'Yaris', year: 2016, engine: '1.5 2NR-FE', km: 108600, complaint: 'Mesin kehilangan tenaga',
-        symptom: 'Akselerasi lambat, RPM sulit naik, check engine menyala',
-        dtc: 'P0101', stft: 4, ltft: 6, rpm: 780, o2: 0.50, map: 45, maf: 1.8, ect: 90,
-        system_filter: 'Udara'
-      },
-      'K007': {
-        brand: 'Honda', model: 'Mobilio', year: 2016, engine: '1.5 L15Z1', km: 78900, complaint: 'RPM idle terlalu tinggi',
-        symptom: 'RPM bertahan sekitar 1.500 rpm, turun sedikit setelah mesin panas',
-        dtc: 'P0507', stft: 8, ltft: 6, rpm: 1500, o2: 0.50, map: 55, maf: 5.5, ect: 87,
-        system_filter: 'Udara'
-      },
-      'K008': {
-        brand: 'Mitsubishi', model: 'Xpander', year: 2020, engine: '1.5 4A91', km: 112400, complaint: 'Check engine dan mesin tidak stabil',
-        symptom: 'Idle bergetar, akselerasi tersendat',
-        dtc: 'P0172', stft: -15, ltft: -10, rpm: 760, o2: 0.78, map: 35, maf: 4.5, ect: 92,
-        system_filter: 'Bahan Bakar'
-      },
-      'K012': {
-        brand: 'Honda', model: 'Crv', year: 2015, engine: '2.0 R20A', km: 96800, complaint: 'Mesin pincang',
-        symptom: 'Mesin agak pincang atau bergetar saat rpm rendah',
-        dtc: 'P0171', stft: 10, ltft: 10, rpm: '', o2: '', map: '', maf: '', ect: '',
-        system_filter: 'Udara'
+      'GV_NOSTART': {
+        brand: 'Suzuki', model: 'Grand Vitara JB420', year: 2009, engine: 'J20A', km: 110000,
+        complaint: 'Mesin tidak mau hidup saat distarter',
+        symptom: 'Starter muter kencang tetapi mesin belum mau hidup, belum ada kode DTC',
+        dtc: '', stft: '', ltft: '', rpm: 0, o2: '', map: '', maf: '', ect: '',
+        system_filter: ''
       }
     };
 
@@ -4032,10 +4058,72 @@
       '3ZR': { brand: 'Toyota', model: 'Corolla Altis', year: 2012, pack: 'toyota_corolla_camry_alphard_2004_2015', caseKey: '' }
     };
 
+    const RECENT_SEARCH_KEY = 'agos_recent_searches_v1';
+    const DEFAULT_RECENT_SEARCHES = ['P0302 P0118', 'P0030', 'P0101', 'P1623', 'mesin tidak mau hidup'];
+
+    function getRecentSearches() {
+      try {
+        const raw = localStorage.getItem(RECENT_SEARCH_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (Array.isArray(parsed) && parsed.length) return parsed.slice(0, 6);
+      } catch (_) {}
+      return DEFAULT_RECENT_SEARCHES.slice();
+    }
+
+    function saveRecentSearch(query) {
+      const clean = String(query || '').trim();
+      if (clean.length < 2) return;
+      const cur = getRecentSearches().filter(item => item.toLowerCase() !== clean.toLowerCase());
+      cur.unshift(clean);
+      try { localStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify(cur.slice(0, 6))); } catch (_) {}
+    }
+
+    function syncGlobalSearchTrayVisibility() {
+      const tray = document.getElementById('global-search-tray');
+      const rec = document.getElementById('global-recent-bar');
+      const res = document.getElementById('express-search-results');
+      if (!tray) return;
+      const showRec = rec && !rec.classList.contains('hidden');
+      const showRes = res && !res.classList.contains('hidden') && res.innerHTML.trim() !== '';
+      tray.classList.toggle('hidden', !(showRec || showRes));
+    }
+
+    function toggleGlobalRecentBar(show) {
+      const rec = document.getElementById('global-recent-bar');
+      const chips = document.getElementById('global-recent-chips');
+      if (!rec || !chips) return;
+      if (show) {
+        const list = getRecentSearches();
+        chips.innerHTML = list.map(q =>
+          `<button type="button" onclick="applyRecentSearchChip('${esc(q).replace(/'/g, '&#39;')}')" class="agos-v3-recent-chip">${esc(q)}</button>`
+        ).join('');
+        rec.classList.remove('hidden');
+      } else {
+        rec.classList.add('hidden');
+      }
+      syncGlobalSearchTrayVisibility();
+    }
+
+    function applyRecentSearchChip(q) {
+      const inp = document.getElementById('input-express-search');
+      if (inp) inp.value = q;
+      toggleGlobalRecentBar(false);
+      runExpressSearchInstant(q, true);
+    }
+
+    function closeGlobalSearchTray() {
+      const rec = document.getElementById('global-recent-bar');
+      const res = document.getElementById('express-search-results');
+      if (rec) rec.classList.add('hidden');
+      if (res) res.classList.add('hidden');
+      syncGlobalSearchTrayVisibility();
+    }
+
     function parseExpressQuery(raw) {
       const q = String(raw || '').trim();
-      const dtcMatch = q.match(/\b([PBCU][0-9A-F]{4})\b/i);
-      const dtc = dtcMatch ? dtcMatch[1].toUpperCase() : '';
+      const dtcList = Array.from(new Set((q.toUpperCase().match(/\b([PBCU][0-9A-F]{4})\b/g) || [])));
+      const dtc = dtcList[0] || '';
+      const dtcJoined = dtcList.join(', ');
       let engKey = '';
       let meta = null;
       const upper = q.toUpperCase();
@@ -4052,7 +4140,7 @@
         else if (low.includes('innova')) { engKey = '1TR-FE'; meta = EXPRESS_ENGINE_HINTS['1TR']; }
         else if (low.includes('camry')) { engKey = '2AZ-FE'; meta = EXPRESS_ENGINE_HINTS['2AZ']; }
       }
-      return { q, dtc, engKey, meta };
+      return { q, dtc, dtcList, dtcJoined, engKey, meta };
     }
 
     function runExpressSearchInstant(raw, autoRunDiag = false) {
@@ -4062,15 +4150,39 @@
       if (!parsed.q || parsed.q.length < 2) {
         host.classList.add('hidden');
         host.innerHTML = '';
+        syncGlobalSearchTrayVisibility();
+        return;
+      }
+
+      const scopeCheck = window.AgosScope ? window.AgosScope.checkQueryScope(parsed.q) : { inScopeCodes: parsed.dtcList, outOfScope: [] };
+      if (scopeCheck.outOfScope.length > 0 && scopeCheck.inScopeCodes.length === 0) {
+        host.innerHTML = `
+          <div class="bg-amber-950/80 border border-amber-500/70 rounded-md p-3 space-y-2 text-xs text-amber-100">
+            <div class="flex items-start justify-between gap-2">
+              <div class="font-bold text-amber-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+                <span>Kode di luar cakupan diagnosa engine versi ini</span>
+              </div>
+              <button type="button" onclick="closeGlobalSearchTray()" class="text-xs font-semibold px-2.5 py-1 rounded border border-amber-500/50 text-amber-200 hover:text-white">Tutup</button>
+            </div>
+            <p class="leading-relaxed">${esc(scopeCheck.outOfScope[0].message)}</p>
+          </div>
+        `;
+        host.classList.remove('hidden');
+        syncGlobalSearchTrayVisibility();
+        if (autoRunDiag) applyExpressSearchToForm(true, 'inti');
         return;
       }
 
       const packs = (globalInstalledPacksCache && globalInstalledPacksCache.length) ? globalInstalledPacksCache : BUILTIN_MANUAL_PACKS;
       const matchedPack = parsed.meta ? packs.find(p => p.pack_id === parsed.meta.pack) : null;
       const qLow = parsed.q.toLowerCase();
-      const dtcLow = parsed.dtc ? parsed.dtc.toLowerCase() : '';
-      const dtcFilteredCases = dtcLow
-        ? (allCasesCache || []).filter(c => `${c.dtc || ''} ${c.final_diagnosis || ''}`.toLowerCase().includes(dtcLow))
+      const dtcLowList = parsed.dtcList.map(c => c.toLowerCase());
+      const dtcFilteredCases = dtcLowList.length
+        ? (allCasesCache || []).filter(c => {
+            const hay = `${c.dtc || ''} ${c.final_diagnosis || ''}`.toLowerCase();
+            return dtcLowList.some(code => hay.includes(code));
+          })
         : [];
       const basePool = dtcFilteredCases.length ? dtcFilteredCases : (allCasesCache || []).filter(c => {
         const hay = `${c.brand} ${c.model} ${c.engine_code || ''} ${c.dtc || ''} ${c.complaint} ${c.symptom} ${c.final_diagnosis}`.toLowerCase();
@@ -4080,7 +4192,7 @@
         const scoreItem = (c) => {
           const hay = `${c.brand} ${c.model} ${c.engine_code || ''} ${c.dtc || ''}`.toLowerCase();
           let s = 0;
-          if (dtcLow && (c.dtc || '').toLowerCase().includes(dtcLow)) s += 50;
+          dtcLowList.forEach(code => { if ((c.dtc || '').toLowerCase().includes(code)) s += 50; });
           if (parsed.engKey && hay.includes(parsed.engKey.toLowerCase())) s += 30;
           if (parsed.meta && hay.includes((parsed.meta.model || '').toLowerCase())) s += 15;
           return s;
@@ -4088,9 +4200,10 @@
         return scoreItem(b) - scoreItem(a);
       }).slice(0, 2);
 
-      const titleLabel = parsed.dtc
-        ? `Deteksi Instan Kode ${parsed.dtc}${parsed.meta ? ` · ${parsed.meta.brand} ${parsed.meta.model} (${parsed.engKey})` : ''}`
-        : `Pencarian Kilat: "${parsed.q}"${parsed.meta ? ` · ${parsed.meta.brand} ${parsed.meta.model} (${parsed.engKey})` : ''}`;
+      const multiLabel = parsed.dtcList.length > 1
+        ? `Multi-DTC (${parsed.dtcList.length} Kode): ${parsed.dtcJoined}`
+        : (parsed.dtc ? `Deteksi Instan Kode ${parsed.dtc}` : `Pencarian Kilat: "${parsed.q}"`);
+      const titleLabel = `${multiLabel}${parsed.meta ? ` · ${parsed.meta.brand} ${parsed.meta.model} (${parsed.engKey})` : ''}`;
 
       const subInfo = matchedPack
         ? `Paket Manual OEM Aktif: ${matchedPack.title} (${matchedPack.dtc_count} DTC · ${matchedPack.pinout_count} Pinout)`
@@ -4098,7 +4211,7 @@
 
       const topCaseHtml = matchedCases.map(c => `
         <div class="text-xs bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2">
-          <span><strong class="text-cyan-300 font-mono">${esc(c.case_code)}</strong> · ${esc(c.brand)} ${esc(c.model)} (${esc(c.year || '-')}) · <strong class="text-white">${esc(c.final_diagnosis)}</strong></span>
+          <span><strong class="text-amber-300 font-mono">${esc(c.case_code)}</strong> · ${esc(c.brand)} ${esc(c.model)} (${esc(c.year || '-')}) · <strong class="text-white">${esc(c.final_diagnosis)}</strong></span>
           <span class="text-amber-300 font-mono text-xs">${esc(c.dtc || '-')}</span>
         </div>
       `).join('');
@@ -4107,32 +4220,41 @@
         ? (parsed.dtc === 'P0107' && parsed.engKey === 'K14B' ? 'ertiga_map' : parsed.meta.caseKey)
         : '';
 
+      const multiQuickWiringHtml = parsed.dtcList.length > 1
+        ? `<div class="flex flex-wrap items-center gap-1.5 pt-1">
+             <span class="text-xs text-slate-400">Wiring per kode:</span>
+             ${parsed.dtcList.map(c => `<button type="button" onclick="closeGlobalSearchTray(); if(typeof openJb420AtlasByDtc==='function'){openJb420AtlasByDtc('${esc(c)}','flow');}else{openInteractiveWiringViewer('${esc(c)}','${esc(parsed.engKey)}','${esc(caseParam)}');}" class="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-mono text-xs font-bold">${esc(c)}</button>`).join('')}
+           </div>`
+        : '';
+
       host.innerHTML = `
-        <div class="bg-slate-950/95 border border-cyan-500/45 rounded-md p-3 space-y-2.5">
+        <div class="bg-slate-950/95 border border-slate-700 rounded-md p-3 space-y-2.5">
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <div class="text-xs font-bold text-white flex items-center gap-1.5">
-                <i class="fa-solid fa-gauge-high text-amber-400"></i> ${esc(titleLabel)}
+                <i class="fa-solid fa-gauge-high text-amber-400" aria-hidden="true"></i> ${esc(titleLabel)}
               </div>
               <div class="text-xs text-slate-400 mt-0.5">${esc(subInfo)}</div>
             </div>
-            <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700">Instan &lt; 100ms</span>
+            <button type="button" onclick="closeGlobalSearchTray()" class="text-xs font-semibold px-2.5 py-1 rounded border border-slate-700 text-slate-300 hover:text-white" aria-label="Tutup hasil cepat">Tutup</button>
           </div>
           ${topCaseHtml}
+          ${multiQuickWiringHtml}
           <div class="flex flex-wrap gap-2 pt-0.5">
-            <button type="button" onclick="applyExpressSearchToForm(true, 'standar')" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
-              <i class="fa-solid fa-plug"></i> Lihat Pinout &amp; Nilai Ukur
+            <button type="button" onclick="applyExpressSearchToForm(true, 'inti')" class="px-3 py-2 rounded-md bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
+              <i class="fa-solid fa-stethoscope" aria-hidden="true"></i> Analisa Diagnosa
             </button>
-            <button type="button" onclick="if(typeof openJb420AtlasByDtc==='function'){openJb420AtlasByDtc('${esc(parsed.dtc || parsed.q)}','flow');}else{openInteractiveWiringViewer('${esc(parsed.dtc)}','${esc(parsed.engKey)}','${esc(caseParam)}');}" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
-              <i class="fa-solid fa-diagram-project"></i> Buka Foto &amp; Alur Wiring
+            <button type="button" onclick="applyExpressSearchToForm(true, 'standar')" class="px-3 py-2 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+              <i class="fa-solid fa-plug" aria-hidden="true"></i> Pinout &amp; Nilai Ukur
             </button>
-            <button type="button" onclick="applyExpressSearchToForm(false)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
-              <i class="fa-solid fa-pen-to-square"></i> Isi ke Form Lengkap
+            <button type="button" onclick="closeGlobalSearchTray(); if(typeof openJb420AtlasByDtc==='function'){openJb420AtlasByDtc('${esc(parsed.dtc || parsed.q)}','flow');}else{openInteractiveWiringViewer('${esc(parsed.dtc)}','${esc(parsed.engKey)}','${esc(caseParam)}');}" class="px-3 py-2 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
+              <i class="fa-solid fa-diagram-project" aria-hidden="true"></i> Foto &amp; Wiring OEM
             </button>
           </div>
         </div>
       `;
       host.classList.remove('hidden');
+      syncGlobalSearchTrayVisibility();
 
       if (autoRunDiag) {
         applyExpressSearchToForm(true, 'inti');
@@ -4143,18 +4265,18 @@
       const raw = document.getElementById('input-express-search')?.value || '';
       const parsed = parseExpressQuery(raw);
       if (!parsed.q) return;
-      if (parsed.meta) {
-        document.getElementById('input-brand').value = parsed.meta.brand;
-        document.getElementById('input-model').value = parsed.meta.model;
-        document.getElementById('input-year').value = String(parsed.meta.year);
-        document.getElementById('input-engine').value = parsed.engKey;
-      } else if (!document.getElementById('input-year').value) {
-        document.getElementById('input-year').value = '2016';
+      saveRecentSearch(parsed.q);
+      closeGlobalSearchTray();
+      switchTab('diagnostic');
+      document.getElementById('input-brand').value = 'Suzuki';
+      document.getElementById('input-model').value = 'Grand Vitara JB420';
+      document.getElementById('input-engine').value = 'J20A';
+      if (!document.getElementById('input-year').value) {
+        document.getElementById('input-year').value = '2009';
       }
-      if (parsed.dtc) document.getElementById('input-dtc').value = parsed.dtc;
+      document.getElementById('input-dtc').value = parsed.dtcJoined || '';
       document.getElementById('input-complaint').value = parsed.q;
-      document.getElementById('input-symptom').value = parsed.dtc ? `Kode error ${parsed.dtc} terdeteksi · ${parsed.q}` : parsed.q;
-      updateContextualDatalists();
+      document.getElementById('input-symptom').value = parsed.dtcJoined ? `Kode error ${parsed.dtcJoined} terdeteksi · ${parsed.q}` : parsed.q;
       scheduleVehicleResolution();
       if (runSearch) {
         await executeSearch();
@@ -4168,13 +4290,9 @@
 
     function switchTab(tabName) {
       document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
-      document.querySelectorAll('.nav-tab').forEach(el => {
-        el.classList.remove('bg-brand-600', 'border-brand-400', 'text-white', 'font-bold');
-        el.classList.add('text-slate-300', 'border-slate-700');
-      });
-      document.querySelectorAll('.mob-nav-tab').forEach(el => {
-        el.classList.remove('text-white', 'bg-brand-600', 'border', 'border-brand-400', 'font-bold');
-        el.classList.add('text-slate-300', 'font-medium');
+      document.querySelectorAll('.nav-tab, .mob-nav-tab').forEach(el => {
+        el.classList.remove('is-active');
+        el.setAttribute('aria-selected', 'false');
       });
 
       const activeContent = document.getElementById(`tab-content-${tabName}`);
@@ -4182,15 +4300,12 @@
       const activeMobBtn = document.getElementById(`mob-tab-btn-${tabName}`);
       if (activeContent) activeContent.classList.remove('hidden');
       if (activeBtn) {
-        activeBtn.classList.remove('text-slate-300', 'text-slate-400', 'border-slate-700');
-        activeBtn.classList.add('bg-brand-600', 'border-brand-400', 'text-white', 'font-bold');
-        try {
-          activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-        } catch (e) {}
+        activeBtn.classList.add('is-active');
+        activeBtn.setAttribute('aria-selected', 'true');
       }
       if (activeMobBtn) {
-        activeMobBtn.classList.remove('text-slate-300', 'text-slate-400', 'font-medium');
-        activeMobBtn.classList.add('text-white', 'bg-brand-600', 'border', 'border-brand-400', 'font-bold');
+        activeMobBtn.classList.add('is-active');
+        activeMobBtn.setAttribute('aria-selected', 'true');
       }
 
       if (tabName === 'database') loadAllCases();
@@ -5210,11 +5325,7 @@
       if (lbl) lbl.textContent = 'Pasang Aplikasi Android Sekarang (1-Klik)';
     });
 
-    if (false && 'serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
-      });
-    }
+    // Registrasi Service Worker & Auto-Update dikelola terpusat oleh js/updater.js
 
     function getPublicShareUrl() {
       const origin = window.location.origin;
@@ -5343,11 +5454,27 @@
     }
 
     function resetForm() {
+      for (const code of Object.keys(sopCheckedByDtc)) delete sopCheckedByDtc[code];
+      activeResultDtcCode = '';
+      window.__lastActiveDiagAdvice = null;
+      dynamicAutoCircuit = null;
+      currentSimCircuitKey = 'auto';
+      renderWiringSimulator();
       document.getElementById('form-diagnostic').reset();
-      document.getElementById('input-km').value = '50000';
+      document.getElementById('input-brand').value = 'Suzuki';
+      document.getElementById('input-model').value = 'Grand Vitara JB420';
+      document.getElementById('input-engine').value = 'J20A';
+      document.getElementById('input-year').value = '2009';
+      document.getElementById('input-km').value = '75000';
       updateDiagnosticKmBadge();
       setLiveDataMode('Bensin');
       document.getElementById('result-container').classList.add('hidden');
+      const oos = document.getElementById('out-of-scope-banner');
+      if (oos) { oos.classList.add('hidden'); oos.innerHTML = ''; }
+      const ns = document.getElementById('no-start-flow-card');
+      if (ns) { ns.classList.add('hidden'); ns.innerHTML = ''; }
+      const sw = document.getElementById('multi-dtc-switcher');
+      if (sw) { sw.classList.add('hidden'); sw.innerHTML = ''; }
       const liveBox = document.getElementById('live-vehicle-resolution-box');
       if (liveBox) liveBox.classList.add('hidden');
       const resBanner = document.getElementById('res-applicability-banner');
@@ -5356,7 +5483,6 @@
       if (hvBanner) hvBanner.classList.add('hidden');
       const adLive = document.getElementById('res-adaptive-live-box');
       if (adLive) adLive.classList.add('hidden');
-      updateContextualDatalists();
     }
 
     function setDiagStatusBanner(type, message, showRetry = false) {
@@ -5669,6 +5795,16 @@
       banner.classList.remove('hidden');
       badgeEl.textContent = genText;
 
+      if (advice && advice.verification_status === 'UNVERIFIED') {
+        banner.className = 'rounded-md p-3.5 border text-xs space-y-2 bg-amber-950/30 border-amber-500/50';
+        titleEl.textContent = 'Rujukan manual • konfirmasi kendaraan diperlukan';
+        badgeEl.className = 'text-xs font-mono text-amber-300';
+        descEl.textContent = advice.primary_dtc_code
+          ? 'Cocokkan kode mesin, konektor fisik dan sisi pandang sebelum memakai diagram. ' + (advice.manual_page_ref || '')
+          : 'Komponen dan terminal belum teridentifikasi. Tidak ada titik ukur yang disarankan.';
+        transBar.classList.add('hidden');
+        return;
+      }
       if (isVerified) {
         banner.className = 'rounded-md p-3.5 border text-xs space-y-2 bg-emerald-950/30 border-emerald-500/40';
         titleEl.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-400"></i> <span class="text-emerald-300">Manual OEM / Paket Terverifikasi · Pinout &amp; SOP Akurat Untuk Unit Ini</span>';
@@ -5698,15 +5834,262 @@
       }
     }
 
+    function openDtcInPustaka() {
+      const code = activeResultDtcCode || (document.getElementById('input-dtc')?.value || '').trim().split(/[,\s]+/)[0] || '';
+      if (typeof window.bukaPustaka === 'function') {
+        window.bukaPustaka(code, {
+          brand: 'Suzuki',
+          model: 'Grand Vitara JB420',
+          engine: 'J20A',
+          year: parseInt(document.getElementById('input-year')?.value, 10) || 2009
+        });
+      } else {
+        openWiringFromDiagnosis();
+      }
+    }
+
+    function runNoStartStepDtc(code) {
+      if (!code) return;
+      document.getElementById('input-dtc').value = code;
+      if (!document.getElementById('input-complaint').value.trim()) {
+        document.getElementById('input-complaint').value = 'Mesin tidak mau hidup - cek ' + code;
+      }
+      executeSearch();
+    }
+
+    function renderNoStartFlowCard(steps) {
+      const host = document.getElementById('no-start-flow-card');
+      if (!host) return;
+      if (!Array.isArray(steps) || steps.length === 0) {
+        host.classList.add('hidden');
+        host.innerHTML = '';
+        return;
+      }
+      host.classList.remove('hidden');
+      host.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-2.5">
+          <div>
+            <span class="px-2 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-500/60 font-mono text-xs font-bold">ALUR CEPAT ENGINE + IMMOBILIZER</span>
+            <h3 class="text-sm sm:text-base font-extrabold text-white mt-1">Urutan Cek Mesin Tidak Mau Hidup (Grand Vitara JB420)</h3>
+          </div>
+          <span class="text-xs text-slate-400">Ketuk kode DTC pada tiap langkah untuk membuka pinout &amp; SOP</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-2.5">
+          ${steps.map(st => `
+            <div class="rounded-md bg-[#080c13] border border-slate-700 p-3 flex flex-col justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-5 h-5 rounded bg-amber-500 text-slate-950 font-mono text-xs font-black flex items-center justify-center shrink-0">${st.step}</span>
+                  <span class="text-xs font-bold text-white leading-snug">${esc(st.title)}</span>
+                </div>
+                <div class="text-xs font-mono text-cyan-300">${esc(st.chapter)}</div>
+                <p class="text-xs text-slate-300 leading-relaxed">${esc(st.summary)}</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-800">
+                ${(st.dtcs || []).map(c => `<button type="button" onclick="runNoStartStepDtc('${esc(c)}')" class="px-2 py-1 rounded bg-brand-600 hover:bg-brand-700 text-white font-mono text-xs font-bold">${esc(c)}</button>`).join('')}
+                ${st.atlasModule ? `<button type="button" onclick="switchTab('manuals');if(typeof selectJb420Module==='function'){selectJb420Module('${esc(st.atlasModule)}','photo',${Number(st.photoIndex || 0)});}" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 text-xs font-semibold">Wiring</button>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderMultiDtcSwitcher(data) {
+      const host = document.getElementById('multi-dtc-switcher');
+      if (!host) return;
+      const codes = (data && Array.isArray(data.active_dtc_codes)) ? data.active_dtc_codes : [];
+      if (codes.length <= 1) {
+        host.classList.add('hidden');
+        host.innerHTML = '';
+        return;
+      }
+      host.classList.remove('hidden');
+      host.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-bold text-cyan-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+            <span>Pemilih Multi-DTC (${codes.length} Kode Aktif) - status centang SOP tersimpan per kode:</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Pilih kode DTC aktif">
+            ${codes.map(code => {
+              const isAct = code === activeResultDtcCode;
+              const checkedMap = sopCheckedByDtc[code] || {};
+              const doneCnt = Object.values(checkedMap).filter(Boolean).length;
+              const cls = isAct
+                ? 'px-3 py-2 rounded-md bg-brand-600 text-white border border-brand-400 font-mono text-xs font-extrabold'
+                : 'px-3 py-2 rounded-md bg-[#080c13] text-slate-200 border border-slate-700 hover:border-cyan-400 font-mono text-xs font-bold';
+              const doneTag = doneCnt > 0 ? ` (${doneCnt} cek)` : '';
+              return `<button type="button" role="tab" aria-selected="${isAct ? 'true' : 'false'}" data-multidtc="${esc(code)}" onclick="selectActiveResultDtc('${esc(code)}')" class="${cls}">${esc(code)}${doneTag}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectActiveResultDtc(code) {
+      if (!lastDiagnosticData || !lastDiagnosticData.per_dtc_advices || !lastDiagnosticData.per_dtc_advices[code]) return;
+      activeResultDtcCode = code;
+      const topItem = (lastDiagnosticData.ranked_matches || [])[0] || null;
+      renderSingleAdviceIntoUi(lastDiagnosticData.per_dtc_advices[code], lastDiagnosticData, topItem);
+      renderMultiDtcSwitcher(lastDiagnosticData);
+    }
+
+    function renderSingleAdviceIntoUi(advice, data, topItem) {
+      if (!advice) return;
+      activeResultDtcCode = String(advice.primary_dtc_code || activeResultDtcCode || '').toUpperCase();
+      const manualBtnLbl = document.getElementById('btn-cari-manual-dtc-lbl');
+      if (manualBtnLbl) {
+        manualBtnLbl.textContent = activeResultDtcCode ? `Cari ${activeResultDtcCode} di Manual` : 'Cari di Manual';
+      }
+
+      renderResultApplicabilityBanner(data.vehicle_applicability, advice);
+      document.getElementById('manual-book-section-label').textContent = advice.manual_book_section || 'Manual Repair Suzuki Grand Vitara JB420';
+      renderStructuredCausesAndOptions(advice, topItem);
+
+      const custEl = document.getElementById('res-customer-summary-text');
+      if (custEl) {
+        const fallbackCust = `Komputer mesin mendeteksi gangguan pada ${advice.system_category || 'sistem mesin'} (${advice.diagnosis_title || data.top_diagnosis}). Mekanik menyarankan pemeriksaan komponen terkait terlebih dahulu sebelum penggantian suku cadang.`;
+        custEl.innerHTML = formatLongTextParagraphs(advice.customer_summary || fallbackCust);
+      }
+
+      // Steps (Kartu Sub-Bab Terstruktur + Restore status centang SOP per kode DTC)
+      const stepsContainer = document.getElementById('manual-repair-steps');
+      stepsContainer.innerHTML = (advice.step_by_step_repair || []).map((s, idx) => formatSopStepIntoSubBab(s, idx)).join('');
+      const savedChecks = activeResultDtcCode ? (sopCheckedByDtc[activeResultDtcCode] || {}) : {};
+      stepsContainer.querySelectorAll('li[data-num]').forEach(li => {
+        const num = li.getAttribute('data-num');
+        if (savedChecks[num]) applyChecklistVisualState(li, true);
+      });
+
+      // 1. Standar Pengukuran Statis
+      const sensorTable = document.getElementById('table-sensor-standards');
+      const staticList = Array.isArray(advice.sensor_standards) ? advice.sensor_standards : [];
+      sensorTable.innerHTML = staticList.length ? staticList.map(st => `
+        <tr class="hover:bg-slate-800/40 transition">
+          <td data-label="Parameter" class="py-2 pr-2 font-medium text-white align-top break-words">${esc(st.parameter)}</td>
+          <td data-label="Standar" class="py-2 pr-2 sm:text-right text-amber-300 font-mono font-bold align-top break-words">${esc(st.normal_range)}</td>
+          <td data-label="Satuan" class="py-2 sm:text-right text-slate-400 font-mono align-top">${esc(st.unit || '-')}</td>
+        </tr>
+      `).join('') : '<tr><td colspan="3" class="py-2.5 text-slate-400">Belum ada acuan yang sesuai.</td></tr>';
+
+      // 2. Standar Idle
+      const idleTable = document.getElementById('table-idle-standards');
+      if (idleTable) {
+        const idleList = Array.isArray(advice.idle_standards) ? advice.idle_standards : [];
+        idleTable.innerHTML = idleList.length ? idleList.map(st => `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td data-label="Parameter" class="py-2 pr-2 font-medium text-white align-top break-words">${esc(st.parameter)}</td>
+            <td data-label="Standar" class="py-2 pr-2 sm:text-right text-emerald-300 font-mono font-bold align-top break-words">${esc(st.normal_range)}</td>
+            <td data-label="Satuan" class="py-2 sm:text-right text-slate-400 font-mono align-top">${esc(st.unit || '-')}</td>
+          </tr>
+        `).join('') : '<tr><td colspan="3" class="py-2.5 text-slate-400">Belum ada acuan yang sesuai.</td></tr>';
+      }
+
+      // 3. Standar Scanner OBD-II
+      const scannerTable = document.getElementById('table-scanner-standards');
+      if (scannerTable) {
+        const scanList = Array.isArray(advice.scanner_standards) ? advice.scanner_standards : [];
+        scannerTable.innerHTML = scanList.length ? scanList.map(st => `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td data-label="Data Scan" class="py-2 pr-2 font-medium text-white align-top break-words">${esc(st.parameter)}</td>
+            <td data-label="Ref. OEM" class="py-2 pr-2 sm:text-right text-cyan-300 font-mono font-bold align-top break-words">${esc(st.normal_range)}</td>
+            <td data-label="Satuan" class="py-2 sm:text-right text-slate-400 font-mono align-top">${esc(st.unit || '-')}</td>
+          </tr>
+        `).join('') : '<tr><td colspan="3" class="py-2.5 text-slate-400">Belum ada acuan yang sesuai.</td></tr>';
+      }
+
+      window.__lastActiveDiagAdvice = advice;
+
+      const isIcm10c = String(advice.section_code || '').toUpperCase().startsWith('10C');
+      const pinTitleEl = document.getElementById('pinout-section-title');
+      if (pinTitleEl) {
+        if (isIcm10c) {
+          pinTitleEl.textContent = 'ICM G24 · 6 jalur di 9A-50 · 12 posisi di 9A-96';
+        } else {
+          const pinPrefixes = [...new Set((advice.wiring_pinout || []).map(w => String(w.pin || '').split('-')[0].trim()).filter(p => /^[A-Z]\d{1,2}$/.test(p)))];
+          const connTag = pinPrefixes.length ? `ECM ${pinPrefixes.join(' / ')}` : 'ECM C37 / E23';
+          pinTitleEl.textContent = advice.connector ? 'Jalur · '+advice.connector.connector_code : 'Rujukan jalur · Grand Vitara JB420';
+        }
+      }
+
+      const pinRows = Array.isArray(advice.wiring_pinout) ? advice.wiring_pinout : [];
+      renderPinTable(pinRows, Boolean(advice.connector));
+      const relearnContainer = document.getElementById('manual-relearn-steps');
+      relearnContainer.innerHTML = (advice.relearn_reset_steps || []).map((r, rIdx) => {
+        const cleanR = String(r || '').replace(/^\d+[.)]\s*/, '').trim();
+        return `
+        <li class="flex items-start gap-2.5 p-2.5 rounded-md bg-slate-950/80 border border-brand-900/60">
+          <span class="w-5 h-5 rounded-md bg-brand-600/30 border border-brand-400/50 text-cyan-300 font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${rIdx + 1}</span>
+          <span class="leading-relaxed break-words text-slate-100">${esc(cleanR || r)}</span>
+        </li>`;
+      }).join('');
+
+      const sopBadge = document.getElementById('diag-badge-sop');
+      const pinBadge = document.getElementById('diag-badge-pin');
+      if (sopBadge) sopBadge.textContent = String((advice.step_by_step_repair || []).length);
+      if (pinBadge) pinBadge.textContent = String(pinRows.length);
+
+      syncWiringSimulatorFromAdvice(advice, data.vehicle_applicability);
+    }
+
     function renderResults(data) {
       lastDiagnosticData = data;
-      document.getElementById('result-container').classList.remove('hidden');
+      const oosBanner = document.getElementById('out-of-scope-banner');
+      const resultContainer = document.getElementById('result-container');
+
+      // 0. Penanganan jujur kode di luar cakupan Engine + Immobilizer (ABS, TCM, SRS, HVAC, BCM, Keyless)
+      if (data && data.out_of_scope) {
+        if (resultContainer) resultContainer.classList.add('hidden');
+        if (oosBanner) {
+          const details = Array.isArray(data.out_of_scope_details) ? data.out_of_scope_details : [];
+          oosBanner.classList.remove('hidden');
+          oosBanner.innerHTML = `
+            <div class="font-extrabold text-amber-300 flex items-center gap-2">
+              <i class="fa-solid fa-shield-halved text-amber-400" aria-hidden="true"></i>
+              <span>Kode di luar cakupan diagnosa engine versi ini</span>
+            </div>
+            <ul class="space-y-1 text-xs text-amber-100 list-disc pl-5">
+              ${details.map(d => `<li><strong class="font-mono">${esc(d.code)}</strong> (${esc(d.systemName)}): ${esc(d.message)}</li>`).join('')}
+            </ul>
+            <p class="text-xs text-slate-200">Versi v4.0 berfokus pada <strong>94 DTC Engine (Bab 1A) &amp; Immobilizer (Bab 10C)</strong> Suzuki Grand Vitara JB420. Data sistem lain tetap diarsipkan dan belum diaktifkan.</p>
+          `;
+          oosBanner.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        return;
+      }
+
+      // Tampilkan peringatan parsial jika ada campuran kode aktif + non-engine
+      if (oosBanner) {
+        const warns = Array.isArray(data.out_of_scope_warnings) ? data.out_of_scope_warnings : [];
+        if (warns.length > 0) {
+          oosBanner.classList.remove('hidden');
+          oosBanner.innerHTML = `
+            <div class="font-bold text-amber-300 flex items-center gap-2">
+              <i class="fa-solid fa-circle-info text-amber-400" aria-hidden="true"></i>
+              <span>Sebagian kode dilewati karena di luar cakupan engine v4.0:</span>
+            </div>
+            <div class="text-xs text-amber-100">${warns.map(w => `${esc(w.code)} (${esc(w.systemName)})`).join(', ')}</div>
+          `;
+        } else {
+          oosBanner.classList.add('hidden');
+          oosBanner.innerHTML = '';
+        }
+      }
+
+      if (resultContainer) resultContainer.classList.remove('hidden');
+
+      // Render alur Mesin Tidak Mau Hidup jika gejala cocok
+      renderNoStartFlowCard(data.no_start_flow ? (data.no_start_steps || []) : []);
 
       // 1. Top Headline Card
       document.getElementById('res-diagnosis-title').textContent = data.top_diagnosis;
       document.getElementById('res-headline-summary').textContent = data.top_headline;
-      document.getElementById('res-case-id').textContent = `Kasus ${data.top_case_code}`;
-      document.getElementById('res-score-total').textContent = `${data.top_score_percent}%`;
+      document.getElementById('res-case-id').textContent = `Ref ${data.top_case_code}`;
+      const isBook = String(data.top_case_code || '').startsWith('MANUAL-');
+      const totalEl = document.getElementById('res-score-total');
+      totalEl.textContent = isBook ? '—' : `${data.top_score_percent}%`;
+      totalEl.closest('.agos-score-meter').style.display = isBook ? 'none' : '';
 
       const kmTag = document.getElementById('res-km-tag');
       const curKm = numOrNull(document.getElementById('input-km').value);
@@ -5719,11 +6102,19 @@
         }
       }
 
-      const topItem = data.ranked_matches[0];
-      if (topItem) {
+      const topItem = (data.ranked_matches || [])[0] || null;
+      if (isBook) {
+        document.getElementById('res-system-tag').textContent = data.direct_manual_advice?.system_category || 'JB420';
+        document.getElementById('res-score-text').textContent = '—';
+        document.getElementById('res-score-live').textContent = '—';
+      } else if (topItem) {
         document.getElementById('res-system-tag').textContent = `Sistem ${topItem.system_category}`;
         document.getElementById('res-score-text').textContent = `${topItem.text_score}%`;
         document.getElementById('res-score-live').textContent = topItem.live_score !== null ? `${topItem.live_score}%` : 'N/A';
+      } else {
+        document.getElementById('res-system-tag').textContent = 'Engine JB420';
+        document.getElementById('res-score-text').textContent = '0.0%';
+        document.getElementById('res-score-live').textContent = 'N/A';
       }
 
       // Badge Category Color
@@ -5737,110 +6128,19 @@
       } else if (data.top_score_percent >= 40) {
         badge.className += 'bg-amber-950 text-amber-400 border-amber-700';
       } else {
-        badge.className += 'bg-slate-800 text-slate-400 border-slate-700';
+        badge.className += 'bg-slate-800 text-slate-300 border-slate-700';
       }
 
-      // 2. Direct Manual Repair Book Advice (Structured Causes & Multi-Option Proven Actions)
-      const advice = data.direct_manual_advice;
-      renderResultApplicabilityBanner(data.vehicle_applicability, advice);
-      if (advice) {
-        document.getElementById('manual-book-section-label').textContent = advice.manual_book_section;
-        renderStructuredCausesAndOptions(advice, topItem);
+      // 2. Direct Manual Advice & Switcher Multi-DTC
+      const codes = Array.isArray(data.active_dtc_codes) ? data.active_dtc_codes : [];
+      activeResultDtcCode = codes[0] || (data.direct_manual_advice && data.direct_manual_advice.primary_dtc_code) || '';
+      const activeAdvice = (codes.length > 1 && data.per_dtc_advices && data.per_dtc_advices[activeResultDtcCode])
+        ? data.per_dtc_advices[activeResultDtcCode]
+        : data.direct_manual_advice;
 
-        // Ringkasan Bahasa Awam untuk Pemilik Mobil (REQ-07 · dirapikan per paragraf agar nyaman dibaca di HP)
-        const custEl = document.getElementById('res-customer-summary-text');
-        if (custEl) {
-          const fallbackCust = `Komputer mesin mendeteksi gangguan pada ${advice.system_category || 'sistem mesin'} (${advice.diagnosis_title || data.top_diagnosis}). Mekanik menyarankan pemeriksaan komponen terkait terlebih dahulu sebelum penggantian suku cadang.`;
-          custEl.innerHTML = formatLongTextParagraphs(advice.customer_summary || fallbackCust);
-        }
-
-        // Steps (Kartu Sub-Bab Terstruktur + Checklist Interaktif Mekanik · sangat mudah dibaca mekanik senior di HP!)
-        const stepsContainer = document.getElementById('manual-repair-steps');
-        stepsContainer.innerHTML = (advice.step_by_step_repair || []).map((s, idx) => formatSopStepIntoSubBab(s, idx)).join('');
-
-        // 1. Standar Pengukuran Statis (IG ON / Kunci OFF)
-        const sensorTable = document.getElementById('table-sensor-standards');
-        const staticList = Array.isArray(advice.sensor_standards) ? advice.sensor_standards : [];
-        sensorTable.innerHTML = staticList.length ? staticList.map(st => `
-          <tr class="hover:bg-slate-800/40 transition">
-            <td data-label="Parameter" class="py-2 pr-2 font-medium text-white align-top break-words">${esc(st.parameter)}</td>
-            <td data-label="Standar" class="py-2 pr-2 sm:text-right text-amber-300 font-mono font-bold align-top break-words">${esc(st.normal_range)}</td>
-            <td data-label="Satuan" class="py-2 sm:text-right text-slate-400 font-mono align-top">${esc(st.unit || '-')}</td>
-          </tr>
-        `).join('') : '<tr><td colspan="3" class="py-2.5 text-slate-400">Ukur tegangan suplai (+12V / +5V) &amp; kontinuitas kabel (&lt; 2 Ω) sesuai pinout.</td></tr>';
-
-        // 2. Standar Pengukuran Saat Mesin Idle (Panas Kerja 80-90°C)
-        const idleTable = document.getElementById('table-idle-standards');
-        if (idleTable) {
-          const idleList = Array.isArray(advice.idle_standards) ? advice.idle_standards : [];
-          idleTable.innerHTML = idleList.length ? idleList.map(st => `
-            <tr class="hover:bg-slate-800/40 transition">
-              <td data-label="Parameter" class="py-2 pr-2 font-medium text-white align-top break-words">${esc(st.parameter)}</td>
-              <td data-label="Standar" class="py-2 pr-2 sm:text-right text-emerald-300 font-mono font-bold align-top break-words">${esc(st.normal_range)}</td>
-              <td data-label="Satuan" class="py-2 sm:text-right text-slate-400 font-mono align-top">${esc(st.unit || '-')}</td>
-            </tr>
-          `).join('') : '<tr><td colspan="3" class="py-2.5 text-slate-400">Idle panas 650 ± 50 RPM · Pengisian aki 13.5–14.5 V DC stabil.</td></tr>';
-        }
-
-        // 3. Standar Nilai Scanner OBD-II (Live Data & Active Test Resmi OEM)
-        const scannerTable = document.getElementById('table-scanner-standards');
-        if (scannerTable) {
-          const scanList = Array.isArray(advice.scanner_standards) ? advice.scanner_standards : [];
-          scannerTable.innerHTML = scanList.length ? scanList.map(st => `
-            <tr class="hover:bg-slate-800/40 transition">
-              <td data-label="Data Scan" class="py-2 pr-2 font-medium text-white align-top break-words">${esc(st.parameter)}</td>
-              <td data-label="Ref. OEM" class="py-2 pr-2 sm:text-right text-cyan-300 font-mono font-bold align-top break-words">${esc(st.normal_range)}</td>
-              <td data-label="Satuan" class="py-2 sm:text-right text-slate-400 font-mono align-top">${esc(st.unit || '-')}</td>
-            </tr>
-          `).join('') : '<tr><td colspan="3" class="py-2.5 text-slate-400">ECT 80–100°C · STFT/LTFT ±10% · MAF 1.0–4.0 g/s · MAP 24–38 kPa.</td></tr>';
-        }
-
-        window.__lastActiveDiagAdvice = advice;
-
-        // Perbarui judul seksi pinout ECU sesuai konektor buku manual aktif
-        const pinTitleEl = document.getElementById('pinout-section-title');
-        if (pinTitleEl) {
-          const appInfo = data.vehicle_applicability || {};
-          const packId = advice.active_pack_id || appInfo.active_pack_id || 'universal';
-          const pinPrefixes = [...new Set((advice.wiring_pinout || []).map(w => String(w.pin || '').split('-')[0].trim()).filter(p => /^[A-Z]\d{1,2}$/.test(p)))];
-          if (advice.is_pinout_verified && packId !== 'universal') {
-            const connTag = pinPrefixes.length ? `ECM ${pinPrefixes.join(' / ')}` : (packId === 'suzuki_jb420_builtin' ? 'ECM C37 / E23' : 'Konektor OEM');
-            const modelLbl = `${appInfo.brand || ''} ${appInfo.model || ''}`.trim() || 'Manual Resmi';
-            pinTitleEl.textContent = `Jalur Wiring & Pinout Resmi (${connTag} · ${modelLbl})`;
-          } else {
-            pinTitleEl.textContent = 'Jalur Wiring & Pinout (Ilustrasi Umum · Verifikasi Fisik Multitester)';
-          }
-        }
-
-        // Wiring Pinouts Table (klik atau tekan Enter pada baris untuk mengarahkan probe ke jalur pin)
-        const wiringTable = document.getElementById('table-wiring-pinouts');
-        wiringTable.innerHTML = advice.wiring_pinout.map((w, idx) => `
-          <tr tabindex="0" role="button" onclick="selectSimWireByClick(${idx});scrollToPinout();" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectSimWireByClick(${idx});scrollToPinout();}" class="agos-pin-row cursor-pointer hover:bg-slate-800/70 transition" title="Klik untuk simulasi ukur jalur ${esc(w.pin)}">
-            <td data-label="Terminal Pin" class="py-2.5 pr-3 align-top"><span class="agos-pin-chip inline-block px-2 py-0.5 rounded bg-[#080c13] border border-slate-700 font-mono text-amber-300 font-bold break-words">${esc(w.pin)}</span></td>
-            <td data-label="Sinyal / Kabel" class="py-2.5 pr-3 font-mono font-semibold text-white align-top break-words">${esc(w.signal || '-')}</td>
-            <td data-label="Fungsi Terminal" class="py-2.5 text-slate-300 align-top break-words leading-relaxed">${esc(w.function || w.desc || '-')}</td>
-          </tr>
-        `).join('');
-
-        // Relearn Steps (Sub-Bab F dengan penomoran jelas agar nyaman dibaca di HP)
-        const relearnContainer = document.getElementById('manual-relearn-steps');
-        relearnContainer.innerHTML = (advice.relearn_reset_steps || []).map((r, rIdx) => {
-          const cleanR = String(r || '').replace(/^\d+[.)]\s*/, '').trim();
-          return `
-          <li class="flex items-start gap-2.5 p-2.5 rounded-md bg-slate-950/80 border border-brand-900/60">
-            <span class="w-5 h-5 rounded-md bg-brand-600/30 border border-brand-400/50 text-cyan-300 font-mono font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${rIdx + 1}</span>
-            <span class="leading-relaxed break-words text-slate-100">${esc(cleanR || r)}</span>
-          </li>`;
-        }).join('');
-
-        // Perbarui badge hitungan pada Sub-Menu Hasil Diagnosa
-        const sopBadge = document.getElementById('diag-badge-sop');
-        const pinBadge = document.getElementById('diag-badge-pin');
-        if (sopBadge) sopBadge.textContent = String((advice.step_by_step_repair || []).length);
-        if (pinBadge) pinBadge.textContent = String((advice.wiring_pinout || []).length);
-
-        // Sinkronisasi Simulasi Interaktif Gambar Alur Wiring dengan hasil diagnosa + buku manual aktif
-        syncWiringSimulatorFromAdvice(advice, data.vehicle_applicability);
+      renderMultiDtcSwitcher(data);
+      if (activeAdvice) {
+        renderSingleAdviceIntoUi(activeAdvice, data, topItem);
       }
 
       const kasusBadge = document.getElementById('diag-badge-kasus');
@@ -5857,7 +6157,7 @@
             const kmStr = m.odometer_km != null ? `${Number(m.odometer_km).toLocaleString('id-ID')} km` : '-';
             const kmDiffTxt = m.km_diff != null ? ` · Selisih ${Number(m.km_diff).toLocaleString('id-ID')} km` : '';
             const yrDiffTxt = m.year_diff != null ? ` (±${m.year_diff} thn)` : '';
-            const isVer = String(m.verification_status || 'TERVERIFIKASI').toUpperCase() === 'TERVERIFIKASI';
+            const isVer = String(m.verification_status || 'DRAFT').toUpperCase() === 'TERVERIFIKASI';
             const verBadge = isVer
               ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold">TERVERIFIKASI</span>'
               : '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-bold">DRAFT</span>';
@@ -5882,7 +6182,7 @@
       const rankedTbody = document.getElementById('table-ranked-cases');
       rankedTbody.innerHTML = data.ranked_matches.map(m => {
         const kmSub = m.odometer_km != null ? `<div class="text-xs font-mono text-cyan-300">${Number(m.odometer_km).toLocaleString('id-ID')} km${m.km_diff != null ? ` (Δ ${Number(m.km_diff).toLocaleString('id-ID')} km)` : ''}</div>` : '';
-        const isVer = String(m.verification_status || 'TERVERIFIKASI').toUpperCase() === 'TERVERIFIKASI';
+        const isVer = String(m.verification_status || 'DRAFT').toUpperCase() === 'TERVERIFIKASI';
         return `
         <tr class="hover:bg-slate-700/40 transition">
           <td class="py-2 px-2.5 font-bold ${m.rank === 1 ? 'text-amber-400' : 'text-slate-400'}">#${m.rank}</td>
@@ -6174,6 +6474,7 @@
     }
 
     function buildOemCoilCircuit(archKey, cylNum, opts) {
+      if (archKey === 'suzuki_jb420_builtin') return JB420Ref.reference('P030'+cylNum);
       const arch = OEM_COIL_ARCHITECTURES[archKey] || OEM_COIL_ARCHITECTURES.suzuki_jb420_builtin;
       const cyl = [1, 2, 3, 4].includes(Number(cylNum)) ? Number(cylNum) : 1;
       const cInfo = arch.cylinders[cyl] || arch.cylinders[1];
@@ -6415,95 +6716,9 @@
     }
 
     const WIRING_CIRCUITS = {
-      coil_4w: buildOemCoilCircuit('suzuki_jb420_builtin', 1),
+      coil_4w: JB420Ref.reference('P0301'),
 
-      af_4w: {
-        badge: 'SOKET 4-PIN (2x2 · A/F SENSOR-1)',
-        connectorLabel: '4-Pin (2x2) Soket A/F Sensor-1 Upstream JB420',
-        connectorLayout: '2x2',
-        pinCount: 4,
-        ecmHeader: 'O2 HTR RLY · ECM JB420 (C37)',
-        sensorHeader: 'SOKET A/F SENSOR-1 (4-PIN · 2x2)',
-        sensorTitle: 'A/F SENSOR-1',
-        sensorSub: '4-Pin (2 Heater + 2 Sinyal)',
-        wires: [
-          { sourceType: 'power', ecmPin: 'O2 HTR RLY', sensorPin: 'Pin 1', ecmFunc: 'O2 HTR RLY +12V', label: 'PNK (+12V Heater · #10 20A O2 HTR)', color: '#ec4899' },
-          { sourceType: 'ecm', ecmPin: 'C37-32', sensorPin: 'Pin 2', ecmFunc: 'Heater PWM (-)', label: 'PNK/BLU (Kontrol Heater Low-Side)', color: '#f59e0b' },
-          { sourceType: 'ecm', ecmPin: 'C37-38', sensorPin: 'Pin 3', ecmFunc: 'A/F Signal (+)', label: 'WHT (Sinyal A/F + 3.0–3.2V)', color: '#e2e8f0' },
-          { sourceType: 'ecm', ecmPin: 'C37-37', sensorPin: 'Pin 4', ecmFunc: 'A/F Signal (-)', label: 'BLK (Sinyal A/F − 2.6–2.8V)', color: '#38bdf8' }
-        ],
-        steps: [
-          {
-            title: '1. Tahanan Heater (Pin 1–2)',
-            sub: 'Pin 1 (PNK) & Pin 2 (PNK/BLU)',
-            activeWires: [0, 1],
-            faultWire: 1,
-            posSide: 'sensor', posWire: 0,
-            negSide: 'sensor', negWire: 1,
-            mode: 'OHMMETER (Ω)',
-            probePosLabel: 'Merah(+): Pin 1 Sensor (HTR+)',
-            probeNegLabel: 'Hitam(-): Pin 2 Sensor (HTR-)',
-            normalVal: '3.1 Ω',
-            faultVal: 'OL / PUTUS (P0030/P0031)',
-            spec: 'Standar JB420 Bab 1A-54: 2.3 – 4.3 Ω pada 20°C (Soket 4-Pin)',
-            instruction: 'Langkah 1: Kunci kontak OFF, lepas soket 4-pin (2x2) A/F Sensor-1. Ukur tahanan elemen pemanas antara Pin 1 dan Pin 2 sisi sensor.',
-            normalVerdict: 'Elemen pemanas A/F Sensor-1 utuh (3.1 Ω). Lanjut periksa suplai +12V dari HO2S Heater Relay di Pin 1.',
-            faultVerdict: 'Elemen heater A/F Sensor-1 putus (OL -> pemicu P0030/P0031)! Ganti unit A/F Sensor-1 (4-Pin).'
-          },
-          {
-            title: '2. Suplai +12V O2 HTR Relay (Pin 1)',
-            sub: 'Pin 1 (PNK) → Massa Bodi',
-            activeWires: [0],
-            faultWire: 0,
-            posSide: 'sensor', posWire: 0,
-            negSide: 'chassis_gnd', negWire: 0,
-            mode: 'DC VOLT (V)',
-            probePosLabel: 'Merah(+): Pin 1 (PNK O2 HTR RLY)',
-            probeNegLabel: 'Hitam(-): Massa Bodi / Mesin',
-            normalVal: '12.45 V',
-            faultVal: '0.00 V (SEKRING #10 / RELAY)',
-            spec: 'Standar JB420 Bab 1A-54: 10.0 – 14.0 V (IG ON)',
-            instruction: 'Langkah 2: Kunci kontak ON. Ukur tegangan suplai heater pada Pin 1 (PNK dari HO2S Heater Relay / Sekring #10 20A O2 HTR) terhadap Massa Bodi.',
-            normalVerdict: 'Suplai +12.45V dari HO2S Heater Relay masuk normal ke Pin 1 soket 4-pin A/F Sensor-1.',
-            faultVerdict: 'Tegangan 0V di Pin 1! Cek Sekring #10 (20A O2 HTR), HO2S Heater Relay, atau kabel PNK putus.'
-          },
-          {
-            title: '3. Kontrol PWM Heater (C37-32)',
-            sub: 'Pin 2 (PNK/BLU) → Massa (IG ON)',
-            activeWires: [0, 1],
-            faultWire: 1,
-            posSide: 'ecm', posWire: 1,
-            negSide: 'chassis_gnd', negWire: 1,
-            mode: 'DC VOLT (V)',
-            probePosLabel: 'Merah(+): C37-32 (PNK/BLU)',
-            probeNegLabel: 'Hitam(-): Massa Bodi (GND)',
-            normalVal: '12.4V IG ON · Pulsa Idle',
-            faultVal: '0.00 V / SHORT (P0031/P0032)',
-            spec: 'Standar JB420 Bab 1A-54: 10–14V (IG ON) · Pulsa Duty 20–80% saat Idle',
-            instruction: 'Langkah 3: Soket terpasang, back-probe C37-32 (PNK/BLU) terhadap massa saat IG ON (10–14V) lalu hidupkan mesin (berubah menjadi pulsa PWM).',
-            normalVerdict: 'Jalur kontrol PWM heater A/F Sensor-1 (C37-32 PNK/BLU) normal.',
-            faultVerdict: 'Kabel PNK/BLU putus/korslet ke massa (P0031) atau korslet ke +12V (P0032)!'
-          },
-          {
-            title: '4. Sinyal Sel A/F (C37-38/37)',
-            sub: 'Pin 3 (WHT) & Pin 4 (BLK)',
-            activeWires: [2, 3],
-            faultWire: 2,
-            posSide: 'ecm', posWire: 2,
-            negSide: 'ecm', negWire: 3,
-            mode: 'DC VOLT (V)',
-            probePosLabel: 'Merah(+): C37-38 (WHT A/F+)',
-            probeNegLabel: 'Hitam(-): C37-37 (BLK A/F-)',
-            normalVal: '3.10 V / 2.70 V',
-            faultVal: '0.01 V (LOW P0131)',
-            spec: 'Standar JB420 Bab 1A-94: C37-38 (3.0–3.2V) & C37-37 (2.6–2.8V)',
-            instruction: 'Langkah 4: Mesin hidup suhu kerja (>80°C). Ukur sinyal sel A/F pada Pin 3 / C37-38 (WHT) dan Pin 4 / C37-37 (BLK).',
-            normalVerdict: 'Sinyal A/F Sensor-1 pada C37-38/37 bekerja akurat sesuai campuran stoikiometri.',
-            faultVerdict: 'Sinyal A/F macet/hilang (P0131–P0134)! Cek kabel WHT/BLK atau ganti A/F Sensor-1 (4-Pin).'
-          }
-        ]
-      },
-
+      af_c36: JB420Ref.reference('P0030'),
       o2_4w: {
         badge: 'SOKET 4-PIN (2x2 · HO2S-2 C15)',
         connectorLabel: '4-Pin (2x2) Soket HO2S-2 Belakang C15 JB420',
@@ -6591,75 +6806,7 @@
         ]
       },
 
-      ckp_3w: {
-        badge: 'SOKET 3-PIN (1x3 · CKP C20)',
-        connectorLabel: '3-Pin (1x3) Soket CKP C20 JB420 (J20A)',
-        connectorLayout: '1x3',
-        pinCount: 3,
-        ecmHeader: 'GND BLOK · ECM JB420 (C37)',
-        sensorHeader: 'SOKET SENSOR CKP C20 (3-PIN)',
-        sensorTitle: 'CKP C20',
-        sensorSub: '3-Pin (Shield + Induktif)',
-        wires: [
-          { sourceType: 'ground', ecmPin: 'GND BLOK', sensorPin: 'Pin 1', ecmFunc: 'Shield Massa', label: 'BLK (Pelindung Shield ke Blok #3)', color: '#10b981' },
-          { sourceType: 'ecm', ecmPin: 'C37-36', sensorPin: 'Pin 2', ecmFunc: 'CKP Signal (-)', label: 'PNK (Sinyal Induktif CKP −)', color: '#f472b6' },
-          { sourceType: 'ecm', ecmPin: 'C37-51', sensorPin: 'Pin 3', ecmFunc: 'CKP Signal (+)', label: 'BLU (Sinyal Induktif CKP +)', color: '#38bdf8' }
-        ],
-        steps: [
-          {
-            title: '1. Tahanan Kumparan CKP (Pin 2–3)',
-            sub: 'Pin 2 (PNK) & Pin 3 (BLU)',
-            activeWires: [1, 2],
-            faultWire: 2,
-            posSide: 'sensor', posWire: 2,
-            negSide: 'sensor', negWire: 1,
-            mode: 'OHMMETER (Ω)',
-            probePosLabel: 'Merah(+): Pin 3 Sensor C20',
-            probeNegLabel: 'Hitam(-): Pin 2 Sensor C20',
-            normalVal: '2.10 kΩ',
-            faultVal: 'OL / PUTUS (P0335)',
-            spec: 'Standar JB420 Bab 1A-115: 1.68 – 2.52 kΩ pada 20°C (C20 3-Pin)',
-            instruction: 'Langkah 1: Lepas soket 3-pin C20 CKP. Ukur tahanan kumparan induktif antara Pin 2 dan Pin 3 langsung pada bodi sensor.',
-            normalVerdict: 'Kumparan induktif sensor CKP sehat (2.10 kΩ). Pastikan tidak ada serbuk besi di ujung magnet.',
-            faultVerdict: 'Kumparan CKP putus (OL -> P0335)! Mesin tidak akan bisa hidup/mati mendadak saat panas.'
-          },
-          {
-            title: '2. Kontinuitas Shield (Pin 1) & Kabel',
-            sub: 'Pin 1 (BLK) → Massa Blok #3',
-            activeWires: [0, 2],
-            faultWire: 0,
-            posSide: 'sensor', posWire: 0,
-            negSide: 'ground', negWire: 0,
-            mode: 'OHMMETER (Ω)',
-            probePosLabel: 'Merah(+): Pin 1 Soket C20 (BLK)',
-            probeNegLabel: 'Hitam(-): Massa Blok Mesin',
-            normalVal: '0.2 Ω',
-            faultVal: 'OL (SHIELD PUTUS / NOISE)',
-            spec: 'Standar Manual Vol 2 9A-45: < 1.0 Ω (Tidak boleh short ke Pin 2/3)',
-            instruction: 'Langkah 2: Kunci kontak OFF, ukur kontinuitas kabel Shield Pin 1 (BLK) ke massa blok #3 dan pastikan Pin 2/3 bebas korslet ke shield.',
-            normalVerdict: 'Jalur shield anti-noise C20 Pin 1 (BLK) terhubung rapat ke massa blok.',
-            faultVerdict: 'Shield putus atau korslet dengan kabel sinyal CKP!'
-          },
-          {
-            title: '3. Sinyal AC Saat Crank (C37-51/36)',
-            sub: 'Pin 3 (BLU) ↔ Pin 2 (PNK)',
-            activeWires: [1, 2],
-            faultWire: 1,
-            posSide: 'ecm', posWire: 2,
-            negSide: 'ecm', negWire: 1,
-            mode: 'AC VOLT (VAC)',
-            probePosLabel: 'Merah(+): C37-51 (BLU Pin 3)',
-            probeNegLabel: 'Hitam(-): C37-36 (PNK Pin 2)',
-            normalVal: '1.20 VAC (Crank)',
-            faultVal: '0.00 VAC (HILANG SINYAL)',
-            spec: 'Standar JB420 Bab 1A-115: > 0.5 VAC saat starter berputar',
-            instruction: 'Langkah 3: Pasang soket 3-pin C20, set multimeter ke AC Volt, starter mesin dan ukur tegangan AC antara C37-51 (BLU) dan C37-36 (PNK).',
-            normalVerdict: 'Sensor CKP membangkitkan sinyal AC 1.20 VAC normal saat mesin diputar starter.',
-            faultVerdict: 'Tidak ada sinyal AC! Cek celah udara sensor, kabel BLU/PNK, atau ganti sensor CKP.'
-          }
-        ]
-      },
-
+      ckp_3w: JB420Ref.reference('P0335'),
       cmp_3w: {
         badge: 'SOKET 3-PIN (1x3 · CMP C08)',
         connectorLabel: '3-Pin (1x3) Soket CMP C08 JB420',
@@ -6770,11 +6917,11 @@
             mode: 'OHMMETER (Ω)',
             probePosLabel: 'Merah(+): Terminal 2 ECT',
             probeNegLabel: 'Hitam(-): Terminal 1 ECT',
-            normalVal: '295 Ω (80°C)',
+            normalVal: '320 Ω (80°C)',
             faultVal: 'OL (PUTUS / P0118)',
-            spec: 'Standar JB420: ~2.45 kΩ (20°C) | ~290 Ω (80°C)',
+            spec: 'Standar JB420: ~2.45 kΩ (20°C) | 309–331 Ω (80°C)',
             instruction: 'Langkah 2: Ukur resistansi langsung pada 2 terminal sensor ECT C09 saat mesin suhu kerja (~80°C).',
-            normalVerdict: 'Thermistor NTC sensor ECT sehat (295 Ω pada 80°C).',
+            normalVerdict: 'Thermistor NTC sensor ECT sehat (320 Ω pada 80°C).',
             faultVerdict: 'Thermistor ECT putus (OL)! ECU membaca -40°C sehingga kipas menyala terus & bensin boros.'
           },
           {
@@ -7783,57 +7930,10 @@
         ]
       },
 
-      can_2w: {
-        badge: 'JARINGAN CAN BUS (CAN-H / CAN-L · 60 Ω)',
-        connectorLabel: 'Twisted Pair CAN Bus DLC 6–14 / ECM E23-04 & E23-19',
-        ecmHeader: 'ECM JB420 (E23) · DLC OBD-II',
-        sensorHeader: 'JARINGAN CAN BUS',
-        sensorTitle: 'CAN BUS',
-        sensorSub: 'ECM ↔ ABS ↔ TCM ↔ BCM',
-        wires: [
-          { sourceType: 'ecm', ecmPin: 'E23-04', sensorPin: 'DLC #6', ecmFunc: 'CAN High (+)', label: 'WHT/RED (CAN-H · 2.5–3.6V Pulsa)', color: '#ef4444' },
-          { sourceType: 'ecm', ecmPin: 'E23-19', sensorPin: 'DLC #14', ecmFunc: 'CAN Low (-)', label: 'WHT/BLU (CAN-L · 1.5–2.5V Pulsa)', color: '#38bdf8' }
-        ],
-        steps: [
-          {
-            title: '1. Tahanan Terminasi CAN (54–66 Ω)',
-            sub: 'DLC Pin 6 ↔ Pin 14 (Aki Dilepas!)',
-            activeWires: [0, 1],
-            faultWire: 0,
-            posSide: 'sensor', posWire: 0,
-            negSide: 'sensor', negWire: 1,
-            mode: 'OHMMETER (Ω)',
-            probePosLabel: 'Merah(+): DLC Pin 6 / E23-04 (CAN-H)',
-            probeNegLabel: 'Hitam(-): DLC Pin 14 / E23-19 (CAN-L)',
-            normalVal: '60.2 Ω',
-            faultVal: '120 Ω (PUTUS) / 2 Ω (SHORT)',
-            spec: 'Standar CAN ISO 11898: 54 – 66 Ω (2 Resistor 120 Ω Paralel)',
-            instruction: 'Langkah 1: WAJIB lepas kabel negatif aki dulu! Ukur tahanan antara DLC Pin 6 (CAN-H) dan Pin 14 (CAN-L). Normal 54–66 Ω.',
-            normalVerdict: 'Tahanan terminasi jaringan CAN Bus sempurna (60.2 Ω) · kedua resistor 120 Ω terhubung utuh.',
-            faultVerdict: 'Tahanan CAN menyimpang! Jika ~120 Ω salah satu jalur putus; jika < 10 Ω jalur CAN-H & CAN-L korslet.'
-          },
-          {
-            title: '2. Tegangan Pulsa CAN-H & CAN-L',
-            sub: 'E23-04 (~2.7V) & E23-19 (~2.3V)',
-            activeWires: [0, 1],
-            faultWire: 1,
-            posSide: 'ecm', posWire: 0,
-            negSide: 'chassis_gnd', negWire: 0,
-            mode: 'DC VOLT (V)',
-            probePosLabel: 'Merah(+): E23-04 (CAN-H) / E23-19 (CAN-L)',
-            probeNegLabel: 'Hitam(-): Massa Bodi (GND)',
-            normalVal: '2.72 V (H) · 2.28 V (L)',
-            faultVal: '0.00 V / 12.4 V (BUS OFF)',
-            spec: 'Bab 1A-205: CAN-H 2.5–4.5V · CAN-L 0.5–2.5V (Total H+L ≈ 5.0V)',
-            instruction: 'Langkah 2: Pasang aki, kunci kontak ON. Ukur tegangan CAN-H (E23-04) & CAN-L (E23-19) terhadap massa · jumlah keduanya harus ≈ 5.0V.',
-            normalVerdict: 'Tegangan diferensial jaringan CAN normal (H + L = 5.00 V).',
-            faultVerdict: 'Jalur CAN terganggu/korslet! Lepas soket modul ABS/TCM/BCM satu per satu untuk menemukan modul penyebab.'
-          }
-        ]
-      }
+      can_g20: JB420Ref.reference('P1674')
     };
 
-    let dynamicAutoCircuit = WIRING_CIRCUITS.coil_4w;
+    let dynamicAutoCircuit = null;
     let currentSimCircuitKey = 'auto';
     let currentSimStep = 0;
     let isSimFaultMode = false;
@@ -8141,7 +8241,7 @@
       // Cari indeks kabel ground/massa untuk referensi probe hitam (-) pada mode DC VOLT
       let gndIdx = wires.findIndex(w => w.sourceType === 'ground');
       if (gndIdx === -1) {
-        gndIdx = wires.findIndex(w => /^(E2|ETHW|ETHA|E2G|E2PM|EVG|ETA|C01-20|C01-21|C01-41|C01-22|C37-57|C37-41|G47-20|E03-01|E92-01)$/i.test(w.sensorPin) || /massa|ground/i.test(w.ecmFunc + ' ' + w.label));
+        gndIdx = wires.findIndex(w => /^(E2|ETHW|ETHA|E2G|E2PM|EVG|ETA|C01-20|C01-21|C01-41|C01-22|C37-57|C37-41|G47-20|E92-01)$/i.test(w.sensorPin) || /massa|ground/i.test(w.ecmFunc + ' ' + w.label));
       }
 
       const prefixes = [...new Set(wires.filter(w => w.sourceType === 'ecm').map(w => w.ecmPin.split('-')[0].trim()).filter(p => /^[A-Z]{1,2}\d{1,2}$/.test(p)))];
@@ -8296,18 +8396,32 @@
         pageRef.textContent = advice.manual_page_ref ? `Sumber Resmi: ${advice.manual_page_ref}` : '';
       }
 
-      if (imgPath && !isUnverified) {
+      if (imgPath) {
         if (imgEl) {
+          imgEl.onerror = () => {
+            imgWrap?.classList.add('hidden');
+            if (fbEl) {
+              fbEl.textContent = 'Foto belum tersedia di perangkat. Sambungkan kembali, tunggu status Siap Offline, lalu buka ulang kode ini.';
+              fbEl.classList.remove('hidden');
+            }
+          };
           imgEl.src = resolveOemImgUrl(imgPath);
-          imgEl.alt = advice.wiring_cross_ref_note || advice.diagnosis_title || 'Diagram Wiring OEM';
+          imgEl.alt = advice.wiring_cross_ref_note || advice.diagnosis_title || 'Diagram Wiring Asli OEM JB420';
         }
         if (imgWrap) imgWrap.classList.remove('hidden');
-        if (fbEl) fbEl.classList.add('hidden');
+        if (fbEl) {
+          if (isUnverified && !advice.connector) {
+            fbEl.classList.remove('hidden');
+            fbEl.textContent = `Gunakan foto diagram wiring resmi OEM di atas bersama buku manual fisik (${advice.manual_page_ref || advice.manual_book_section || 'Vol 1 / Vol 2'}) sebelum melakukan pengukuran.`;
+          } else {
+            fbEl.classList.add('hidden');
+          }
+        }
       } else {
         if (imgWrap) imgWrap.classList.add('hidden');
         if (fbEl) {
           fbEl.classList.remove('hidden');
-          fbEl.textContent = `Data Wiring OEM belum terverifikasi untuk kode ini. Rujuk langsung Buku Pedoman Servis (${advice.manual_page_ref || advice.manual_book_section || 'Vol 1 / Vol 2'}).`;
+          fbEl.textContent = `Foto diagram wiring tidak terlampir untuk kode ini. Rujuk Buku Pedoman Servis (${advice.manual_page_ref || advice.manual_book_section || 'Vol 1 / Vol 2'}).`;
         }
       }
     }
@@ -8439,7 +8553,7 @@
         : String(conn.connector_code || 'KOMPONEN').split('(')[0].trim().slice(0, 14).toUpperCase();
 
       return {
-        badge: `SOKET ${pinCount}-PIN (${layout} · OEM TERVERIFIKASI)`,
+        badge: `SOKET ${pinCount}-PIN (${layout} · KONFIRMASI FISIK)`,
         connectorLabel: conn.connector_code || `${pinCount}-Pin (${layout})`,
         connectorLayout: layout,
         pinCount,
@@ -8448,7 +8562,7 @@
         sensorTitle: shortTitle,
         sensorSub: `${pinCount}-Pin (${layout}) · Data OEM`,
         manualSourceVerified: true,
-        manualSourceLabel: 'PINOUT RESMI: SUZUKI GRAND VITARA JB420 (J20A)',
+        manualSourceLabel: 'RUJUKAN JB420 · BELUM DIKONFIRMASI',
         manualSourceSubtitle: `100% Data-Driven (${pinCount} Pin, Layout ${layout}) · ${advice.manual_page_ref || advice.manual_book_section || 'Buku Manual JB420'}.`,
         wires,
         steps
@@ -8540,121 +8654,68 @@
       }
     }
 
-    function selectSimCoilCylinder(cylNum) {
-      const c = getActiveSimCircuit();
-      if (!c || !c.isCoilCircuit || !c.coilArchKey) return;
-      const rebuilt = buildOemCoilCircuit(c.coilArchKey, cylNum, { useAltConnector: c.coilUseAlt });
-      if (c.manualSourceVerified === false) {
-        rebuilt.manualSourceVerified = false;
-        rebuilt.manualSourceLabel = c.manualSourceLabel;
-        rebuilt.manualSourceSubtitle = c.manualSourceSubtitle;
-        rebuilt.ecmHeader = 'FUSE · ECU (ILUSTRASI) · GND';
+    function renderPinTable(rows, selectable) {
+      const table = document.getElementById('table-wiring-pinouts');
+      if (!rows.length) {
+        table.innerHTML = '<tr><td colspan="3" class="py-3 text-amber-200">Pemetaan terminal belum tersedia. Gunakan rujukan manual untuk varian yang sesuai.</td></tr>';
+        return;
       }
-      if (currentSimCircuitKey === 'auto') {
-        dynamicAutoCircuit = rebuilt;
-      } else {
-        WIRING_CIRCUITS.coil_4w = rebuilt;
-      }
+      table.innerHTML = rows.map((r, i) => `
+        <tr class="agos-pin-row hover:bg-slate-800/40">
+          <td data-label="Terminal Pin" class="py-2.5 pr-3 align-top">${selectable
+            ? `<button type="button" class="agos-pin-chip text-amber-300" onclick="selectSimWireByClick(${i});scrollToPinout()">${esc(r.pin)}</button>`
+            : `<span class="agos-pin-chip text-amber-300">${esc(r.pin)}</span>`}</td>
+          <td data-label="Sinyal / Kabel" class="py-2.5 pr-3 align-top text-white font-mono">${esc(r.signal)}</td>
+          <td data-label="Fungsi Terminal" class="py-2.5 align-top">${esc(r.function)}</td>
+        </tr>`).join('');
+    }
+
+    function selectSimCoilCylinder(n) {
+      if (!getActiveSimCircuit()?.isCoilCircuit || ![1,2,3,4].includes(n)) return;
+      const circuit = JB420Ref.reference('P030'+n);
+      if (currentSimCircuitKey === 'auto') dynamicAutoCircuit = circuit;
+      else WIRING_CIRCUITS.coil_4w = circuit;
       currentSimStep = 0;
       renderWiringSimulator();
     }
 
     function syncWiringSimulatorFromAdvice(advice, appInfo) {
-      if (!advice) return;
       renderDiagInlineOemWiring(advice);
-
-      const baseKey = detectCircuitKindFromAdvice(advice);
-      const packId = advice.active_pack_id || (appInfo && appInfo.active_pack_id) || 'universal';
-      const fuelType = String((appInfo && appInfo.resolved_fuel_type) || 'Bensin').toLowerCase();
-      const isVerified = Boolean(advice.is_pinout_verified && packId !== 'universal');
-      const isCustomPack = isVerified && packId !== 'suzuki_jb420_builtin';
-      const targetCyl = detectCylinderFromAdvice(advice);
-      const yearNum = Number((appInfo && appInfo.year) || document.getElementById('input-year')?.value || 0);
-      const modelLow = String((appInfo && appInfo.model) || document.getElementById('input-model')?.value || '').toLowerCase();
-
-      // FR-05: Jika status secara eksplisit UNVERIFIED tanpa data konektor valid -> blokir gambar soket tebakan!
-      if (String(advice.verification_status || '').toUpperCase() === 'UNVERIFIED' && !advice.connector && packId === 'suzuki_jb420_builtin') {
-        dynamicAutoCircuit = {
-          unverifiedFallback: true,
-          badge: 'Peringatan: BELUM TERVERIFIKASI OEM',
-          connectorLabel: 'Lihat Manual Resmi',
-          manualSourceVerified: false,
-          manualSourceLabel: 'Peringatan: DATA WIRING / PINOUT BELUM TERVERIFIKASI',
-          manualSourceSubtitle: `Data pinout OEM belum terverifikasi. Silakan rujuk ${advice.manual_page_ref || advice.manual_book_section || 'Manual Servis Resmi'}.`,
-          wires: [],
-          steps: []
-        };
-      } else {
-        // 1. Khusus Koil Pengapian pada kendaraan Bensin yang punya arsitektur EWD OEM resmi -> pakai Builder Koil COP Per Silinder!
-        const coilArchKey = (baseKey === 'coil_4w' && fuelType !== 'diesel') ? resolveCoilArchKey(packId, appInfo) : null;
-        if (isVerified && coilArchKey) {
-          const useAlt = (coilArchKey === 'toyota_yaris_vios_1nzfe_2003_2016' && modelLow.includes('vios'))
-            || (coilArchKey === 'toyota_fortuner_gen1_2005_2015' && yearNum > 0 && yearNum <= 2008);
-          dynamicAutoCircuit = buildOemCoilCircuit(coilArchKey, targetCyl, { useAltConnector: useAlt });
-        } else if (isCustomPack) {
-          const built = buildDynamicCircuitFromPinout(advice, appInfo, baseKey === 'dynamic' ? null : baseKey);
-          if (built) {
-            dynamicAutoCircuit = built;
-          } else {
-            const tplKey = (baseKey && baseKey !== 'dynamic' && WIRING_CIRCUITS[baseKey]) ? baseKey : 'map_3w';
-            dynamicAutoCircuit = JSON.parse(JSON.stringify(WIRING_CIRCUITS[tplKey]));
-            dynamicAutoCircuit.manualSourceVerified = false;
-            dynamicAutoCircuit.manualSourceLabel = 'Peringatan: ILUSTRASI UMUM (PINOUT TUNGGAL · CEK SOKET FISIK)';
-            dynamicAutoCircuit.manualSourceSubtitle = `Gunakan tabel pinout resmi di atas; diagram di bawah adalah ilustrasi alur ukur prinsip kerja.`;
-          }
-        } else if (isVerified && packId === 'suzuki_jb420_builtin') {
-          if (baseKey === 'coil_4w') {
-            dynamicAutoCircuit = buildOemCoilCircuit('suzuki_jb420_builtin', targetCyl);
-          } else if (advice.connector) {
-            // FR-02: 100% Data-Driven langsung dari Single Source of Truth `advice.connector`!
-            dynamicAutoCircuit = buildCircuitFromVerifiedConnector(advice, appInfo, baseKey);
-          } else if (baseKey && baseKey !== 'dynamic' && WIRING_CIRCUITS[baseKey]) {
-            dynamicAutoCircuit = JSON.parse(JSON.stringify(WIRING_CIRCUITS[baseKey]));
-            dynamicAutoCircuit.manualSourceVerified = true;
-            dynamicAutoCircuit.manualSourceLabel = 'PINOUT RESMI: SUZUKI GRAND VITARA JB420 (J20A)';
-            dynamicAutoCircuit.manualSourceSubtitle = `Menggunakan topologi soket, warna kabel & standar multimeter asli JB420 (${advice.manual_book_section || 'Bab 1A & 9A'}).`;
-          } else {
-            dynamicAutoCircuit = buildDynamicCircuitFromPinout(advice, appInfo, null) || JSON.parse(JSON.stringify(WIRING_CIRCUITS.map_3w));
-          }
-        } else {
-          // Mode Universal / Diesel · prioritaskan connector / pinout DTC aktif; JANGAN pernah fallback ke Koil Pengapian!
-          const builtUniv = (baseKey === 'dynamic' || !baseKey) ? buildDynamicCircuitFromPinout(advice, appInfo, null) : null;
-          if (builtUniv) {
-            dynamicAutoCircuit = builtUniv;
-          } else {
-            const tplKey = (baseKey && baseKey !== 'dynamic' && WIRING_CIRCUITS[baseKey]) ? baseKey : (fuelType === 'diesel' ? 'ckp_3w' : 'map_3w');
-            dynamicAutoCircuit = tplKey === 'coil_4w'
-              ? buildOemCoilCircuit('suzuki_jb420_builtin', targetCyl)
-              : JSON.parse(JSON.stringify(WIRING_CIRCUITS[tplKey]));
-          }
-          const vehName = appInfo && (appInfo.brand || appInfo.model)
-            ? `${appInfo.brand || ''} ${appInfo.model || ''} ${appInfo.year || ''}`.trim()
-            : 'Model Ini';
-          dynamicAutoCircuit.ecmHeader = 'FUSE · ECU (ILUSTRASI) · GND';
-          dynamicAutoCircuit.manualSourceVerified = false;
-          dynamicAutoCircuit.manualSourceLabel = fuelType === 'diesel'
-            ? 'Peringatan: ILUSTRASI UMUM DIESEL (WAJIB CEK SOKET FISIK)'
-            : 'Peringatan: ILUSTRASI UMUM (REF. JB420 · BUKAN PINOUT ASLI)';
-          dynamicAutoCircuit.manualSourceSubtitle = `Tabel pinout OEM khusus kode ini pada ${vehName} belum tersedia · diagram di bawah adalah ilustrasi prinsip kerja sirkuit. Wajib ukur fisik dengan multitester.`;
-        }
+      const d = JB420Ref.entry(advice.primary_dtc_code);
+      const valid = d && JB420Ref.valid(advice.connector) && JB420Ref.valid(d.connector);
+      dynamicAutoCircuit = null;
+      if (valid) {
+        dynamicAutoCircuit = JB420Ref.requiresReference(d.sim_circuit_key) ? JB420Ref.reference(d.code) :
+          buildCircuitFromVerifiedConnector(advice, appInfo, d.sim_circuit_key);
       }
-
+      if (!dynamicAutoCircuit) {
+        dynamicAutoCircuit = {
+          unverifiedFallback:true, wires:[], steps:[],
+          badge:'TANPA GAMBAR SOKET',
+          manualSourceLabel: d ? 'Penampang belum tersedia atau belum lengkap' : 'Komponen belum teridentifikasi',
+          manualSourceSubtitle: !d ? 'Tidak ada diagram atau titik ukur generik. Gunakan kode aktif dan rujukan yang sesuai.'
+            : d.section_code.startsWith('10C-') ? 'Gunakan enam jalur ICM pada 9A-50. Posisi rumah G24 lihat 9A-96.'
+            : 'Periksa foto wiring dan buku manual. Jangan menebak posisi terminal.'
+        };
+      }
       currentSimCircuitKey = 'auto';
       currentSimStep = 0;
-      const selEl = document.getElementById('sim-circuit-select');
-      if (selEl) selEl.value = 'auto';
+      if (isSimFaultMode) toggleSimFaultMode();
+      const sel = document.getElementById('sim-circuit-select');
+      sel.value='auto';
+      sel.disabled = Boolean(dynamicAutoCircuit.unverifiedFallback);
       renderWiringSimulator();
     }
 
     function getActiveSimCircuit() {
-      return currentSimCircuitKey === 'auto'
-        ? dynamicAutoCircuit
-        : (WIRING_CIRCUITS[currentSimCircuitKey] || WIRING_CIRCUITS.coil_4w);
+      return currentSimCircuitKey === 'auto' ? dynamicAutoCircuit : WIRING_CIRCUITS[currentSimCircuitKey];
     }
 
     function changeSimCircuit(key) {
+      if (!dynamicAutoCircuit || dynamicAutoCircuit.unverifiedFallback) return;
       currentSimCircuitKey = key;
       currentSimStep = 0;
+      if (isSimFaultMode) toggleSimFaultMode();
       renderWiringSimulator();
     }
 
@@ -8665,7 +8726,7 @@
 
     function selectSimWireByClick(wireIdx) {
       const c = getActiveSimCircuit();
-      if (c.wires[wireIdx] && c.wires[wireIdx].empty) return;
+      if (!c?.wires?.[wireIdx] || c.wires[wireIdx].empty) return;
       const foundStep = c.steps.findIndex(st => st.posWire === wireIdx || st.activeWires.includes(wireIdx));
       if (foundStep !== -1) {
         currentSimStep = foundStep;
@@ -8687,7 +8748,7 @@
     }
 
     function renderSimConnectorFace(c, s) {
-      const n = c.wires.length;
+      const n = c.connector?.pin_count || c.wires.length;
       const svg = document.getElementById('sim-connector-svg');
       if (!svg) return;
       const layout = String(c.connectorLayout || `1x${n}`).toLowerCase();
@@ -8708,28 +8769,25 @@
       const offsetX = Math.floor((220 - realTotalW) / 2);
 
       let cavities = '';
-      for (let i = 0; i < n; i++) {
+      for (let slot=0;slot<n;slot++) {
+        const number = c.connector?.face_order?.[slot] ?? slot+1;
+        const i = c.connector ? c.wires.findIndex(w=>w.pinNumber===number) : slot;
         const w = c.wires[i];
-        const r = isTwoRow ? Math.floor(i / cols) : 0;
-        const col = isTwoRow ? (i % cols) : i;
-        const x = offsetX + col * (pinW + gapX);
-        const y = 16 + r * (pinH + gapY);
-        if (w.empty) {
-          cavities += `
-            <g data-pin-index="${i + 1}">
-              <rect x="${x}" y="${y}" width="${pinW}" height="${pinH}" rx="4" fill="#020617" stroke="#475569" stroke-width="1.5" stroke-dasharray="3 2"/>
-              <text x="${x + pinW / 2}" y="${y + pinH - 10}" text-anchor="middle" fill="#64748b" font-size="11" font-weight="bold" font-family="monospace"> - </text>
-            </g>
-          `;
+        const x = offsetX + (slot % cols)*(pinW + gapX);
+        const y = 16 + Math.floor(slot/cols)*(pinH + gapY);
+        if (!w || w.empty) {
+          cavities += `<g data-pin-index="${number}" data-unmapped="true">
+            <rect x="${x}" y="${y}" width="${pinW}" height="${pinH}" rx="3" fill="#172130" stroke="#64748b" stroke-dasharray="2 2"/>
+            <text x="${x + pinW/2}" y="${y + 19}" text-anchor="middle" fill="#abbacf" font-size="9">${number}</text></g>`;
           continue;
         }
         const isPos = s.posWire === i;
         const isNeg = s.negSide !== 'chassis_gnd' && s.negWire === i && !(isPos && s.posSide === s.negSide);
-        const fill = isPos ? '#dc2626' : isNeg ? '#334155' : '#0f172a';
-        const stroke = isPos ? '#fecaca' : isNeg ? '#94a3b8' : w.color;
-        const badge = isPos ? '+' : isNeg ? '-' : (i + 1);
+        const fill = c.referenceOnly && s.activeWires.includes(i) ? '#92400e' : isPos ? '#dc2626' : isNeg ? '#334155' : '#0f172a';
+        const stroke = c.referenceOnly && s.activeWires.includes(i) ? '#fbbf24' : isPos ? '#fecaca' : isNeg ? '#94a3b8' : w.color;
+        const badge = number;
         cavities += `
-          <g class="cursor-pointer" data-pin-index="${i + 1}" onclick="selectSimWireByClick(${i})">
+          <g class="cursor-pointer" data-pin-index="${number}" onclick="selectSimWireByClick(${i})">
             <rect x="${x}" y="${y}" width="${pinW}" height="${pinH}" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
             <circle cx="${x + pinW / 2}" cy="${y + (isTwoRow ? 10 : 12)}" r="3.2" fill="${w.color}"/>
             <text x="${x + pinW / 2}" y="${y + (isTwoRow ? 25 : 29)}" text-anchor="middle" fill="#f8fafc" font-size="11.5" font-weight="bold" font-family="monospace">${badge}</text>
@@ -8748,23 +8806,51 @@
     function renderWiringSimulator() {
       const c = getActiveSimCircuit();
       const unvBanner = document.getElementById('sim-unverified-banner');
+      const orientBar = document.getElementById('sim-orientation-caution');
       const mainGrid = document.getElementById('sim-main-grid');
       const stepContainer = document.getElementById('sim-step-buttons');
 
-      if (!c || c.unverifiedFallback || !Array.isArray(c.wires) || c.wires.length === 0) {
+      const locked = !c || c.unverifiedFallback || !c.wires?.length || !c.steps?.length;
+      document.getElementById('sim-btn-fault-mode').classList.toggle('hidden', Boolean(locked || c.referenceOnly));
+      const chooser = document.getElementById('sim-cyl-switcher');
+      chooser.replaceChildren();
+      chooser.classList.add('hidden');
+      if (locked) {
+        for (const id of ['sim-manual-source-badge','sim-manual-source-subtitle','sim-wiring-svg','sim-connector-svg','sim-dmm-value','sim-dmm-spec','sim-dmm-probe-pos','sim-dmm-probe-neg','sim-instruction-bar','sim-connector-type-label']) {
+          document.getElementById(id)?.replaceChildren();
+        }
+        if (orientBar) orientBar.classList.add('hidden');
         if (unvBanner) {
           unvBanner.classList.remove('hidden');
           const ut = document.getElementById('sim-unverified-title');
           const ud = document.getElementById('sim-unverified-desc');
-          if (ut) ut.textContent = (c && c.manualSourceLabel) || 'Data Wiring / Pinout OEM Belum Terverifikasi';
-          if (ud) ud.textContent = (c && c.manualSourceSubtitle) || 'Sistem memblokir gambar soket perkiraan. Rujuk Buku Pedoman Servis Resmi.';
+          if (ut) ut.textContent = (c && c.manualSourceLabel) || 'Gambar soket belum tersedia di data, gunakan foto wiring dan buku manual';
+          if (ud) ud.textContent = (c && c.manualSourceSubtitle) || 'Sistem tidak menggambar soket perkiraan. Rujuk foto wiring OEM di bawah dan Buku Pedoman Servis.';
         }
+        const badgeEl = document.getElementById('sim-wire-count-badge');
+        if (badgeEl) badgeEl.textContent = (c && c.badge) || 'TANPA GAMBAR SOKET';
         if (mainGrid) mainGrid.classList.add('hidden');
         if (stepContainer) stepContainer.innerHTML = '';
         return;
       }
 
       if (unvBanner) unvBanner.classList.add('hidden');
+      if (orientBar) {
+        orientBar.classList.remove('hidden');
+        orientBar.textContent = 'Perlu konfirmasi fisik • '+(c.referenceOnly ? c.manualSourceSubtitle : 'Periksa sisi pandang dan pengunci konektor sesuai varian sebelum mengukur. Angka multimeter hanya simulasi.');
+      }
+      if (c.connector) {
+        renderPinTable(JB420Ref.pinRows(c.connector), true);
+        document.getElementById('pinout-section-title').textContent = 'Rujukan jalur · '+c.connectorLabel;
+      } else if (currentSimCircuitKey === 'auto' && window.__lastActiveDiagAdvice) {
+        const a=window.__lastActiveDiagAdvice;
+        renderPinTable(a.wiring_pinout || [], Boolean(a.connector));
+        document.getElementById('pinout-section-title').textContent = 'Jalur · '+(a.connector?.connector_code || 'JB420');
+      } else {
+        document.getElementById('pinout-section-title').textContent='Contoh terpisah · '+c.connectorLabel;
+        renderPinTable(c.wires.map(w=>({pin:w.sensorPin,signal:w.ecmPin,function:w.label})), true);
+      }
+      document.getElementById('diag-badge-pin').textContent = String(c.wires.length);
       if (mainGrid) mainGrid.classList.remove('hidden');
 
       const s = c.steps[currentSimStep] || c.steps[0];
@@ -8779,7 +8865,7 @@
       const srcSub = document.getElementById('sim-manual-source-subtitle');
       if (srcBadge) {
         if (currentSimCircuitKey !== 'auto') {
-          srcBadge.textContent = 'CONTOH SIRKUIT RESMI (JB420)';
+          srcBadge.textContent = 'CONTOH TERPISAH · JB420';
           srcBadge.className = 'px-2 py-0.5 rounded text-xs font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 font-mono';
         } else if (c.manualSourceVerified === false) {
           srcBadge.textContent = c.manualSourceLabel || 'Peringatan: ILUSTRASI UMUM (REF. JB420)';
@@ -8804,7 +8890,9 @@
           cylBar.innerHTML = `<span class="text-slate-400 font-semibold mr-1"><i class="fa-solid fa-gauge-high text-amber-400 mr-1"></i>Pilih Soket Koil Silinder:</span>` +
             [1, 2, 3, 4].map(num => {
               const ci = arch.cylinders[num];
-              const pCode = (c.coilUseAlt && ci.ecmPinAlt) ? ci.ecmPinAlt : ci.ecmPin;
+              const pCode = c.referenceOnly
+                ? JB420Ref.entry('P030'+num)?.connector?.pins.find(p=>p.pin===3)?.ecm_pin || '—'
+                : (c.coilUseAlt && ci.ecmPinAlt) ? ci.ecmPinAlt : ci.ecmPin;
               const act = Number(c.coilCyl) === num;
               const cls = act
                 ? 'px-2.5 py-1 rounded-md font-bold bg-amber-500/20 text-amber-300 border border-amber-500/60 font-mono'
@@ -8861,7 +8949,7 @@
         leftBoxesSvg += `
           <rect x="8" y="${minY}" width="152" height="${boxH}" rx="9" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
           <rect x="8" y="${minY}" width="152" height="${hdrH}" rx="7" fill="#1e293b"/>
-          <text x="18" y="${minY + hdrH - 4}" text-anchor="start" fill="#38bdf8" font-size="${n >= 6 ? '9.5' : '11'}" font-weight="bold" font-family="monospace">ECU / ECM</text>
+          <text x="18" y="${minY + hdrH - 4}" text-anchor="start" fill="#38bdf8" font-size="${n >= 6 ? '9.5' : '11'}" font-weight="bold" font-family="monospace">${c.pinCount===16?'CAN J/C':'ECU / ECM'}</text>
         `;
       }
 
@@ -9000,13 +9088,16 @@
         </g>
       `;
 
+      if (c.referenceOnly) {
+        document.querySelectorAll('#sim-wiring-svg .probe-transition').forEach(node=>node.remove());
+      }
       renderSimConnectorFace(c, s);
 
       const activePinNames = s.activeWires
         .filter(idx => c.wires[idx] && !c.wires[idx].empty)
         .map(idx => `${c.wires[idx].sensorPin} (${c.wires[idx].ecmPin})`)
         .join(' & ');
-      document.getElementById('sim-active-wire-badge').textContent = `Diuji: ${activePinNames}${s.negSide === 'chassis_gnd' ? ' → GND Bodi' : ''}`;
+      document.getElementById('sim-active-wire-badge').textContent = `Jalur: ${activePinNames}${s.negSide === 'chassis_gnd' ? ' → GND Bodi' : ''}`;
       document.getElementById('sim-dmm-mode-badge').textContent = s.mode;
       document.getElementById('sim-dmm-probe-pos').textContent = s.probePosLabel;
       document.getElementById('sim-dmm-probe-neg').textContent = s.probeNegLabel;
@@ -9018,18 +9109,25 @@
       const vTitle = document.getElementById('sim-verdict-title');
       const vDesc = document.getElementById('sim-verdict-desc');
 
-      if (!isSimFaultMode) {
+      if (c.referenceOnly) {
+        dmmVal.textContent='—';
+        dmmVal.className='text-2xl text-slate-300';
+        vBox.className='rounded-md p-2.5 border border-amber-500/40 text-xs space-y-1';
+        vTitle.className='text-amber-300 font-bold';
+        vTitle.textContent='IDENTIFIKASI JALUR • TANPA NILAI SIMULASI';
+        vDesc.textContent=s.normalVerdict;
+      } else if (!isSimFaultMode) {
         dmmVal.textContent = s.normalVal;
         dmmVal.className = 'text-2xl font-black text-emerald-400 tracking-tight mt-1';
         vBox.className = 'rounded-md p-2.5 border border-emerald-500/40 bg-emerald-950/40 text-xs space-y-1';
-        vTitle.textContent = 'HASIL UKUR: NORMAL (LULUS)';
+        vTitle.textContent = 'SIMULASI NORMAL • BUKAN HASIL UKUR';
         vTitle.className = 'text-emerald-400 font-bold';
         vDesc.textContent = s.normalVerdict;
       } else {
         dmmVal.textContent = s.faultVal;
         dmmVal.className = 'text-2xl font-black text-red-400 tracking-tight mt-1';
         vBox.className = 'rounded-md p-2.5 border border-red-500/50 bg-red-950/40 text-xs space-y-1';
-        vTitle.textContent = 'HASIL UKUR: ABNORMAL (PUTUS / RUSAK)';
+        vTitle.textContent = 'SIMULASI GANGGUAN • BUKAN HASIL UKUR';
         vTitle.className = 'text-red-400 font-bold';
         vDesc.textContent = s.faultVerdict;
       }
@@ -9160,21 +9258,20 @@
     // -------------------------------------------------------------
     function syncSeniorTextUI() {
       const on = document.documentElement.classList.contains('agos-senior-text');
-      const btn = document.getElementById('btn-toggle-senior-text');
-      const lbl = document.getElementById('label-senior-text');
-      if (btn) {
-        btn.className = on
-          ? 'flex items-center gap-1 text-xs sm:text-xs font-extrabold text-slate-950 bg-amber-400 hover:bg-amber-300 border border-amber-300 px-2.5 py-1.5 rounded shrink-0 active:scale-95 transition whitespace-nowrap  '
-          : 'flex items-center gap-1 text-xs sm:text-xs font-bold text-amber-300 bg-amber-950/70 hover:bg-amber-900/80 border border-amber-500/60 px-2.5 py-1.5 rounded shrink-0 active:scale-95 transition whitespace-nowrap';
-      }
-      if (lbl) lbl.textContent = on ? 'A+ ON' : 'A+';
+      const optNormal = document.getElementById('senior-opt-normal');
+      const optLarge = document.getElementById('senior-opt-large');
+      if (optNormal) optNormal.setAttribute('aria-pressed', String(!on));
+      if (optLarge) optLarge.setAttribute('aria-pressed', String(on));
+    }
+
+    function setSeniorTextMode(enable) {
+      document.documentElement.classList.toggle('agos-senior-text', Boolean(enable));
+      try { localStorage.setItem('agosSeniorText', enable ? '1' : '0'); } catch (e) {}
+      syncSeniorTextUI();
     }
 
     function toggleSeniorTextMode() {
-      const next = !document.documentElement.classList.contains('agos-senior-text');
-      document.documentElement.classList.toggle('agos-senior-text', next);
-      try { localStorage.setItem('agosSeniorText', next ? '1' : '0'); } catch (e) {}
-      syncSeniorTextUI();
+      setSeniorTextMode(!document.documentElement.classList.contains('agos-senior-text'));
     }
 
     // Inisialisasi Mode Teks Besar dari penyimpanan lokal (jika pernah diaktifkan mekanik)
@@ -9301,7 +9398,7 @@
         sub = activeWire ? `${activeWire} · Cubit 2 jari / tombol + untuk zoom hingga 400%` : sub;
         agosSvgModalZoom = isPhone ? 1.8 : 1.3;
         if (instr) {
-          legendHtml = `<div class="flex items-start gap-2"><span class="text-cyan-400 font-bold shrink-0">Panduan Ukur:</span><span class="leading-relaxed">${esc(instr)}</span></div>`;
+          legendHtml = `<div class="flex items-start gap-2"><span class="text-cyan-400 font-bold shrink-0">Keterangan jalur</span><span class="leading-relaxed">${esc(instr)}</span></div>`;
         }
       } else if (sourceKey === 'sim-connector') {
         srcSvg = document.getElementById('sim-connector-svg');
@@ -9310,9 +9407,9 @@
         const negLbl = document.getElementById('sim-dmm-probe-neg')?.textContent || '';
         const specLbl = document.getElementById('sim-dmm-spec')?.textContent || '';
         const dmmVal = document.getElementById('sim-dmm-value')?.textContent || '';
-        title = `Penampang Soket Fisik (Tampak Depan) · ${cLbl}`;
-        sub = 'Nomor pin & posisi probe Merah (+) / Hitam (−) diperbesar penuh untuk mekanik senior';
-        agosSvgModalZoom = isPhone ? 1.5 : 1.15;
+        title = `Rujukan posisi soket · ${cLbl}`;
+        sub = 'Cocokkan sisi pandang dengan manual. Garis putus-putus menandai jalur di luar diagram.';
+        agosSvgModalZoom = 1;
         const pinRows = Array.from(document.querySelectorAll('#table-wiring-pinouts tr')).slice(0, 6).map(tr => {
           const tds = tr.querySelectorAll('td');
           if (tds.length < 2) return '';
@@ -9429,22 +9526,32 @@
       }
     }
 
+    function toggleShowPracticeCases(checked) {
+      if (window.AgosDataStore && typeof window.AgosDataStore.setPracticeVisible === 'function') {
+        window.AgosDataStore.setPracticeVisible(Boolean(checked));
+      }
+      loadAllCases();
+    }
+
     function renderCasesTable() {
       const searchEl = document.getElementById('filter-case-search');
       const search = (searchEl ? searchEl.value : '').toLowerCase();
+      const practiceChk = document.getElementById('toggle-show-practice-cases');
+      const showPractice = Boolean(window.AgosDataStore && window.AgosDataStore.isPracticeVisible());
+      if (practiceChk) practiceChk.checked = showPractice;
 
-      const jbCount = allCasesCache.filter(isJb420Case).length;
-      const multiCount = allCasesCache.length - jbCount;
-      const elAll = document.getElementById('ds-cnt-all');
-      const elJb = document.getElementById('ds-cnt-jb420');
-      const elMu = document.getElementById('ds-cnt-multi');
-      if (elAll) elAll.textContent = allCasesCache.length;
-      if (elJb) elJb.textContent = jbCount;
-      if (elMu) elMu.textContent = multiCount;
+      const isSim = (c) => String(c.verification_status || '').toUpperCase() === 'SIMULATION' || c.is_practice === true;
+      const mechCount = allCasesCache.filter(c => !isSim(c)).length;
+      const pracCount = allCasesCache.filter(isSim).length;
+      const availPractice = (window.AgosDataStore && typeof window.AgosDataStore.getPracticeCount === 'function')
+        ? window.AgosDataStore.getPracticeCount()
+        : pracCount;
+      const elMech = document.getElementById('ds-cnt-mechanic');
+      const elPrac = document.getElementById('ds-cnt-practice');
+      if (elMech) elMech.textContent = mechCount;
+      if (elPrac) elPrac.textContent = availPractice;
 
       const filtered = allCasesCache.filter(c => {
-        if (activeCaseDatasetFilter === 'jb420' && !isJb420Case(c)) return false;
-        if (activeCaseDatasetFilter === 'multi' && isJb420Case(c)) return false;
         if (!search) return true;
         return (c.brand || '').toLowerCase().includes(search) ||
                (c.model || '').toLowerCase().includes(search) ||
@@ -9457,75 +9564,95 @@
 
       const subEl = document.getElementById('db-cases-subtitle');
       if (subEl) {
-        const verCnt = allCasesCache.filter(c => String(c.verification_status || 'TERVERIFIKASI').toUpperCase() === 'TERVERIFIKASI').length;
-        subEl.textContent = `${allCasesCache.length} Kasus Dual-Dataset (${jbCount} Khusus Grand Vitara JB420 + ${multiCount} Multi-Merek · ${verCnt} Terverifikasi CBR) & Auto-Sync Excel.`;
+        const verCnt = allCasesCache.filter(c => String(c.verification_status || '').toUpperCase() === 'TERVERIFIKASI').length;
+        subEl.textContent = `${mechCount} Kasus Bengkel Mekanik (${verCnt} Terverifikasi CBR)${showPractice ? ` + ${pracCount} Contoh Latihan JB420` : ''} · Cadangan Excel & JSON lokal.`;
       }
+
+      const emptyMsg = !search && mechCount === 0 && !showPractice
+        ? 'Belum ada kasus bengkel tercatat di perangkat ini (profil dimulai bersih 0 kasus). Simpan kasus selesai dari hasil diagnosa, impor Excel, atau centang "Tampilkan Contoh Latihan JB420".'
+        : 'Tidak ada kasus cocok dengan kata kunci pencarian.';
 
       const tbody = document.getElementById('table-all-cases');
       if (!tbody) return;
 
-      tbody.innerHTML = filtered.map(c => {
-        const st = String(c.verification_status || 'TERVERIFIKASI').toUpperCase();
-        const isVer = st === 'TERVERIFIKASI';
-        const statusBadge = isVer
-          ? '<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold">TERVERIFIKASI</span>'
-          : '<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/50 text-xs font-bold">DRAFT / Menunggu Verifikasi</span>';
-        const kmStr = c.odometer_km != null ? `${Number(c.odometer_km).toLocaleString('id-ID')} km` : '-';
-        const nopolBadge = c.license_plate ? `<span class="px-1.5 py-0.5 rounded bg-slate-900 border border-amber-500/40 text-amber-300 font-mono text-xs">${esc(c.license_plate)}</span>` : '';
-        const engBadge = c.engine_code ? `<span class="font-mono text-cyan-300 text-xs">${esc(c.engine_code)}</span>` : '';
-        const mekTxt = c.mechanic_name ? `<div class="text-xs text-slate-400">Mek: ${esc(c.mechanic_name)}</div>` : '';
-        const verifyBtn = (!isVer && workshopAdminPin)
-          ? `<button onclick="verifyCaseStandard(${c.id}, '${esc(c.case_code)}')" title="Verifikasi Standar Bengkel oleh Kepala Bengkel" class="px-2 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Verifikasi Standar Bengkel</button>`
-          : (!isVer ? `<button onclick="verifyCaseStandard(${c.id}, '${esc(c.case_code)}')" title="Buka Mode Kepala Bengkel (PIN) untuk Verifikasi" class="px-2 py-1 rounded bg-amber-600/80 hover:bg-amber-400 text-slate-950 text-xs font-semibold">Verifikasi</button>` : '');
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 px-4 text-center text-xs text-slate-300">${esc(emptyMsg)}</td></tr>`;
+      } else {
+        tbody.innerHTML = filtered.map(c => {
+          const st = String(c.verification_status || 'DRAFT').toUpperCase();
+          const sim = isSim(c);
+          const isVer = st === 'TERVERIFIKASI';
+          const statusBadge = sim
+            ? '<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-700 text-xs font-bold">LATIHAN</span>'
+            : (isVer
+              ? '<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold">TERVERIFIKASI</span>'
+              : '<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/50 text-xs font-bold">DRAFT</span>');
+          const kmStr = c.odometer_km != null ? `${Number(c.odometer_km).toLocaleString('id-ID')} km` : '-';
+          const nopolBadge = c.license_plate ? `<span class="px-1.5 py-0.5 rounded bg-slate-900 border border-amber-500/40 text-amber-300 font-mono text-xs">${esc(c.license_plate)}</span>` : '';
+          const engBadge = c.engine_code ? `<span class="font-mono text-cyan-300 text-xs">${esc(c.engine_code)}</span>` : '';
+          const mekTxt = c.mechanic_name ? `<div class="text-xs text-slate-400">Mek: ${esc(c.mechanic_name)}</div>` : '';
+          const verifyBtn = (!sim && !isVer)
+            ? `<button type="button" onclick="verifyCaseStandard(${c.id}, '${esc(c.case_code)}')" title="Verifikasi Standar Bengkel" class="px-2 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Verifikasi</button>`
+            : '';
+          const deleteBtn = !sim
+            ? `<button type="button" onclick="deleteCase(${c.id}, '${esc(c.case_code)}')" title="Hapus kasus" class="px-2 py-1 rounded bg-red-900/60 hover:bg-red-700 text-red-200 text-xs"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>`
+            : '';
 
-        return `
-        <tr class="hover:bg-slate-700/40 transition">
-          <td class="py-2 px-2.5 align-top">
-            <div class="font-mono text-cyan-400 font-semibold">${esc(c.case_code)}</div>
-            ${statusBadge}
-          </td>
-          <td class="py-2 px-2.5 align-top">
-            <div class="text-white font-medium">${esc(c.brand)} ${esc(c.model)} (${esc(c.year || '-')})</div>
-            <div class="flex flex-wrap items-center gap-1.5 mt-0.5">${nopolBadge} ${engBadge} <span class="text-xs font-mono text-slate-400">${kmStr}</span></div>
-            ${mekTxt}
-          </td>
-          <td class="py-2 px-2.5 text-slate-300 align-top">
-            <div>${esc(c.complaint)}</div>
-            <div class="text-xs text-slate-400 mt-0.5">${esc(c.symptom)}</div>
-          </td>
-          <td class="py-2 px-2.5 font-mono text-amber-400 align-top">${esc(c.dtc || '-')}</td>
-          <td class="py-2 px-2.5 text-white font-semibold align-top">${esc(c.final_diagnosis)}</td>
-          <td class="py-2 px-2.5 text-slate-300 text-xs align-top">${esc(c.repair_action)}</td>
-          <td class="py-2 px-2.5 align-top"><span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 text-xs">${esc(c.system_category)}</span></td>
-          <td class="py-2 px-2.5 text-right whitespace-nowrap align-top space-x-1 space-y-1">
-            ${verifyBtn}
-            <button onclick="testCaseFromTable(${c.id})" title="Uji kasus ini di halaman Diagnosa" class="px-2 py-1 rounded bg-brand-600/80 hover:bg-brand-700 text-white text-xs"><i class="fa-solid fa-magnifying-glass"></i> Uji</button>
-            <button onclick="deleteCase(${c.id}, '${esc(c.case_code)}')" title="Hapus kasus" class="px-2 py-1 rounded bg-red-900/60 hover:bg-red-700 text-red-200 text-xs"><i class="fa-solid fa-trash"></i></button>
-          </td>
-        </tr>`;
-      }).join('');
+          return `
+          <tr class="hover:bg-slate-700/40 transition">
+            <td class="py-2 px-2.5 align-top">
+              <div class="font-mono text-cyan-400 font-semibold">${esc(c.case_code)}</div>
+              ${statusBadge}
+            </td>
+            <td class="py-2 px-2.5 align-top">
+              <div class="text-white font-medium">${esc(c.brand)} ${esc(c.model)} (${esc(c.year || '-')})</div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-0.5">${nopolBadge} ${engBadge} <span class="text-xs font-mono text-slate-400">${kmStr}</span></div>
+              ${mekTxt}
+            </td>
+            <td class="py-2 px-2.5 text-slate-300 align-top">
+              <div>${esc(c.complaint)}</div>
+              <div class="text-xs text-slate-400 mt-0.5">${esc(c.symptom)}</div>
+            </td>
+            <td class="py-2 px-2.5 font-mono text-amber-400 align-top">${esc(c.dtc || '-')}</td>
+            <td class="py-2 px-2.5 text-white font-semibold align-top">${esc(c.final_diagnosis)}</td>
+            <td class="py-2 px-2.5 text-slate-300 text-xs align-top">${esc(c.repair_action)}</td>
+            <td class="py-2 px-2.5 align-top"><span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 text-xs">${esc(c.system_category)}</span></td>
+            <td class="py-2 px-2.5 text-right whitespace-nowrap align-top space-x-1 space-y-1">
+              ${verifyBtn}
+              <button type="button" onclick="testCaseFromTable(${c.id})" title="Uji kasus ini di halaman Diagnosa" class="px-2 py-1 rounded bg-brand-600/80 hover:bg-brand-700 text-white text-xs"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Uji</button>
+              ${deleteBtn}
+            </td>
+          </tr>`;
+        }).join('');
+      }
 
       // Render Kartu Kasus Vertikal Rapi Khusus HP (< 640px)
       const mobHost = document.getElementById('cards-all-cases-mobile');
       if (mobHost) {
         if (!filtered.length) {
-          mobHost.innerHTML = '<div class="rounded-md bg-slate-950/80 border border-slate-800 p-4 text-center text-xs text-slate-400">Tidak ada kasus cocok dengan filter pencarian.</div>';
+          mobHost.innerHTML = `<div class="rounded-md bg-slate-950/80 border border-slate-800 p-4 text-center text-xs text-slate-300">${esc(emptyMsg)}</div>`;
         } else {
           mobHost.innerHTML = filtered.map(c => {
-            const st = String(c.verification_status || 'TERVERIFIKASI').toUpperCase();
+            const st = String(c.verification_status || 'DRAFT').toUpperCase();
+            const sim = isSim(c);
             const isVer = st === 'TERVERIFIKASI';
-            const statusPill = isVer
-              ? '<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold">TERVERIFIKASI</span>'
-              : '<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/50 text-xs font-bold">DRAFT</span>';
+            const statusPill = sim
+              ? '<span class="px-2 py-0.5 rounded-md bg-cyan-950 text-cyan-300 border border-cyan-700 text-xs font-bold">LATIHAN</span>'
+              : (isVer
+                ? '<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold">TERVERIFIKASI</span>'
+                : '<span class="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/50 text-xs font-bold">DRAFT</span>');
             const kmStr = c.odometer_km != null ? `${Number(c.odometer_km).toLocaleString('id-ID')} km` : '-';
             const dtcChip = c.dtc && c.dtc !== 'Tidak ada'
               ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/40 font-mono text-xs font-bold">${esc(c.dtc)}</span>`
               : '<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 font-mono text-xs">Non-DTC</span>';
-            const verifyMobBtn = !isVer
-              ? `<button onclick="verifyCaseStandard(${c.id}, '${esc(c.case_code)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Verifikasi</button>`
+            const verifyMobBtn = (!sim && !isVer)
+              ? `<button type="button" onclick="verifyCaseStandard(${c.id}, '${esc(c.case_code)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Verifikasi</button>`
+              : '';
+            const deleteMobBtn = !sim
+              ? `<button type="button" onclick="deleteCase(${c.id}, '${esc(c.case_code)}')" class="px-2.5 py-1.5 rounded-lg bg-red-950 hover:bg-red-700 text-red-200 border border-red-800/60 text-xs"><i class="fa-solid fa-trash" aria-hidden="true"></i></button>`
               : '';
             return `
-              <div class="rounded-md bg-[#070e1d] border border-slate-700/90 p-3.5 space-y-2 ">
+              <div class="rounded-md bg-[#070e1d] border border-slate-700/90 p-3.5 space-y-2">
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="font-mono text-xs font-extrabold text-cyan-300">${esc(c.case_code)}</span>
@@ -9549,8 +9676,8 @@
                 </div>
                 <div class="flex items-center justify-end gap-2 pt-1">
                   ${verifyMobBtn}
-                  <button onclick="testCaseFromTable(${c.id})" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-magnifying-glass"></i> Uji Diagnosa</button>
-                  <button onclick="deleteCase(${c.id}, '${esc(c.case_code)}')" class="px-2.5 py-1.5 rounded-lg bg-red-950 hover:bg-red-700 text-red-200 border border-red-800/60 text-xs"><i class="fa-solid fa-trash"></i></button>
+                  <button type="button" onclick="testCaseFromTable(${c.id})" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Uji Diagnosa</button>
+                  ${deleteMobBtn}
                 </div>
               </div>`;
           }).join('');
@@ -9577,7 +9704,7 @@
     }
 
     async function exportCasesToExcel() {
-      const isOfflineMode = Boolean(window.offlineFetch && window.location.protocol === 'file:');
+      const isOfflineMode = Boolean(window.offlineFetch);
       if (!isOfflineMode) {
         try {
           const res = await fetch(`${API_BASE}/diagnostics/cases/export-excel`);
@@ -9629,7 +9756,7 @@
     async function importCasesFromExcelFile(input) {
       const file = input && input.files && input.files[0];
       if (!file) return;
-      const isOfflineMode = Boolean(window.offlineFetch && window.location.protocol === 'file:');
+      const isOfflineMode = Boolean(window.offlineFetch);
       try {
         if (!isOfflineMode) {
           const fd = new FormData();
@@ -9692,32 +9819,67 @@
       }
     }
 
-    // ---------- SAKELAR TEMA WORKSHOP (DARK COCKPIT <-> DAYLIGHT MODE) & KEYBOARD ESCAPE (R-21, R-32, R-34) ----------
+    // ---------- PENGATURAN TEMA (IKUTI HP / GELAP / TERANG OEM) & MODAL PENGATURAN ----------
+    function getStoredThemePref() {
+      try {
+        const v = localStorage.getItem('agos_theme');
+        if (v === 'auto' || v === 'dark' || v === 'light') return v;
+      } catch (_) {}
+      return 'dark';
+    }
+
+    function applyWorkshopThemePref(pref) {
+      const prefersLight = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+      const useLight = pref === 'light' || (pref === 'auto' && prefersLight);
+      document.documentElement.classList.toggle('agos-light', useLight);
+      syncWorkshopThemeUI();
+    }
+
     function syncWorkshopThemeUI() {
-      const isLight = document.documentElement.classList.contains('agos-light');
-      const icon = document.getElementById('icon-theme-mode');
-      const label = document.getElementById('label-theme-mode');
-      const btn = document.getElementById('btn-toggle-theme');
-      if (icon) {
-        icon.className = isLight ? 'fa-solid fa-moon text-brand-400' : 'fa-solid fa-book-open text-amber-400';
-      }
-      if (label) {
-        label.textContent = isLight ? 'Industrial Gelap' : 'Manual OEM';
-      }
-      if (btn) {
-        btn.setAttribute('aria-pressed', isLight ? 'true' : 'false');
-      }
+      const pref = getStoredThemePref();
+      ['auto', 'dark', 'light'].forEach((m) => {
+        const el = document.getElementById('theme-opt-' + m);
+        if (el) el.setAttribute('aria-pressed', String(pref === m));
+      });
+    }
+
+    function setWorkshopThemeMode(mode) {
+      const valid = (mode === 'auto' || mode === 'dark' || mode === 'light') ? mode : 'dark';
+      try { localStorage.setItem('agos_theme', valid); } catch (e) {}
+      applyWorkshopThemePref(valid);
     }
 
     function toggleWorkshopTheme() {
-      const nextLight = !document.documentElement.classList.contains('agos-light');
-      document.documentElement.classList.toggle('agos-light', nextLight);
-      try { localStorage.setItem('agos_theme', nextLight ? 'light' : 'dark'); } catch (e) {}
+      const isLight = document.documentElement.classList.contains('agos-light');
+      setWorkshopThemeMode(isLight ? 'dark' : 'light');
+    }
+
+    if (window.matchMedia) {
+      const _mqLight = window.matchMedia('(prefers-color-scheme: light)');
+      if (_mqLight && typeof _mqLight.addEventListener === 'function') {
+        _mqLight.addEventListener('change', () => {
+          if (getStoredThemePref() === 'auto') applyWorkshopThemePref('auto');
+        });
+      }
+    }
+
+    function openSettingsModal() {
       syncWorkshopThemeUI();
+      syncSeniorTextUI();
+      if (typeof syncOrientationButtonUI === 'function') syncOrientationButtonUI();
+      const stEl = document.getElementById('settings-status-text');
+      const mainSt = document.getElementById('server-status-text');
+      if (stEl && mainSt) stEl.textContent = mainSt.textContent;
+      document.getElementById('modal-settings')?.classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('modal-settings')?.classList.add('hidden');
     }
 
     function closeTopmostAgosModal() {
       const modals = [
+        ['modal-settings', () => closeSettingsModal()],
         ['modal-svg-zoom', () => closeAgosSvgZoomModal()],
         ['modal-jb420-photo-fullscreen', () => closeJb420PhotoFullscreen()],
         ['modal-engine-picker', () => closeEnginePickerModal()],
@@ -9733,6 +9895,11 @@
           return true;
         }
       }
+      const tray = document.getElementById('global-search-tray');
+      if (tray && !tray.classList.contains('hidden')) {
+        closeGlobalSearchTray();
+        return true;
+      }
       return false;
     }
 
@@ -9744,7 +9911,7 @@
       }
     });
 
-    syncWorkshopThemeUI();
+    applyWorkshopThemePref(getStoredThemePref());
 
     function testCaseFromTable(id) {
       const c = allCasesCache.find(x => x.id === id);
@@ -10118,7 +10285,7 @@
         specs: [
           { label: 'Tegangan Referensi (Soket Dicabut)', val: '4.80 – 5.10 V (Pull-Up 5V dari ECU)' },
           { label: 'Suhu Dingin 20°C', val: 'Tahanan 2.2 – 2.7 kΩ (~3.4 V)' },
-          { label: 'Suhu Kerja Normal 80°C–90°C', val: 'Tahanan 0.29 – 0.35 kΩ (~0.85 V)' },
+          { label: 'Suhu Kerja Normal 80°C–90°C', val: 'Tahanan 309–331 Ω pada 80°C • 1C-7' },
           { label: 'Titik Nyala Kipas Radiator', val: '96°C ON → 91°C OFF' }
         ],
         pins: [
@@ -10401,7 +10568,7 @@
         steps: [
           '1. Baca scanner bagian Misfire Counter untuk mengetahui silinder mana yang pincang (misal P0302 = Silinder #2).',
           '2. Tukar posisi (Swap Test) koil Silinder #2 ke Silinder #1: jika kode pindah jadi P0301, dipastikan koil rusak.',
-          '3. Periksa karet selongsong bawah koil dari bekas loncatan api putih dan cek celah busi (0.8–1.1 mm).'
+          '3. Periksa karet selongsong bawah koil dari bekas loncatan api putih dan cek celah busi (1,0–1,1 mm).'
         ]
       }
     };
@@ -10424,7 +10591,7 @@
         shapeSubtitle: 'Direct Coil-On-Plug K14B (3-Pin: +12V IG, Trigger C01, Massa) terpasang di bawah boks filter udara',
         zoneName: 'Zona Atas Tutup Klep K14B (Di Bawah Boks Filter Udara)',
         locTitle: 'Letak Persis: Berjajar 4 Buah Melintang di Atas Kepala Silinder K14B (Lepas Boks Filter Udara Dahulu)',
-        torqueInfo: '1 Baut M6 per Koil (Torsi: 8–10 N·m) | Busi NGK KR6A-10 (18–22 N·m)',
+        torqueInfo: 'Busi yang sesuai tipe pada 1H-6 • 25 N·m',
         locDesc: 'Pada mesin melintang FWD Suzuki Ertiga K14B, keempat koil pengapian berada tepat di bawah rumah filter udara plastik hitam di atas mesin. Urutan Silinder #1 dimulai dari sisi kiri kendaraan (sisi puli/rantai timing) menuju Silinder #4 (sisi kanan/transmisi).',
         symptoms: 'Mesin brebet/pincang saat akselerasi atau idle AC ON, getaran mesin kasar, lampu MIL berkedip (P0300 / P0301–P0304), boros BBM.',
         sliderLabel: 'Beban Pengapian & Putaran Mesin K14B:',
@@ -11603,7 +11770,7 @@
           ${manSvgLbl(280, 66, 340, 44, 'Kumparan Primer (+B)', 'start')}
           ${manSvgLbl(236, 85, 150, 76, 'Inti Besi Berlapis', 'end')}
           ${manSvgLbl(276, 165, 340, 150, manIsFaultMode ? 'Boot Retak: Api Bocor' : 'Boot Karet Isolator', 'start')}
-          ${manSvgLbl(270, 216, 340, 210, 'Busi (Celah 0.8–1.1 mm)', 'start')}
+          ${manSvgLbl(270, 216, 340, 210, 'Busi (Celah 1,0–1,1 mm)', 'start')}
           ${manSvgLbl(222, 24, 150, 24, 'Soket 4-Pin', 'end')}`;
       }
 
@@ -12087,18 +12254,7 @@
       }
     } catch (_) {}
 
-    // Auto-check health on start
-    fetch('/health')
-      .then(r => r.json())
-      .then(d => {
-        const el = document.getElementById('server-status-text');
-        if (el) el.textContent = `${d.service || 'Engine'} · Aktif`;
-      })
-      .catch(() => {
-        const el = document.getElementById('server-status-text');
-        if (el) el.textContent = 'Mode Offline';
-      });
-  
+    // Status offline dikelola updater.js setelah semua aset diperiksa.
     // ---------- TOMBOL ORIENTASI LAYAR ANDROID & HANDLER TOMBOL BACK ----------
     let isHorizontalOrientation = false;
     function syncOrientationButtonUI() {

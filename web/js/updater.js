@@ -10,7 +10,7 @@
 (function (global) {
   'use strict';
 
-  const APP_VERSION = '4.0.0-m1.1';
+  const APP_VERSION = '4.0.0-m1.2';
   const STORAGE_VERSION_KEY = 'agos_installed_version_v1';
   const BANNER_ID = 'agos-update-banner';
 
@@ -210,7 +210,7 @@
     }
     if (!global.navigator.onLine) {
       if (manualTrigger && typeof global.showAgosToast === 'function') {
-        global.showAgosToast('Sedang offline. Aplikasi berjalan penuh dari cache lokal.');
+        global.showAgosToast('Sedang offline. Hanya data yang sudah tersimpan yang dapat dibuka.');
       }
       return { updated: false, offline: true, version: APP_VERSION };
     }
@@ -266,9 +266,7 @@
             ? `Siap Offline · v${APP_VERSION}`
             : `Tersimpan ${msg.cachedCount}/${msg.totalAssets} aset · Sambungkan kembali untuk melengkapi`
         );
-      } else if (msg.type === 'OFFLINE_CACHE_READY') {
-        _offlineReady = true;
-        updateStatusBadge(`Siap Offline · v${APP_VERSION}`);
+
       }
     });
 
@@ -292,19 +290,18 @@
                 }
               });
             } else {
-              _offlineReady = true;
-              updateStatusBadge(`Siap Offline · v${APP_VERSION}`);
+              if (!_offlineReady) updateStatusBadge('Menyiapkan foto dan data offline…');
             }
           }
         });
       });
 
       // Jika sudah aktif dan mengendalikan halaman, pastikan aset warm-cache lengkap
-      if (reg.active) {
-        updateStatusBadge(`Siap Offline · v${APP_VERSION}`);
-      }
+      if (reg.active) reg.active.postMessage({ type: 'WARM_OFFLINE_CACHE' });
     } catch (_) {
-      updateStatusBadge(`Engine Siap · v${APP_VERSION}`);
+      const current = global.navigator.serviceWorker.controller;
+      if (current) current.postMessage({ type: 'WARM_OFFLINE_CACHE' });
+      else updateStatusBadge(`Engine Siap · v${APP_VERSION} · Cache belum terkonfirmasi`);
     }
   }
 
@@ -321,15 +318,15 @@
     });
 
     global.addEventListener('online', () => {
-      updateStatusBadge(`Online · Siap Offline`);
+      updateStatusBadge('Memeriksa penyimpanan offline…');
       checkVersionJson(false);
-      if (_registration && _registration.active) {
-        _registration.active.postMessage({ type: 'WARM_OFFLINE_CACHE' });
-      }
+      const active = _registration?.active || global.navigator.serviceWorker?.controller;
+      if (active) active.postMessage({ type: 'WARM_OFFLINE_CACHE' });
+      else registerServiceWorker();
     });
 
     global.addEventListener('offline', () => {
-      updateStatusBadge(`Mode Offline Aktif · v${APP_VERSION}`);
+      updateStatusBadge(_offlineReady ? `Siap Offline · v${APP_VERSION}` : 'Offline · Kelengkapan foto belum terkonfirmasi');
     });
   }
 

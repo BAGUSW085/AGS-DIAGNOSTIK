@@ -392,6 +392,12 @@
   }
 
   function getRepairManualGuidance(diagnosis, dtc) {
+    const code=splitDtcCodes(dtc || '')[0];
+    const advice=describeSymptoms(diagnosis, dtc);
+    return global.JB420Ref.entry(code) ? global.JB420Ref.advise(advice,code) : advice;
+  }
+
+  function describeSymptoms(diagnosis, dtc) {
     const diagClean = String(diagnosis || '').toLowerCase();
     const dtcClean = String(dtc || '').toUpperCase();
     const dtcCodes = new Set(splitDtcCodes(dtcClean));
@@ -482,21 +488,21 @@
       return {
         diagnosis_title: isRearHo2s2
           ? 'Gangguan Sensor Oksigen Belakang / HO2S-2 (Bank 1 Sensor 2 · 4-Pin C15)'
-          : 'Gangguan A/F Sensor Depan / Bank 1 Sensor 1 (4-Pin JB420)',
+          : 'Gangguan A/F Sensor Depan / Bank 1 Sensor 1 (C36 JB420)',
         system_category: 'Bahan Bakar',
         group_category: 'Pembakaran',
-        manual_book_section: 'Suzuki Grand Vitara JB420 Manual Vol 1 Bab 1A-54 / 1A-94 & Vol 2 Bab 9A-43 (A/F & HO2S 4-Pin)',
+        manual_book_section: 'Suzuki Grand Vitara JB420 Manual Vol 1 Bab 1A-54 / 1A-94 & Vol 2 Bab 9A-43 (A/F C36 dan HO2S C15)',
         cause_summary: isRearHo2s2
           ? 'Elemen pemanas (heater) atau sel sensor HO2S-2 belakang (4-pin C15) putus/korslet, atau soket kabel terbakar panas knalpot.'
-          : 'Elemen pemanas (heater) atau sel sensor A/F Sensor-1 depan (4-pin 2x2: 2 Heater + 2 Sinyal A/F) mengalami putus/korslet, suplai HO2S Heater Relay hilang, atau sensor jenuh karbon.',
+          : 'Elemen pemanas (heater) atau sel sensor A/F Sensor-1 depan (C36) mengalami putus/korslet, suplai HO2S Heater Relay hilang, atau sensor jenuh karbon.',
         cause_items: [
           { badge: 'Penyebab Utama #1', title: 'Elemen Heater Putus / Sensor Jenuh Karbon', desc: 'Kumparan pemanas internal sensor putus (OL) atau ujung elemen keramik tertutup jelaga tebal.' },
-          { badge: 'Penyebab #2', title: 'Soket 4-Pin Kendor / Kabel Meleleh Terkena Knalpot', desc: 'Isolasi kabel sensor terkelupas atau hubung singkat karena menempel pada pipa exhaust manifold panas.' },
+          { badge: 'Penyebab #2', title: 'Soket kendor / Kabel Meleleh Terkena Knalpot', desc: 'Isolasi kabel sensor terkelupas atau hubung singkat karena menempel pada pipa exhaust manifold panas.' },
           { badge: 'Penyebab #3', title: 'Suplai +12V HO2S Heater Relay (#10 20A O2 HTR) Drop / Kebocoran Knalpot', desc: 'Suplai daya heater (+12V kabel PNK dari HO2S Heater Relay) terputus atau paking exhaust manifold bocor.' }
         ],
         repair_options: [
-          { tag: 'Opsi 1 • Utama (Ganti Sensor)', title: isRearHo2s2 ? 'Ganti HO2S-2 (Belakang, 4-Pin C15) Baru' : 'Ganti A/F Sensor-1 (Depan, 4-Pin) Baru', desc: 'Ganti unit sensor yang putus heater/lemah menggunakan kunci soket 22 mm (torsi 44 N·m).' },
-          { tag: 'Opsi 2 • Kelistrikan & Soket', title: 'Perbaiki Kabel Harness, Soket 4-Pin & Cek HO2S Heater Relay (#10 20A)', desc: 'Pastikan suplai +12V heater dari HO2S Heater Relay (PNK) masuk normal dan kontrol PWM ECM (C37-32/47) tidak putus.' },
+          { tag: 'Opsi 1 • Utama (Ganti Sensor)', title: isRearHo2s2 ? 'Ganti HO2S-2 (Belakang, 4-Pin C15) Baru' : 'Ganti A/F Sensor-1 (Depan, C36) Baru', desc: 'Ganti unit sensor yang putus heater/lemah menggunakan kunci soket 22 mm (torsi 44 N·m).' },
+          { tag: 'Opsi 2 • Kelistrikan & Soket', title: 'Perbaiki Kabel Harness, soket & cek HO2S Heater Relay (#10 20A)', desc: 'Pastikan suplai +12V heater dari HO2S Heater Relay (PNK) masuk normal dan kontrol PWM ECM (C37-32/47) tidak putus.' },
           { tag: 'Opsi 3 • BBM & Knalpot', title: 'Cek Kerapatan Paking Knalpot & Kualitas BBM', desc: 'Pastikan tidak ada kebocoran gas buang sebelum sensor dan gunakan BBM sesuai oktan mesin.' }
         ],
         sensor_standards: isRearHo2s2
@@ -506,7 +512,7 @@
               { parameter: 'Tahanan Pemanas HO2S-2 (20°C)', normal_range: '5.0 - 7.0 Ohm', unit: 'Ohm' }
             ]
           : [
-              { parameter: 'Tahanan Heater A/F Sensor-1 (Pin 1–2 pada 20°C)', normal_range: '2.3 - 4.3 Ohm (Soket 4-Pin)', unit: 'Ohm' },
+              { parameter:'Heater A/F pada 20 °C • Vol. 1, 1C-7',normal_range:'2–3',unit:'Ω' },
               { parameter: 'Suplai Heater +12V HO2S Heater Relay (Pin 1 PNK)', normal_range: '10.0 - 14.0 V (IG ON)', unit: 'V' },
               { parameter: 'A/F Signal (+) C37-38 WHT & (−) C37-37 BLK', normal_range: '3.0-3.2 V (+) | 2.6-2.8 V (−)', unit: 'V' }
             ],
@@ -518,14 +524,11 @@
               { pin: 'O2 HTR RLY (Pin 4)', signal: 'PNK · HTR+', function: 'Suplai +12V Heater HO2S-2 dari HO2S Heater Relay (10–14 V IG ON)' }
             ]
           : [
-              { pin: 'O2 HTR RLY (Pin 1)', signal: 'PNK · HO2S HTR+', function: 'Suplai +12V Heater A/F dari HO2S Heater Relay / Sekring #10 20A O2 HTR (10–14 V IG ON)' },
-              { pin: 'C37-32 (Pin 2)', signal: 'PNK/BLU · HO2S HTR-', function: 'Kontrol Heater A/F Sensor-1 Low-Side PWM dari ECM (10–14 V IG ON · Pulsa saat Idle)' },
-              { pin: 'C37-38 (Pin 3)', signal: 'WHT · A/F (+)', function: 'Sinyal Utama A/F Sensor-1 (+) ke ECM (3.0–3.2 V saat Idle Panas)' },
-              { pin: 'C37-37 (Pin 4)', signal: 'BLK · A/F (-)', function: 'Sinyal Referensi A/F Sensor-1 (−) ke ECM (2.6–2.8 V saat Idle Panas)' }
+              ...global.JB420Ref.pinRows(global.JB420Ref.entry('P0030')?.connector)
             ],
         step_by_step_repair: [
-          '1. Periksa kabel dan soket 4-pin sensor O2/A-F di exhaust manifold dari leleh/terbakar akibat panas knalpot.',
-          '2. Gunakan multimeter untuk mengukur tahanan heater pada 2 pin heater soket 4-pin sensor (A/F S1: 2.3–4.3 Ω · HO2S-2: 5–7 Ω). Bila putus/OL, sensor wajib ganti.',
+          '1. Identifikasi sensor depan C36 atau sensor belakang C15. Periksa kabel sesuai diagram.',
+          '2. Rujuk langkah pengujian sesuai sensor pada 1C-7 atau 1C-8.',
           '3. Periksa tegangan +12V pada kabel PNK dari HO2S Heater Relay (#10 20A O2 HTR) saat IG ON dan sinyal kontrol PWM ECM (C37-32/47).',
           '4. Lepas sensor menggunakan kunci soket berbelah 22 mm, oleskan anti-seize tipis pada ulir sensor baru (jangan kena ujung sensor!), kencangkan torsi 44 N·m.'
         ],
@@ -554,8 +557,8 @@
           { tag: 'Opsi 3 • Sistem Pendingin', title: 'Ganti Thermostat & Kuras Air Radiator Coolant', desc: 'Ganti thermostat jika macet serta isi ulang coolant sesuai standar kapasitas pabrik.' }
         ],
         sensor_standards: [
-          { parameter: 'Tahanan ECT pada 20°C (Mesin Dingin)', normal_range: '2.21 - 2.69 kOhm (tegangan ~3.0V)', unit: 'kOhm' },
-          { parameter: 'Tahanan ECT pada 80°C (Suhu Kerja)', normal_range: '290 - 354 Ohm (tegangan ~0.5V)', unit: 'Ohm' }
+          { parameter: 'Tahanan ECT pada 20°C (Mesin Dingin)', normal_range: '2,29–2,62 kOhm (tegangan ~3.0V)', unit: 'kOhm' },
+          { parameter: 'Tahanan ECT pada 80°C (Suhu Kerja)', normal_range: '309–331 Ohm (tegangan ~0.5V)', unit: 'Ohm' }
         ],
         wiring_pinout: [
           { pin: 'C37-24', signal: 'THW / ECT Signal (PPL/YEL)', function: 'Input tegangan sinyal suhu pendingin ke ECM' },
@@ -727,34 +730,24 @@
           { badge: 'Penyebab #4', title: 'Kebocoran Vakum Intake, Katup EGR Macet, atau Kompresi Bocor', desc: 'Udara liar masuk melalui selang vakum/gasket intake, katup EGR gagal menutup rapat, atau kompresi mekanikal klep/ring piston lemah.' }
         ],
         repair_options: [
-          { tag: 'Opsi 1 • Utama (Pengapian)', title: 'Ganti Ignition Coil (Koil Pengapian) & Busi Baru', desc: 'Ganti unit koil pengapian yang bocor/mati beserta busi yang sudah aus (setel celah 0.8–1.1 mm, kencangkan torsi 18–22 N·m).' },
+          { tag: 'Opsi 1 • Utama (Pengapian)', title: 'Ganti Ignition Coil (Koil Pengapian) & Busi Baru', desc: 'Ganti unit koil pengapian yang bocor/mati beserta busi yang sudah aus (setel celah 1,0–1,1 mm, kencangkan torsi 25 N·m).' },
           { tag: 'Opsi 2 • Sistem Injeksi', title: 'Bersihkan / Servis Injektor & Periksa Tekanan Fuel Pump', desc: 'Lakukan ultrasonic cleaning injektor yang mampet, rapatkan soket konektor injektor, dan pastikan tekanan fuel rail 3.0–3.5 bar.' },
           { tag: 'Opsi 3 • Bahan Bakar', title: 'Kuras Sirkuit Bahan Bakar & Ganti Bahan Bakar Jelek / Filter BBM', desc: 'Kuras tangki bensin bila kualitas BBM buruk/tercampur air, ganti filter bensin, dan isi bahan bakar beroktan sesuai spesifikasi.' },
           { tag: 'Opsi 4 • Vakum & Mekanis', title: 'Perbaiki Kebocoran Vakum / EGR, Bersihkan Filter Udara & Cek Kompresi', desc: 'Perbaiki selang vakum retak, bersihkan katup EGR & saringan udara, atau periksa kompresi silinder serta kabel soket ECM.' }
         ],
         sensor_standards: [
-          { parameter: 'Celah Busi Standar (Spark Plug Gap)', normal_range: '0.80 - 1.10 mm', unit: 'mm' },
+          { parameter: 'Celah Busi Standar (Spark Plug Gap)', normal_range: '1,0–1,1 mm', unit: 'mm' },
           { parameter: 'Tahanan Resistor Internal Busi', normal_range: '4.0 - 6.5 kOhm', unit: 'kOhm' },
           { parameter: 'Tegangan Suplai Konektor Koil (IG ON)', normal_range: '11.5 - 14.2 V', unit: 'V' },
           { parameter: 'Misfire Counter per Silinder (Idle/RPM Tinggi)', normal_range: '0 count', unit: 'hit' }
         ],
         wiring_pinout: [
-          { pin: 'IG-COIL (Pin 1)', signal: 'BLK/WHT · Suplai +12V IG1 Koil (Fuse IG COIL)', function: 'Suplai daya +10–14 V IG ON dari Fuse IG COIL di J/B (Bab 1H-2 Hal. 430; bukan dari ECM)' },
-          hasAnyCode(dtcCodes, ['P0301', 'P0351'])
-            ? { pin: 'C37-21 (Pin 2)', signal: 'BRN · Trigger ECM Koil Silinder #1', function: 'Sinyal pulsa 5V ECM ke igniter Koil #1 (0–0.6V IG ON, Pulsa Idle)' }
-            : hasAnyCode(dtcCodes, ['P0302', 'P0352'])
-            ? { pin: 'C37-20 (Pin 2)', signal: 'BRN/BLK · Trigger ECM Koil Silinder #2', function: 'Sinyal pulsa 5V ECM ke igniter Koil #2 (0–0.6V IG ON, Pulsa Idle)' }
-            : hasAnyCode(dtcCodes, ['P0303', 'P0353'])
-            ? { pin: 'C37-19 (Pin 2)', signal: 'BRN/WHT · Trigger ECM Koil Silinder #3', function: 'Sinyal pulsa 5V ECM ke igniter Koil #3 (0–0.6V IG ON, Pulsa Idle)' }
-            : hasAnyCode(dtcCodes, ['P0304', 'P0354'])
-            ? { pin: 'C37-18 (Pin 2)', signal: 'BRN/YEL · Trigger ECM Koil Silinder #4', function: 'Sinyal pulsa 5V ECM ke igniter Koil #4 (0–0.6V IG ON, Pulsa Idle)' }
-            : { pin: 'C37-21..18 (Pin 2)', signal: 'BRN / BRN-BLK / BRN-WHT / BRN-YEL · Trigger ECM Koil #1–#4', function: 'Tiap soket 3-pin koil menerima 1 kabel trigger ECM (#1 C37-21, #2 C37-20, #3 C37-19, #4 C37-18)' },
-          { pin: 'GND-ENG (Pin 3)', signal: 'BLK/ORN · Ground Massa Koil (Blok Mesin)', function: 'Massa langsung ke blok/kepala silinder mesin (< 0.3 V / < 1 Ohm · Bab 1H-2)' }
+          ...global.JB420Ref.pinRows(global.JB420Ref.entry(Array.from(dtcCodes).find(c=>/^P030[1-4]$/.test(c)))?.connector)
         ],
         step_by_step_repair: [
           '1. Lepas konektor dan baut 10 mm pengikat Ignition Coil, periksa karet selongsong (boot) koil dari retakan atau jejak loncatan bunga api putih.',
-          '2. Buka keempat busi menggunakan kunci busi magnet 16 mm (atau 14 mm sesuai tipe mesin), periksa warna keramik dan ukur celah elektroda menggunakan feeler gauge (standar 0.8 - 1.1 mm).',
-          '3. Ganti koil pengapian yang lemah/bocor serta ganti busi yang elektrodanya aus, kencangkan busi baru dengan torsi 18 - 22 N·m.',
+          '2. Buka keempat busi menggunakan kunci busi magnet 16 mm (atau 14 mm sesuai tipe mesin), periksa warna keramik dan ukur celah elektroda menggunakan feeler gauge (standar 1,0–1,1 mm).',
+          '3. Ganti koil pengapian yang lemah/bocor serta ganti busi yang elektrodanya aus, kencangkan busi baru dengan torsi 25 N·m.',
           '4. Bila pengapian normal namun masih misfire, periksa bunyi kerja tiap injektor, ukur tekanan fuel rail (3.0 - 3.5 bar), dan pastikan bahan bakar tidak tercampur air.'
         ],
         relearn_reset_steps: [
@@ -827,7 +820,7 @@
             ]
           : [
               { pin: 'GND BLOK (Pin 1)', signal: 'BLK · SHIELD', function: 'Pelindung Shield Anti-Noise Elektromagnetik ke Massa Blok #3 (< 1 Ω)' },
-              { pin: 'C37-36 (Pin 2)', signal: 'PNK · CKP (-)', function: 'Sinyal Induktif Poros Engkol CKP (−) ke ECM (Tahanan Pin 2↔3: 1.68–2.52 kΩ)' },
+              { pin: 'C37-36 (Pin 2)', signal: 'PNK · CKP (-)', function: 'Sinyal Induktif Poros Engkol CKP (−) ke ECM (Tahanan Pin 2↔3: 480–660 Ω (1C-10, cocokkan varian))' },
               { pin: 'C37-51 (Pin 3)', signal: 'BLU · CKP (+)', function: 'Sinyal Induktif Poros Engkol CKP (+) ke ECM (> 0.5 V AC saat Cranking)' }
             ],
         step_by_step_repair: [
@@ -1442,9 +1435,6 @@
         manualRepairShort = `Periksa sirkuit & konektor sesuai ${primaryDtc.system}`;
       }
 
-      if (systemStats[mSys]) {
-        systemStats[mSys].push([manualScore, manualDiagLabel, manualCaseCode]);
-      }
 
       if (!filteredSystem || filteredSystem.toLowerCase() === mSys.toLowerCase() || reqCodes.length > 0) {
         scoredItems.push({
@@ -1563,7 +1553,7 @@
       directAdvice.review_required = matchedCatOffline.review_required ? String(matchedCatOffline.review_required) : (directAdvice.review_required || null);
       directAdvice.primary_dtc_code = String(matchedCatOffline.code || '').toUpperCase();
       directAdvice.verification_status = String(matchedCatOffline.verification_status || 'UNVERIFIED');
-      directAdvice.is_pinout_verified = true;
+      directAdvice.is_pinout_verified = false;
       directAdvice.active_pack_id = 'suzuki_jb420_builtin';
     }
     if (!directAdvice.customer_summary) {
@@ -1577,7 +1567,7 @@
       const codeKey = String(entry.code || '').toUpperCase();
       if (!codeKey) continue;
       const singleAdv = buildAdviceFromManualDtcEntries([entry], wiringRows, sensorRows, dtcCatalogMap);
-      singleAdv.is_pinout_verified = true;
+      singleAdv.is_pinout_verified = false;
       singleAdv.active_pack_id = 'suzuki_jb420_builtin';
       singleAdv.primary_dtc_code = codeKey;
       if (!singleAdv.customer_summary) {
@@ -1590,7 +1580,7 @@
       perDtcAdvices[activeDtcCodes[0]] = { ...perDtcAdvices[activeDtcCodes[0]], ...directAdvice, primary_dtc_code: activeDtcCodes[0] };
     }
 
-    return {
+    return global.JB420Ref.apply({
       out_of_scope: false,
       out_of_scope_warnings: scopeCheck.outOfScope,
       no_start_flow: isNoStart,
@@ -1603,10 +1593,11 @@
       top_score_percent: topMatch ? topMatch.total_score : 0.0,
       top_category_label: topMatch ? topMatch.category_label : (isNoStart ? 'Panduan Alur Cek' : 'Kurang mirip'),
       system_filter_applied: filteredSystem,
-      ranked_matches: scoredItems.slice(0, 20),
+      ranked_matches: scoredItems.filter(m => !String(m.case_code).startsWith('MANUAL-'))
+        .slice(0, 20).map((m, i) => ({...m, rank:i+1})),
       system_summaries: summaries,
       direct_manual_advice: directAdvice
-    };
+    });
   }
 
   global.AgosDiagnosticEngine = {

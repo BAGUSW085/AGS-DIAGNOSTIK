@@ -7,7 +7,7 @@
  * - Tidak pernah menyentuh localStorage / IndexedDB (data kasus & PDF mekanik tetap aman saat update).
  */
 
-const CACHE_NAME = 'agos-pwa-v4.0.0-m1.1';
+const CACHE_NAME = 'agos-pwa-v4.0.0-m1.2';
 
 const CORE_ASSETS = [
   '/',
@@ -26,6 +26,7 @@ const CORE_ASSETS = [
   '/data/scope.json',
   '/js/embedded-data.js',
   '/js/scope.js',
+  '/js/jb420-reference.js',
   '/js/data-store.js',
   '/js/engine.js',
   '/js/manual-search.js',
@@ -94,7 +95,14 @@ const WARM_ASSETS = [
   '/img/jb420_wiring/v2_base_symbols_9a3.webp'
 ];
 
-async function warmOfflineAssets() {
+// Hindari pengunduhan ganda saat aktivasi dan permintaan dari beberapa tab.
+let warming;
+function warmOfflineAssets() {
+  if (!warming) warming = prepareAssets().finally(() => { warming = null; });
+  return warming;
+}
+
+async function prepareAssets() {
   const cache = await caches.open(CACHE_NAME);
   const batchSize = 6;
   let cachedCount = 0;
@@ -121,13 +129,15 @@ async function warmOfflineAssets() {
     );
   }
 
+  const coreHits = await Promise.all(CORE_ASSETS.map(url=>cache.match(url)));
+  cachedCount += coreHits.filter(response=>response?.ok).length;
   const allClients = await self.clients.matchAll({ includeUncontrolled: true });
   allClients.forEach((client) => {
     client.postMessage({
       type: 'AGOS_CACHE_REPORT',
       cacheName: CACHE_NAME,
       cachedCount,
-      totalAssets: WARM_ASSETS.length
+      totalAssets: WARM_ASSETS.length + CORE_ASSETS.length
     });
   });
 }
@@ -150,7 +160,7 @@ self.addEventListener('activate', (event) => {
           .map((k) => caches.delete(k))
       );
       await self.clients.claim();
-      warmOfflineAssets().catch(() => {});
+      await warmOfflineAssets().catch(() => {});
     })()
   );
 });
@@ -160,7 +170,7 @@ self.addEventListener('message', (event) => {
   if (msg.type === 'SKIP_WAITING') {
     self.skipWaiting();
   } else if (msg.type === 'WARM_OFFLINE_CACHE') {
-    warmOfflineAssets().catch(() => {});
+    event.waitUntil(warmOfflineAssets().catch(() => {}));
   }
 });
 
