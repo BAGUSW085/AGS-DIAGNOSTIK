@@ -47,7 +47,7 @@ def main():
         cli.error(f"Port {args.port} tidak tersedia ({err}). Tutup pratinjau lama atau pilih --port 8766.")
     with server:
         url = f"http://127.0.0.1:{server.server_port}/"
-        print(f"AGOS JB420 v4.0.0-m1.3.1\nBuka {url}", flush=True)
+        print(f"AGOS JB420 v4.0.0-m1.4\nBuka {url}", flush=True)
         print("Untuk uji offline, tunggu status Siap Offline. Tekan Ctrl+C untuk berhenti.", flush=True)
         if not args.no_browser:
             threading.Timer(0.5, webbrowser.open, args=[url]).start()

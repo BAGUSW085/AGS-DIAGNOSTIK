@@ -26,13 +26,13 @@ def main():
     if not __debug__:
         raise RuntimeError("Jalankan tanpa opsi -O")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("old_web", type=Path, help="Folder web/ dari paket M1.2 hingga M1.3")
+    parser.add_argument("old_web", type=Path, help="Folder web/ dari paket M1.2 hingga M1.3.1")
     parser.add_argument("--tab-pertama", action="store_true", help="Uji tab saat instalasi pertama versi lama")
     args = parser.parse_args()
     old_web = args.old_web.resolve()
     old = json.loads((old_web/"version.json").read_text(encoding="utf-8"))
     new = json.loads((WEB/"version.json").read_text(encoding="utf-8"))
-    assert old["version"] in {"4.0.0-m1.2","4.0.0-m1.2.1","4.0.0-m1.2.2","4.0.0-m1.3"} and new["cache_name"] != old["cache_name"]
+    assert old["version"] in {"4.0.0-m1.2","4.0.0-m1.2.1","4.0.0-m1.2.2","4.0.0-m1.3","4.0.0-m1.3.1"} and new["cache_name"] != old["cache_name"]
 
     class Upgrading(SimpleHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -83,6 +83,15 @@ def main():
                 return AgosDataStore.getMechanicCases();
             }''')
             assert len(before)==1
+            legacy=None
+            if old['version'].startswith('4.0.0-m1.3'):
+                legacy=p.evaluate('''() => {
+                    const v={brand:'Suzuki',model:'Grand Vitara JB420',engine_code:'J20A',year:2009};
+                    const s=JB420Scan.create('ECM P0123 Current; ECM P0223 Current',v,{vehicleId:'UNIT-QA'});
+                    s.evidence['JB420-TP-HIGH-0']='Didukung temuan';
+                    JB420Scan.restore([s]);
+                    return s;
+                }''')
             Upgrading.root = WEB
             p.evaluate("AgosUpdater.checkNow()")
             # Uji klik segera pada tab pertama atau tunggu unduhan di tab yang dibuka kembali.
@@ -113,6 +122,10 @@ def main():
             assert p.evaluate("AgosUpdater.version") == new["version"]
             assert p.evaluate("AgosDataStore.getMechanicCases()") == before
             assert p.evaluate("AgosDataStore.isPracticeVisible()")
+            if legacy:
+                assert p.evaluate("JB420Scan.records()")==[legacy]
+                assert p.evaluate("JB420Scan.progress(JB420Scan.records()[0],JB420Scan.manual.rules[1]).pending")==1
+                print("LULUS · scan lama utuh dan penilaian tanpa bukti spesifik masih perlu tinjauan")
             p.click("#info-cbr-diagnosis")
             p.wait_for_function("()=>document.querySelector('#cbr-local-summary').innerText.includes('1 kasus mekanik · 0 terverifikasi')")
             p.keyboard.press('Escape')

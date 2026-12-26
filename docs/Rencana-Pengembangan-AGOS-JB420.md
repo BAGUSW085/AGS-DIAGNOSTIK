@@ -1,18 +1,17 @@
 # Rencana pengembangan AGOS Smart Diagnostik JB420
 
-**26 Desember 2026 · Suzuki Grand Vitara JB420 J20A · Paket lokal v4.0.0-m1.3.1**
+**26 Desember 2026 · Suzuki Grand Vitara JB420 J20A · Paket lokal v4.0.0-m1.4**
 
 ## Status proyek
 
-Pratinjau M1.3 telah diperiksa pada enam skenario. Pengujian menemukan perbedaan antara prioritas dan tab awal serta saran generik untuk kode sensor. M1.3.1 tersedia sebagai [paket koreksi lokal](KOREKSI-M1.3.1.md). Rincian desain awal tersimpan di [Uji M1.3](UJI-M1.3.md). Gunakan [petunjuk paket](../MULAI-DI-SINI.md) untuk menguji integrasi di Antigravity. Pengujian pada kendaraan dan penilaian mekanik masih menunggu.
+Di Vercel M1.3.1, prioritas dan tab berhasil mengikuti perubahan kronologi yang memiliki sumber. Pasangan sensor throttle menunjukkan panduan per kanal. [Paket uji lokal M1.4](UJI-M1.4.md) menambah pemisahan kode, sorotan jalur, catatan per dugaan dan perbandingan pola saat scan ulang. Baca [petunjuk paket](../MULAI-DI-SINI.md) sebelum mencoba di Antigravity. Pengujian pada kendaraan dan penilaian mekanik masih menunggu.
 
-**Keputusan produk** — Opsi C dipertahankan. Mekanik akan mendapat panduan langkah demi langkah dan bisa bertanya kepada AI dalam kasus yang sama. M1.3 menjalankan aturan lokal tanpa koneksi ke layanan AI.
+**Keputusan produk** — Opsi C dipertahankan. Mekanik akan mendapat panduan langkah demi langkah dan bisa bertanya kepada AI dalam kasus yang sama. M1.4 menjalankan aturan lokal tanpa koneksi ke layanan AI.
 
-## Sebelum melanjutkan ke M1.4
+## Uji lapangan yang masih diperlukan
 
 - Uji tab P0102 pada urutan masukan P0302, P0171, P0102. Uji P0123 dan P0223 dengan Current lalu History. Pastikan petunjuk B.1, B.2 dan SOP sesuai kode yang sedang dibuka.
 - Periksa kesesuaian panduan pada kode di luar 16 kode koreksi sebelum memakainya untuk panduan bengkel.
-
 - Minta mekanik menguji satu pasangan Current, lalu mengganti salah satunya menjadi History dan menjelaskan perubahan saran dengan kata-kata sendiri.
 - Cocokkan format contoh yang sudah disamarkan dengan keluaran ThinkDiag 2 dan Diagzone Pro untuk kendaraan dan modul yang sama. Jangan menganggap format tempel uji universal.
 - Tinjau empat aturan kandidat bersama teknisi ahli, termasuk edisi manual, varian, titik asal dan tujuan, kondisi ukur serta konflik standar TPS. Catat aturan yang perlu ditahan.
@@ -23,8 +22,8 @@ Pratinjau M1.3 telah diperiksa pada enam skenario. Pengujian menemukan perbedaan
 
 | Tahap | Hasil untuk mekanik | Cara menilai hasil |
 |---|---|---|
-| M1.3.1 · Koreksi Multi-DTC dalam uji lokal | Status per kode, dugaan bersama atau terpisah, prioritas beralasan, perbandingan scan awal dan ulang. | Ubah satu status dari Current ke History dan periksa perubahan saran. Balik urutan input tanpa mengubah bukti. |
-| M1.4 · Jalur kelistrikan | Fungsi kabel, titik asal dan tujuan, gambar soket, jalur yang disorot, kondisi ukur dan halaman manual. | Mekanik dapat membedakan dua kabel berwarna sama dan menemukan kedua terminal tanpa menebak. |
+| M1.3.1 · Pratinjau Vercel | Status per kode, dugaan bersama atau terpisah, prioritas beralasan, perbandingan scan awal dan ulang. | Ubah satu status dari Current ke History dan periksa perubahan saran. Balik urutan input tanpa mengubah bukti. |
+| M1.4 · Uji lokal jalur kelistrikan | Indeks pin, penelusuran empat pola di dua diagram OEM, catatan bukti tiap dugaan dan perbandingan pola. | Mekanik dapat membedakan dua kabel berwarna sama dan menemukan kedua terminal tanpa menebak. |
 | M1.5 · Interpretasi hasil | Mekanik mengisi hasil ukur, satuan dan kondisi uji. AGOS menunjukkan dugaan yang didukung, melemah atau masih perlu bukti. | Hasil pengukuran yang belum lengkap atau standar yang bertentangan tidak menghasilkan vonis komponen rusak. |
 | M1.6 · AI berbasis manual | AI mencari bagian manual yang relevan dengan kendaraan, mesin, modul dan DTC, lalu menyebut sumber jawabannya. | Uji pertanyaan yang memiliki sumber, salah varian dan yang tidak terjawab. Pastikan pin dan nilai teknis dapat ditelusuri. |
 | M1.7 · Opsi C | Panduan interaktif dan percakapan AI menggunakan satu catatan kasus. Kasus bengkel terverifikasi yang relevan dapat menjadi pembanding. | Berpindah dari panduan ke percakapan dan kembali tanpa mengetik ulang. Uji kehilangan jaringan dan pemisahan antarkasus. |
@@ -36,7 +35,7 @@ Pratinjau M1.3 telah diperiksa pada enam skenario. Pengujian menemukan perbedaan
 - Pertahankan History untuk dicocokkan dengan keluhan dan gangguan yang kadang muncul. Simpan kondisi saat gangguan tercatat bila tersedia. Tidak ada reset otomatis. Bedakan “belum muncul kembali” dari “modul belum dipindai”.
 - Pisahkan peringatan risiko dari urutan diagnosis. Gunakan prosedur OEM untuk modul terkait. Bila urutan deteksi tidak diketahui, jangan menebaknya dari urutan input.
 - Gunakan empat pola dalam draf Multi-DTC sebagai contoh uji sampai sumber dan varian ditinjau. Beri tempat untuk beberapa penyebab sekaligus dan kode yang belum terjelaskan. Kemiripan warna kabel atau skor CBR saja tidak membuktikan hubungan.
-- Sejak M1.3, setiap dugaan jalur perlu menjelaskan fungsi, komponen asal dan tujuan sejauh sudah terverifikasi. Bila pemetaan belum lengkap, tampilkan bagian yang masih perlu diperiksa di manual. M1.4 melengkapi visualisasi dan audit seluruh jalur.
+- Sejak M1.3, setiap dugaan jalur perlu menjelaskan fungsi, komponen asal dan tujuan sejauh sudah terverifikasi. Bila pemetaan belum lengkap, tampilkan bagian yang masih perlu diperiksa di manual. M1.4 mencakup dua halaman diagram dan empat pola kandidat. Jalur lainnya perlu audit tersendiri.
 
 ## Contoh untuk audit sebelum memakai batas ukur
 

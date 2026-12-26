@@ -76,3 +76,73 @@
 #sc-context span { flex:1 1 250px; }
 #sc-context button { font-size:13px; color:var(--agos-accent-text); }
 #sc-sop-note, #sc-context, #diag-sec-sop { scroll-margin-top:80px; }
+
+/* Jalur bersama dan temuan per dugaan. */
+.sc-overview { padding:3px 0; }
+.sc-overview>p { color:var(--agos-text-sec); font-size:13px; }
+.sc-separate, .sc-assessment, .sc-proof, .sc-changes {
+  padding:10px 12px; border:1px solid var(--agos-border); border-radius:9px;
+  background:var(--agos-surface); margin-top:8px;
+}
+.sc-separate>b, .sc-assessment b, .sc-socket b, .sc-sheet .sc-target { color:var(--agos-accent-text); }
+.sc-group { border:1px solid var(--agos-border-strong); }
+.sc-group>summary { font-size:15px; }
+.sc-group[open]>summary { border-bottom:1px solid var(--agos-border); }
+.sc-assessment { display:grid; gap:3px; font-size:13px; margin-top:2px; }
+.sc-refs>div { margin:0.5em 0; }
+.sc-refs>summary { color:var(--agos-accent-text); }
+.sc-hypotheses { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); gap:10px; margin:10px 0; }
+.sc-hypotheses .sc-find { margin:0; display:flex; flex-direction:column; border:1px solid var(--agos-border); padding:13px; }
+.sc-hypotheses .sc-find>strong { font-size:15px; }
+.sc-hypotheses label { max-width:none; }
+.sc-hypotheses textarea { resize:vertical; min-height:66px; }
+.sc-path { margin:9px 0 0; flex:1; }
+.sc-path>b { display:block; color:var(--agos-text-sec); font-size:13px; }
+.sc-terminals { margin:5px 0; font:700 14px/1.6 ui-monospace,monospace; }
+.sc-socket {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  background:var(--agos-surface); padding:10px 12px; border:1px solid var(--agos-border);
+  gap:9px; margin:6px 0; border-radius:8px;
+}
+.sc-socket>div:first-child { flex:1 1 174px; }
+.sc-pins { display:grid; grid-template-columns:repeat(var(--cols),minmax(0,1fr)); gap:3px;
+  background:var(--agos-inset); border:1px solid var(--agos-border-strong); padding:5px;
+  border-radius:7px; width:min(100%, calc(12px + 31px * var(--cols))); }
+.sc-pins>* { display:grid; place-items:center; aspect-ratio:1; font:600 13px ui-monospace,monospace;
+  border:1px solid var(--agos-border-strong); border-radius:4px; color:var(--agos-text-sec); }
+.sc-pins>b { color:var(--agos-cta-fg); background:var(--agos-cta-bg); border:2px solid var(--agos-text); font-weight:900; }
+.scan-ui .sc-show { width:100%; color:var(--agos-accent-text); margin:9px 0 2px; }
+.sc-find [data-state="pending"],.sc-find [data-state="supported"] { color:var(--agos-accent-text); }
+#sc-journal .sc-proof,.sc-changes { margin:8px 0; }
+#sc-journal .sc-proof { white-space:pre-line; }
+.sc-sheet:not([open]) { display:none; }
+dialog.sc-sheet {
+  color:var(--agos-text); background:var(--agos-surface); padding:0; margin:auto;
+  width:min(900px,96vw); max-width:96vw; max-height:95vh; max-height:95dvh;
+  border:1px solid var(--agos-border-strong); border-radius:13px; overflow:auto; overscroll-behavior:contain;
+}
+.sc-sheet::backdrop { background:rgba(4,8,18,.76); }
+dialog.sc-portrait { width:min(96vw,605px); }
+.sc-sheet .sc-head { z-index:1; }
+.sc-sheet h2 { font-size:17px; font-weight:750; margin:0; }
+.sc-sheet .sc-target { font-size:14px; font-weight:650; }
+.sc-branches { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+.sc-branches button[aria-pressed=true] { color:var(--agos-cta-fg); background:var(--agos-cta-bg); }
+.sc-branches output { text-align:center; min-width:46px; font:600 13px ui-monospace,monospace; }
+.sc-sheet .sc-pane {
+  width:100%; margin-inline:auto; background:white;
+  max-width:calc(51vh * var(--fit)); max-width:calc(51dvh * var(--fit));
+  max-height:52vh; max-height:52dvh; overflow:auto;
+  border-radius:7px; direction:ltr; border:1px solid var(--agos-border-strong);
+}
+.sc-sheet svg { display:block; margin:auto; max-width:none; height:auto; background:white; }
+.sc-zoom button { min-width:42px; }
+@media(max-width:520px) {
+  .sc-hypotheses .sc-find { padding:10px; }
+  .sc-group { padding-inline:9px; }
+  .sc-sheet h2 { font-size:15px; }
+  .sc-sheet .sc-body { gap:9px; }
+  .sc-sheet .sc-branches { gap:5px; }
+  .sc-sheet .sc-branches button { font-size:12px; }
+  .sc-socket { padding:8px; }
+}

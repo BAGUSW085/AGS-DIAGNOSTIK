@@ -165,7 +165,7 @@
       scanId, caseId:meta.caseId || scanId, vehicleId:meta.vehicleId || null,
       vehicle:{brand,model,engine_code,year}, capturedAt:null, enteredAt:new Date().toISOString(),
       symptoms:meta.symptoms || null, milState:null, dtc:scope.extractCodes(raw).join(', '),
-      raw, observations:parse(raw), evidence:{}, notes:null, checkedModules:[],
+      raw, observations:parse(raw), evidence:{}, findingNotes:{}, notes:null, checkedModules:[],
       clearEvent:null, conditions:null, confirmedEmpty:false
     };
   }
@@ -210,6 +210,7 @@
       .filter(r=>r.codes.length);
     return {
       ok, warnings, matched, blocked, active, levels, chronology,
+      separate:active.filter(c=>!assigned.has(c)),
       first:chronology ? [chronology] : (levels[0]?.codes || []),
       unrelated:codes.filter(c=>!assigned.has(c)),
       history:unique(rows.filter(o=>o.status==='History').map(o=>o.baseCode)),
@@ -217,20 +218,103 @@
       risk:scan.milState==='flashing'
     };
   }
-  // Telusuri jalur melalui pin katalog. Kecocokan pada unit perlu diperiksa.
-  function route(rule, index) {
-    const hint=rule.paths[index];
-    const ends=new Set();
-    const sources=new Set();
-    for (const code of rule.allOf) {
-      const conn=ref.entry(code)?.connector;
+  // Hanya rujukan yang menunjuk dokumen, bagian, halaman dan terminal yang
+  // sama yang boleh menghasilkan peta. Warna saja tidak menghubungkan dua DTC.
+  function trace(rule,index) {
+    const hint=rule?.paths?.[index];
+    if (!hint || !rule.allOf?.length || rule.allOf.length!==rule.references?.length) return null;
+    const branches=new Map();
+    let ecm=null, sheet=null;
+    for (const [i,code] of rule.allOf.entries()) {
+      const d=ref.entry(code), info=ref.sensorInfo(code);
+      const [section,page,id]=String(rule.references[i]).split(' | ');
+      if (!d || d.code!==code || !info || id!==d.suzuki_doc_id ||
+          section.split(' dan ')[0]!==d.section_code || Number(page?.split('–')[0])!==d.page) return null;
+      const diagram=d.manual_page_ref?.match(/Vol 2 Bab (9A-\d+)\b/)?.[1];
+      if (!diagram || (sheet && sheet!==diagram)) return null;
+      sheet=diagram;
+      const conn=d.connector;
       const pins=ref.paths(conn).filter(p=>p.wire_color===hint.color && p.terminal===hint.terminal);
-      if (pins.length!==1 || !conn.connector_code) return null;
-      sources.add(pins[0].ecm_pin);
-      ends.add(conn.connector_code.split(' ')[0]+' pin '+pins[0].pin);
+      const socket=conn?.connector_code?.match?.(/^([A-Z]\d+)\b/)?.[1];
+      if (pins.length!==1 || !socket || !/^C\d+-\d+$/.test(pins[0].ecm_pin)) return null;
+      const pin=pins[0];
+      if (ecm && ecm!==pin.ecm_pin) return null;
+      ecm=pin.ecm_pin;
+      // Urutan nomor untuk indeks visual. Tidak menyatakan sisi pengamatan.
+      const order=conn.face_order || conn.pins.map(p=>p.pin).sort((a,b)=>a-b);
+      const b=branches.get(socket);
+      if (b && (b.pin!==pin.pin || b.layout!==conn.layout || b.order.join()!==order.join())) return null;
+      if (!b) branches.set(socket,{socket,pin:pin.pin,layout:conn.layout,order:[...order],members:[]});
+      branches.get(socket).members.push({code,...info,section:d.section_code});
     }
-    if (sources.size!==1) return null;
-    return hint.label+' · '+hint.color+' · ECM '+[...sources][0]+' ↔ '+[...ends].join(', ');
+    const ends=[...branches.values()];
+    const terminals=hint.color+' · ECM '+ecm+' ↔ '+ends.map(b=>b.socket+' pin '+b.pin).join(', ');
+    const label=hint.label+' · '+terminals;
+    return {ecm,ends,wire:hint.color,terminal:hint.terminal,role:hint.label,sheet,label,terminals};
+  }
+  const route=(rule,index)=>trace(rule,index)?.label || null;
+
+  const assessments=['Didukung temuan','Tidak didukung','Belum cukup data'];
+  const keys=rule=>rule.hypotheses.map((_,i)=>rule.id+'-'+i);
+  const evidenceKeys=new Set(manual.rules.flatMap(keys));
+  // Penilaian tanpa catatan tidak mendapat bobot. Tidak ada skor probabilitas.
+  function assess(s,rule,i) {
+    const key=keys(rule)[i], value=s.evidence?.[key];
+    const note=s.findingNotes?.[key]?.trim() || '';
+    if (!trace(rule,i)) return {state:'hold',message:'Tahan penilaian. Cocokkan data soket dan dokumen terlebih dahulu.'};
+    if (value===assessments[2]) return {state:'unknown',message:'Lengkapi bukti pada kondisi uji yang diminta manual.'};
+    if (!assessments.includes(value)) return {state:'new',message:note?
+      'Catatan tersedia. Tinjau kembali sebelum memilih penilaian.':'Belum dinilai. Simpan hasil yang dapat diperiksa kembali.'};
+    if (!note) return {state:'pending',message:'Isi bukti dan kondisi uji agar penilaian ini masuk ringkasan.'};
+    if (value===assessments[1]) return {state:'weak',message:'Temuan belum mendukung jalur ini. Tinjau cabang lain sesuai SOP.'};
+    return {state:'supported',message:'Mekanik mencatat bukti pendukung. Verifikasi sesuai SOP sebelum menentukan tindakan.'};
+  }
+  function progress(s,rule) {
+    const states=rule.hypotheses.map((_,i)=>assess(s,rule,i).state);
+    const count=state=>states.filter(x=>x===state).length;
+    const yes=count('supported'), no=count('weak'), pending=count('pending');
+    const left=states.length-yes-no;
+    const summary=[yes+' didukung',no+' tidak didukung',left+' belum tuntas'].join(' · ');
+    let next;
+    if (count('hold')) next='Ada rujukan yang perlu dicocokkan. Tahan kesimpulan.';
+    else if (pending) next='Ada penilaian tanpa bukti tertulis. Lengkapi catatannya.';
+    else if (yes>1) next='Beberapa dugaan didukung mekanik. Verifikasi masing-masing, keduanya bisa terjadi bersama.';
+    else if (yes && left) next='Periksa juga dugaan yang masih terbuka. Satu temuan belum menjelaskan semua kode.';
+    else if (yes) next='Cocokkan temuan dengan alur manual setiap kode dan hasil scan ulang.';
+    else if (!left) next='Bukti belum mendukung dugaan bersama. Lanjutkan SOP masing-masing kode.';
+    else next='Bandingkan data tiap kode sebelum menyimpulkan adanya gangguan bersama.';
+    return {yes,no,left,pending,summary,next};
+  }
+  // Pertahankan catatan asli ketika status berubah. Hanya penilaian kelompok
+  // yang terpengaruh yang harus ditinjau ulang, termasuk saat kembali Current.
+  function reconsider(s,codes) {
+    for (const rule of manual.rules) if (codes.some(c=>rule.allOf.includes(c))) {
+      for (const key of keys(rule)) delete s.evidence[key];
+    }
+  }
+  function patternChanges(before,after) {
+    compare(before,after); // periksa kendaraan, pekerjaan dan urutan waktu
+    const start=analyse(before), end=analyse(after);
+    return manual.rules.filter(r=>start.matched.includes(r)||end.matched.includes(r)).map(r=>{
+      const now=end.matched.includes(r);
+      const unknown=r.allOf.filter(c=>!end.active.includes(c)).map(code=>{
+        const entries=after.observations.filter(o=>o.baseCode===code);
+        if (entries.some(o=>!o.module)) return code+' · pastikan modul';
+        if (entries.some(o=>o.module==='ECM')) return code+' · '+end.warnings[code];
+        return code+(after.checkedModules.includes('ECM')?' · belum terlihat di ECM':' · ECM belum dipindai');
+      });
+      const label=now ? (start.matched.includes(r)?'Pola masih lengkap':'Pola baru lengkap') :
+        (!after.checkedModules.includes('ECM') && !after.observations.some(o=>o.module==='ECM')
+          ? 'Pola belum dapat dibandingkan':'Pola belum lengkap');
+      return {codes:r.allOf,label,unknown};
+    });
+  }
+  function validFindings(s) {
+    const dict=d=>d && typeof d==='object' && !Array.isArray(d);
+    if (s.findingNotes!=null && (!dict(s.findingNotes) || !Object.entries(s.findingNotes).every(
+      ([k,v])=>evidenceKeys.has(k) && typeof v==='string' && v.length<=600))) return false;
+    return s.evidence==null || (dict(s.evidence) && Object.entries(s.evidence).every(
+      ([k,v])=>evidenceKeys.has(k) && (v==null || assessments.includes(v))));
   }
   function groupModule(scan) {
     const byKey=new Map();
@@ -281,7 +365,7 @@
     const str=x=>x==null || typeof x==='string';
     return s && validId(s.scanId) && validId(s.caseId) && typeof s.vehicleId==='string' &&
       s.vehicleId.trim() && s.vehicle && typeof s.raw==='string' && Number.isFinite(Date.parse(s.enteredAt)) &&
-      str(s.capturedAt) && str(s.notes) && str(s.conditions) && Array.isArray(s.checkedModules) &&
+      validFindings(s) && str(s.capturedAt) && str(s.notes) && str(s.conditions) && Array.isArray(s.checkedModules) &&
       s.checkedModules.every(m=>modules.includes(m)) && Array.isArray(s.observations) &&
       s.observations.every(o=>o && typeof o.rawCode==='string' && o.baseCode===scope.extractCodes(o.rawCode)[0] &&
         !!o.baseCode && str(o.rawLine) && (o.module==null || modules.includes(o.module)) &&
@@ -324,5 +408,5 @@
     for (const s of ordered) global.localStorage.setItem(prefix+s.scanId,JSON.stringify(s));
     return fresh.size;
   }
-  global.JB420Scan={manual,statuses,modules,parse,create,engine,eligible,analyse,route,compare,matchesCase,records,restore};
+  global.JB420Scan={manual,statuses,modules,parse,create,engine,eligible,analyse,route,trace,assessments,assess,progress,reconsider,patternChanges,compare,matchesCase,records,restore};
 })(window);

@@ -111,6 +111,13 @@
       pins:['ELD SIG','VREF +5V','SENS GND'], specs:/ELC Sensor|ELD Sensor/i, stream:/^BATTERY CURRENT/i,
       lead:'Ikuti pemeriksaan suplai dan massa sensor sebelum menilai keluarannya. Catat beban listrik dan keadaan mesin saat membandingkan data pendukung.'}
   };
+  // Keterangan cabang hanya berasal dari panduan dengan dokumen yang cocok.
+  function sensorInfo(code) {
+    const d=entry(code), key=procedures[code];
+    if (!d || !key || key[1]!==d.section_code || key[2]!==d.suzuki_doc_id) return null;
+    const {name,data,lead}=sensors[key[0]];
+    return {name,data,lead};
+  }
   function circuitGuide(d, fromSymptom) {
     const key=procedures[d.code];
     if (!key) return null;
@@ -256,5 +263,5 @@
       manualSourceVerified:false, needsPhysicalConfirm:true, isCoilCircuit:isCoil,
       coilArchKey:isCoil?'suzuki_jb420_builtin':null,coilCyl:cyl,wires,steps};
   }
-  global.JB420Ref={entry,label,summary,hasCircuitGuide:code=>Object.prototype.hasOwnProperty.call(procedures,code),atlasCodes,atlasTarget,valid,paths,pinRows,reference,advise,apply,requiresReference:key=>groups.has(key)};
+  global.JB420Ref={entry,sensorInfo,label,summary,hasCircuitGuide:code=>Object.prototype.hasOwnProperty.call(procedures,code),atlasCodes,atlasTarget,valid,paths,pinRows,reference,advise,apply,requiresReference:key=>groups.has(key)};
 })(window);

@@ -106,31 +106,100 @@
     if (!available.includes(code) || !global.JB420Ref.entry(code)) return '';
     return `<div class="sc-tools"><strong>${esc(code)}</strong>${button('sop/'+code,'SOP')}${button('standar/'+code,'Live Data')}${button('wiring/'+code,'Wiring')}${button('catat/'+code,'Catat hasil')}</div>`;
   }
-  const findingOptions=['Didukung temuan','Tidak didukung','Belum cukup data'];
+  function pathPanel(rule,i,path) {
+    if (!path) return '<p class="sc-amber">Rujukan atau pemetaan belum lengkap. Cocokkan dokumen dan diagram untuk varian ini. Sorotan ditahan.</p>';
+    const positions=path.ends.map(b=>{
+      const cols=Number(b.layout.split('x')[1]);
+      const pins=b.order.map(n=>n===b.pin?'<b aria-current="true">'+n+'</b>':'<span>'+n+'</span>').join('');
+      return `<div class="sc-socket">
+        <div><b>${esc(b.socket)} · pin ${b.pin}</b>
+          ${b.members.map(m=>`<small>${esc(m.code)} · ${esc(m.name)} · ${esc(m.section)}</small>`).join('')}</div>
+        <div class="sc-pins" role="img" aria-label="Soket ${esc(b.socket)}, ${b.order.length} posisi, pin ${b.pin} disorot"
+          style="--cols:${cols}">${pins}</div>
+        </div>`;
+    }).join('');
+    return `<div class="sc-path">
+        <b>${esc(path.role)}</b>
+        <div class="sc-terminals">${esc(path.terminals)}</div>
+        ${positions}
+        <small>Indeks nomor pin. Pastikan sisi soket di manual.</small>
+        ${global.JB420Paths.mapFor(path)?button('trace/'+rule.id+'/'+i,'Lihat jalur '+esc(path.wire)+' · '+esc(path.sheet),'sc-show'):
+          '<small class="sc-amber">Sorotan ditahan. Periksa diagram asli.</small>'}
+      </div>`;
+  }
+  function groupStatus(rule) {
+    const p=S.progress(scan,rule);
+    return `<b>${esc(p.summary)}</b><span>${esc(p.next)}</span>`;
+  }
   function pattern(rule,opened,first) {
     const name=codeLine(rule.allOf);
     const items=rule.hypotheses.map((hypothesis,i)=>{
       const key=rule.id+'-'+i;
-      const status=scan.evidence[key];
-      const route=S.route(rule,i);
+      const path=S.trace(rule,i);
+      const result=S.assess(scan,rule,i);
       return `<div class="sc-find">
         <strong>${i+1}. ${esc(hypothesis)}</strong>
-        <div>${esc(route || 'Jalur belum lengkap. Perlu verifikasi manual.')}</div>
-        <label>Penilaian mekanik<select data-finding="${key}">${options(findingOptions,status,'Belum diperiksa')}</select></label>
-        ${status==='Tidak didukung'?'<small>Tinjau cabang lain. Belum ada penyebab yang terbukti.</small>':''}
+        ${pathPanel(rule,i,path)}
+        <label>Penilaian mekanik<select data-finding="${key}" ${path?'':'disabled'}>
+          ${options(S.assessments,scan.evidence[key],'Belum diperiksa')}</select></label>
+        <label>Bukti dan kondisi uji
+          <textarea data-evidence="${key}" rows="2" maxlength="600" aria-describedby="note-${key}"
+            placeholder="Lokasi, kondisi, hasil dan satuan bila diukur">${esc(scan.findingNotes[key])}</textarea></label>
+        <small id="note-${key}" data-state="${result.state}">${esc(result.message)}</small>
       </div>`;
     }).join('');
+    const members=rule.allOf.map(c=>({code:c,info:global.JB420Ref.sensorInfo(c)}));
+    const refs=members.map(({code,info},i)=>`<div><b>${esc(code)} · ${esc(info?.data || 'Cek dokumen')}</b>
+      <small>${esc(info?.lead)}</small><small>${esc(rule.references[i])}</small></div>`).join('');
     return `<details class="sc-group" id="${rule.id}" ${opened?'open':''}>
       <summary>${name} · ${rule.hypotheses.length} dugaan untuk diperiksa</summary>
       <p class="sc-amber">Pola uji · perlu verifikasi manual dan varian. Kemunculan bersama belum membuktikan satu penyebab.</p>
-      ${items}
-      ${rule.canCoexist?'<b>Kedua gangguan dapat terjadi bersamaan.</b>':''}
-      <p>${esc(rule.guide)}</p>
-      <small>Jika hasil menyimpang, ikuti cabang SOP yang sesuai. Jika sesuai, periksa kemungkinan lain. Tanpa pengukuran, tahan kesimpulan. Cocokkan sisi konektor dan kondisi uji sebelum mengukur.</small>
-      <small>Manual JB420 · bab, halaman PDF, ID dokumen</small>
-      ${rule.references.map(r=>`<small>${esc(r)}</small>`).join('')}
+      <p>${esc(rule.guide)} ${rule.canCoexist?'<b>Kedua gangguan dapat terjadi bersamaan.</b>':''}</p>
+      <details class="sc-notes sc-refs" id="ref-${rule.id}">
+        <summary>Parameter scanner dan rujukan per kode</summary>
+        <small>Manual JB420 · bab, halaman PDF, ID dokumen</small>${refs}
+      </details>
+      <div class="sc-assessment" id="result-${rule.id}">${groupStatus(rule)}</div>
+      <div class="sc-hypotheses">${items}</div>
+      <small>Gunakan alur manual setiap kode. Penilaian di sini tidak mengubah urutan pemeriksaan atau memilih komponen pengganti.</small>
       ${rule.allOf.filter(c=>!first.includes(c)).map(links).join('')}
     </details>`;
+  }
+  function updateFinding(t) {
+    const key=t.dataset.finding || t.dataset.evidence;
+    const rule=planNow.matched.find(r=>r.hypotheses.some((_,i)=>r.id+'-'+i===key));
+    if (!rule) return;
+    const index=rule.hypotheses.findIndex((_,i)=>rule.id+'-'+i===key);
+    if (t.dataset.finding) scan.evidence[key]=t.value || null;
+    else scan.findingNotes[key]=t.value;
+    const current=S.assess(scan,rule,index), note=el('note-'+key);
+    if (note.dataset.state!==current.state || note.textContent!==current.message) {
+      note.textContent=current.message;
+      note.dataset.state=current.state;
+      el('result-'+rule.id).innerHTML=groupStatus(rule);
+    }
+  }
+  // Catatan yang tidak lagi memenuhi syarat tetap dapat dibaca dalam draf.
+  function pendingNotes(s,plan) {
+    return S.manual.rules.filter(r=>!plan.matched.includes(r)).map(r=>{
+      const notes=r.hypotheses.map((h,i)=>{
+        const note=s.findingNotes?.[r.id+'-'+i];
+        return note?.trim()?`<p class="sc-proof"><b>${esc(h)}</b> · ${esc(note)}</p>`:'';
+      }).join('');
+      return notes?`<details class="sc-notes" id="hold-${r.id}"><summary>Catatan ditahan · ${codeLine(r.allOf)}</summary>
+        <small>Status atau modul berubah. Tinjau ulang bila pola lengkap kembali.</small>${notes}</details>`:'';
+    }).join('');
+  }
+  function overview(plan) {
+    if (!plan.matched.length) return '';
+    const groups=plan.matched.length;
+    const covered=plan.active.length-plan.separate.length;
+    return `<div class="sc-overview"><h3>${groups} pola bersama · ${covered} dari ${plan.active.length} kode Current ECM</h3>
+      <p>${groups>1?'Tinjau setiap kelompok secara terpisah. ':''}Buka kelompok untuk melihat fungsi kabel, jalur dan bukti tiap dugaan.</p>
+      ${plan.separate.length?`<div class="sc-separate"><b>Periksa terpisah · ${codeLine(plan.separate)}</b>
+        <small>Kode ini belum dijelaskan oleh pola di bawah. Urutan prioritas tetap berlaku.</small>
+        ${plan.separate.filter(c=>!plan.first.includes(c)).map(links).join('')}</div>`:''}
+      </div>`;
   }
   function updatePlan() {
     const a=S.analyse(scan);
@@ -186,11 +255,13 @@
       ${a.history.length&&!a.onlyHistory?`<p><b>History · ${codeLine(a.history)}</b> — cocokkan dengan keluhan, kejadian berulang dan rekaman gangguan sesekali. Simpan dan pantau jika bukti belum cukup.</p>`:''}
       ${extraWarnings.length?`<p>Modul lain · ${extraWarnings.join(', ')}. Statusnya tidak dipakai dalam urutan ECM.</p>`:''}
       ${secondary?'<p>Pending, Confirmed, Stored, Permanent dan label lain dicatat terpisah. Periksa keterangan alat.</p>':''}
-      ${plan.matched.length?'<p><b>Pola terbaca bersama</b> · buka untuk meninjau dugaan, jalur dan sumber.</p>':''}
+      ${overview(plan)}
       ${plan.matched.map(rule=>pattern(rule,open.has(rule.id),plan.first)).join('')}
       ${blocked}
+      ${pendingNotes(scan,plan)}
       ${rows.length>1 && !blocked && !plan.matched.length?'<p><b>Hubungan belum terbukti.</b> Periksa setiap kode sesuai SOP. Kesamaan warna kabel saja tidak membuktikan hubungan.</p>':''}
       ${extras.length && (rows.length>1 || !plan.first.length)?`<small>Di luar pola bersama · ${extras.join(', ')}</small>`:''}`;
+    for (const node of top.querySelectorAll('details[id]')) if (open.has(node.id)) node.open=true;
   }
   function invalidate() {
     if (!scan) return;
@@ -286,12 +357,7 @@
     if (!scan) return;
     const t=e.target;
     invalidate();
-    if (t.dataset.finding) {
-      scan.evidence[t.dataset.finding]=t.value || null;
-      updatePlan();
-      host.querySelector('[data-finding="'+t.dataset.finding+'"]')?.focus({preventScroll:true});
-      return;
-    }
+    if (t.dataset.finding || t.dataset.evidence) return updateFinding(t);
     setRow(scan,t);
     if (t.id==='sc-first' || t.dataset.field==='status' || t.dataset.field==='module') {
       el('sc-source').value='';
@@ -300,22 +366,30 @@
     scan.milState=el('sc-mil').value || null;
     scan.notes=el('sc-notes').value || null;
     if (!['note','freezeFrame'].includes(t.dataset.field) && !['sc-alias','sc-time','sc-notes'].includes(t.id)) {
-      if (t.dataset.field) scan.evidence={};
+      if (t.dataset.field) S.reconsider(scan,[scan.observations[+t.closest('[data-row]').dataset.row].baseCode]);
       updatePlan();
     }
   });
   host.addEventListener('click',e=>{
     const act=e.target.closest('button')?.dataset.scanAction;
     if (!act || !scan) return;
+    if (act.startsWith('trace/')) {
+      const [,id,index]=act.split('/');
+      const rule=planNow.matched.find(r=>r.id===id);
+      if (rule) global.JB420Paths.open(S.trace(rule,+index));
+      return;
+    }
     if (act==='fill') {
+      const filled=[];
       scan.observations.forEach((o,i)=>{
         if (!o.module && S.engine(o.baseCode)) {
+          filled.push(o.baseCode);
           o.module='ECM';
           o.corrected=true;
           el('sc-m-'+i).value='ECM';
         }
       });
-      scan.evidence={};
+      S.reconsider(scan,filled);
       el('sc-first').value='';
       invalidate();
       updatePlan();
@@ -327,6 +401,16 @@
   });
 
   function showScan(s) {
+    const plan=S.analyse(s);
+    const findings=plan.matched.map(rule=>rule.hypotheses.map((h,i)=>{
+      const key=rule.id+'-'+i, value=s.evidence?.[key], note=s.findingNotes?.[key];
+      if (!value && !note?.trim()) return '';
+      const message=S.assess(s,rule,i).message;
+      return `<p class="sc-proof"><b>${codeLine(rule.allOf)} · ${esc(h)}</b>
+        <small>${esc(S.route(rule,i) || 'Cocokkan jalur dengan manual.')}</small>
+        ${esc(value || 'Belum diperiksa')} · ${esc(note || 'Tanpa catatan')}
+        <small>${esc(message)}</small></p>`;
+    }).join('')).join('');
     const chronology=s.observations.find(o=>o.detectionOrder===1 && o.orderSource);
     return `<details class="sc-notes">
       <summary>${esc(timeText(s.capturedAt || s.enteredAt))} · ${esc(counts(s))}</summary>
@@ -336,14 +420,19 @@
       ${s.observations.map(o=>`<p><b>${esc(o.module || '?')} ${esc(o.rawCode)} · ${esc(o.status || '?')}</b>
         <small>Masukan awal · ${esc(o.rawLine)}</small>
         ${esc(o.freezeFrame)} ${esc(o.note)}</p>`).join('')}
-      ${S.manual.rules.map(r=>r.hypotheses.map((h,i)=>s.evidence?.[r.id+'-'+i]?
-        `<p>${esc(h)} · ${esc(s.evidence[r.id+'-'+i])}</p>`:'').join('')).join('')}
+      ${findings}${pendingNotes(s,plan)}
       ${s.clearEvent?.confirmed?`<small>Penghapusan dilaporkan · ${esc(s.clearEvent.module)} · ${esc(timeText(s.clearEvent.at))}</small>`:''}
     </details>`;
   }
   function comparison(before,after) {
     const items=S.compare(before,after);
-    return `<div class="sc-priority">${items.map(r=>`<p><b>${esc(r.module)} ${esc(r.code)}</b> · ${esc(r.label)}
+    const patterns=S.patternChanges(before,after);
+    return `<div class="sc-priority">
+      ${patterns.length?`<div class="sc-changes"><h3>Perubahan pola ECM</h3>
+        ${patterns.map(r=>`<p><b>${codeLine(r.codes)} · ${esc(r.label)}</b>
+        <small>${r.unknown.map(esc).join(' · ')}</small></p>`).join('')}
+        <small>Tinjau ulang setiap dugaan. Penilaian awal tidak disalin ke scan ulang.</small></div>`:''}
+      ${items.map(r=>`<p><b>${esc(r.module)} ${esc(r.code)}</b> · ${esc(r.label)}
       <small>${esc(r.from)} → ${esc(r.to)}</small></p>`).join('')}
       <small>Bandingkan kondisi uji dan persyaratan SOP. Kode yang belum terlihat belum membuktikan perbaikan.</small></div>`;
   }
