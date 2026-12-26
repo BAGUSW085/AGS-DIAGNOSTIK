@@ -118,6 +118,15 @@
     const {name,data,lead}=sensors[key[0]];
     return {name,data,lead};
   }
+  // Gunakan daftar sinyal yang sama di panduan dan pencarian manual.
+  function guidePins(code) {
+    const cfg=sensorInfo(code);
+    if (!cfg) return [];
+    const names=sensors[procedures[code][0]].pins;
+    const rows=paths(entry(code).connector);
+    const matches=names.map(name=>rows.filter(p=>p.terminal===name));
+    return matches.every(list=>list.length===1) ? matches.flat() : [];
+  }
   function circuitGuide(d, fromSymptom) {
     const key=procedures[d.code];
     if (!key) return null;
@@ -263,5 +272,5 @@
       manualSourceVerified:false, needsPhysicalConfirm:true, isCoilCircuit:isCoil,
       coilArchKey:isCoil?'suzuki_jb420_builtin':null,coilCyl:cyl,wires,steps};
   }
-  global.JB420Ref={entry,sensorInfo,label,summary,hasCircuitGuide:code=>Object.prototype.hasOwnProperty.call(procedures,code),atlasCodes,atlasTarget,valid,paths,pinRows,reference,advise,apply,requiresReference:key=>groups.has(key)};
+  global.JB420Ref={entry,sensorInfo,guidePins,label,summary,hasCircuitGuide:code=>Object.prototype.hasOwnProperty.call(procedures,code),atlasCodes,atlasTarget,valid,paths,pinRows,reference,advise,apply,requiresReference:key=>groups.has(key)};
 })(window);

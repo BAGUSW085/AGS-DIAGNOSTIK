@@ -7,7 +7,7 @@
  * - Tidak pernah menyentuh localStorage / IndexedDB (data kasus & PDF mekanik tetap aman saat update).
  */
 
-const CACHE_NAME = 'agos-pwa-v4.0.0-m1.5';
+const CACHE_NAME = 'agos-pwa-v4.0.0-m1.6';
 
 const CORE_ASSETS = [
   '/',
@@ -30,6 +30,11 @@ const CORE_ASSETS = [
   '/js/jb420-scan.js',
   '/js/jb420-paths.js',
   '/js/jb420-readings.js',
+  '/js/jb420-intent.js',
+  '/js/jb420-manual-index.js',
+  '/js/jb420-manual.js',
+  '/js/jb420-manual-ui.js',
+  '/css/manual-ask.css',
   '/js/jb420-scan-ui.js',
   '/css/scan.css',
   '/js/data-store.js',

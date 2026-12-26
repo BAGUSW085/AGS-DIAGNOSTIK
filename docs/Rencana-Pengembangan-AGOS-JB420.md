@@ -1,15 +1,17 @@
 # Rencana pengembangan AGOS Smart Diagnostik JB420
 
-**26 Desember 2026 · Suzuki Grand Vitara JB420 J20A · Paket lokal v4.0.0-m1.5**
+**27 Desember 2026 · Suzuki Grand Vitara JB420 J20A · Paket lokal v4.0.0-m1.6**
 
 ## Status proyek
 
-Pada [pratinjau Vercel M1.4](https://ags-diagnostik-git-v4-jb420-m1-4-test-bagusw085.vercel.app/), P0302 terpisah dari kelompok throttle dan cabang diagram dapat dipilih. Catatan “belum diukur” masih bisa menambah dukungan saat mekanik memilih “Didukung temuan”. [Paket uji lokal M1.5](UJI-M1.5.md) menahan penilaian tersebut dan memisahkan hasil pembacaan scanner dari bukti pemeriksaan jalur. Baca [petunjuk paket](../MULAI-DI-SINI.md) sebelum mencoba di Antigravity. Pengujian pada kendaraan dan penilaian mekanik masih menunggu.
+Pada [pratinjau Vercel M1.5](https://ags-diagnostik-git-v4-jb420-m1-5-test-bagusw085.vercel.app/) masukan “belum diukur” tidak menambah dukungan. Perubahan status dan pemeriksaan satuan berjalan sesuai skenario uji. [Paket lokal M1.6](UJI-M1.6.md) menambahkan Tanya Manual untuk menelusuri rujukan sesuai pertanyaan dan hasil scan. Baca [panduan paket](../MULAI-DI-SINI.md) untuk mencoba.
 
-**Keputusan produk** — Opsi C dipertahankan. Mekanik akan mendapat panduan langkah demi langkah dan bisa bertanya kepada AI dalam kasus yang sama. M1.5 menjalankan aturan lokal tanpa koneksi ke layanan AI.
+**Keputusan produk** — Opsi C tetap menjadi tujuan. M1.6 mengenali topik pertanyaan menggunakan model klasifikasi lokal. Jawaban disusun dari katalog dan aturan. Tahap M1.7 direncanakan menghubungkan panduan dan pertanyaan lanjutan dalam satu sesi kasus. Belum ada layanan AI eksternal.
 
 ## Uji lapangan yang masih diperlukan
 
+- Uji Tanya Manual di ponsel mekanik. Catat topik yang dimaksud, topik yang terpilih, alasan jawaban ditahan dan kemampuan mekanik menemukan sumber tanpa arahan.
+- Validasi tiap rujukan dengan ahli. Mulai dari jalur yang paling sering ditanyakan dan pisahkan hasil simulasi dari kasus bengkel.
 - Periksa tampilan dan nama 8 parameter Data Scan Tool pada ThinkDiag 2 dengan Diagzone Pro. Cocokkan satuan dan kondisi untuk setiap pilihan sebelum menambah cakupan.
 - Uji apakah mekanik dapat mengenali bahwa nilai TP pada scanner dan tegangan suplai di soket memiliki prosedur dan acuan berbeda. Catat jika penjelasan perlu disederhanakan.
 - Uji tab P0102 pada urutan masukan P0302, P0171, P0102. Uji P0123 dan P0223 dengan Current lalu History. Pastikan petunjuk B.1, B.2 dan SOP sesuai kode yang sedang dibuka.
@@ -26,8 +28,8 @@ Pada [pratinjau Vercel M1.4](https://ags-diagnostik-git-v4-jb420-m1-4-test-bagus
 |---|---|---|
 | M1.3.1 · Pratinjau Vercel | Status per kode, dugaan bersama atau terpisah, prioritas beralasan, perbandingan scan awal dan ulang. | Ubah satu status dari Current ke History dan periksa perubahan saran. Balik urutan input tanpa mengubah bukti. |
 | M1.4 · Pratinjau Vercel jalur kelistrikan | Indeks pin, penelusuran empat pola di dua diagram OEM, catatan bukti tiap dugaan dan perbandingan pola. | Mekanik dapat membedakan dua kabel berwarna sama dan menemukan kedua terminal tanpa menebak. |
-| M1.5 · Uji lokal hasil scanner | Pembacaan 8 parameter untuk 16 kode, penilaian terpisah per dugaan dan perbandingan scan ulang. | Uji kondisi berbeda, salah satuan, catatan sementara dan perubahan status. Mekanik perlu bisa membedakan nilai di luar acuan dari penyebab yang telah dibuktikan. |
-| M1.6 · AI berbasis manual | AI mencari bagian manual yang relevan dengan kendaraan, mesin, modul dan DTC, lalu menyebut sumber jawabannya. | Uji pertanyaan yang memiliki sumber, salah varian dan yang tidak terjawab. Pastikan pin dan nilai teknis dapat ditelusuri. |
+| M1.5 · Pratinjau Vercel hasil scanner | Pembacaan 8 parameter untuk 16 kode, penilaian terpisah per dugaan dan perbandingan scan ulang. | Uji kondisi berbeda, salah satuan, catatan sementara dan perubahan status. Mekanik perlu bisa membedakan nilai di luar acuan dari penyebab yang telah dibuktikan. |
+| M1.6 · Uji lokal Tanya Manual | Model pemilah topik dan jawaban bersumber dari katalog 94 DTC, 16 panduan rinci dan scan saat ini. | Periksa 7 topik, pertanyaan salah varian, sumber tidak cocok, perubahan status, privasi dan jawaban yang belum dikenali. |
 | M1.7 · Opsi C | Panduan interaktif dan percakapan AI menggunakan satu catatan kasus. Kasus bengkel terverifikasi yang relevan dapat menjadi pembanding. | Berpindah dari panduan ke percakapan dan kembali tanpa mengetik ulang. Uji kehilangan jaringan dan pemisahan antarkasus. |
 
 ## Acuan desain Multi-DTC
@@ -57,6 +59,6 @@ Rujukan proyek meliputi manual Suzuki Indonesia Vol. 1 Bab 1A-1, 1A-5, 1A-17, 1A
 ### Batas pengembangan
 
 - Simpan riwayat kasus pada perangkat masing-masing mekanik. Untuk layanan AI daring, usulkan pratinjau dan persetujuan sebelum mengirim data teknis minimum yang sudah disamarkan. Jangan mengirim seluruh riwayat atau identitas pelanggan.
-- Mulai dengan pencarian sumber manual sebelum menyusun jawaban AI (RAG). Pisahkan data menurut kendaraan dan edisi manual agar merek lain bisa ditambahkan kelak. Pemilihan penyedia dan pelatihan model belum diputuskan.
+- Mulai dengan pencarian sumber manual sebelum menyusun jawaban AI (RAG). Pisahkan data menurut kendaraan dan edisi manual agar merek lain bisa ditambahkan kelak. Pemilihan penyedia dan pelatihan model generatif belum diputuskan. Model klasifikasi M1.6 memakai contoh buatan yang tersimpan di perangkat.
 - Pertahankan aturan lokal dan data OEM sebagai acuan teknis. Jika terjadi konflik, perlihatkan rujukan dan tahan kesimpulan otomatis. Bedakan temuan, dugaan, usulan dan pekerjaan yang telah terbukti.
 - Untuk skripsi, pertahankan fokus pada kelayakan dan respons mekanik. Catat versi yang benar-benar diuji. Rencana AI dan pengembangan lanjutan tidak otomatis menjadi fitur yang dinilai.

@@ -33,6 +33,7 @@
   }
   function reflect(code) {
     selectedCode=code;
+    global.JB420ManualUI?.mount(scan,selectedCode,available,go);
     const str=contextText();
     contextBox.hidden=!str;
     contextBox.replaceChildren();
@@ -62,6 +63,7 @@
     reflect(selectedCode);
   }
   function clear() {
+    global.JB420ManualUI?.clear();
     lastRank='';
     selectedCode='';
     planNow=null;
@@ -176,6 +178,7 @@
     output.innerHTML=meterResult(result);
     card.closest('.sc-measure').querySelector('[data-count]').textContent=meterSummary(s,plan);
     if (s===scan) {
+      global.JB420ManualUI?.refresh();
       for (const rule of plan.matched.filter(r=>r.allOf.includes(code))) {
         el('signal-'+rule.id).textContent=M.group(s,plan,rule);
         rule.hypotheses.forEach((_,i)=>{

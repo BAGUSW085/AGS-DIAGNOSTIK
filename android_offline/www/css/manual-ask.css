@@ -1,0 +1,44 @@
+/* Warna dan fokus mengikuti tema AGOS yang dipilih mekanik. */
+#manual-ask { margin-block:12px; scroll-margin-top:92px; }
+#manual-ask .mq-card { background:var(--agos-surface);border:1px solid var(--agos-border-strong);border-radius:13px; }
+#mq-panel>summary { display:flex;align-items:center;gap:12px;padding:12px 14px;list-style:none; }
+#mq-panel>summary::-webkit-details-marker { display:none; }
+.mq-symbol { display:grid;place-items:center;flex:none;color:var(--agos-accent-text);background:var(--agos-inset);border-radius:10px;width:38px;height:38px;border:1px solid var(--agos-border); }
+.mq-heading { flex:1;line-height:1.35;display:grid;gap:3px; }
+.mq-heading strong { font-size:16px; }
+#mq-active { font:700 13px ui-monospace,monospace;color:var(--agos-accent-text);padding:4px 7px;background:var(--agos-inset);border-radius:6px; }
+.mq-caret { width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0;flex:none; }
+#mq-panel[open] .mq-caret { transform:rotate(225deg);margin-top:4px; }
+#mq-panel[open]>summary { border-bottom:1px solid var(--agos-border); }
+#mq-panel .mq-body { padding:13px 15px 14px;display:grid;gap:12px; }
+#mq-form { display:grid;gap:10px; }
+#mq-form .mq-grid { display:grid;grid-template-columns:minmax(170px,30%) minmax(0,1fr) auto;align-items:end;gap:10px; }
+#mq-form input,#mq-form select { margin:5px 0 0;height:44px;font-size:15px; }
+#mq-form label { color:var(--agos-text);font-size:13px; }
+#mq-form .sc-main { min-height:44px; }
+#mq-topics,.mq-actions,.mq-meta { display:flex;align-items:center;gap:7px;flex-wrap:wrap; }
+#mq-topics button { border-radius:18px;min-height:38px;padding:7px 12px; }
+#mq-topics button[aria-pressed=true],.mq-actions button { border-color:var(--agos-accent-text);color:var(--agos-accent-text); }
+#mq-answer { display:grid;gap:9px;background:var(--agos-inset);border-radius:10px;border:1px solid var(--agos-border);padding:14px;scroll-margin-top:88px; }
+#mq-answer[data-state=hold] { border-left:3px solid var(--agos-accent-text); }
+.mq-block { background:var(--agos-surface);padding:10px 12px;border-radius:8px; }
+.mq-block b { color:var(--agos-accent-text); }
+.mq-block p { margin-top:2px; }
+.mq-meta { justify-content:space-between; }
+.mq-meta small { flex:1; }
+#mq-clear { background:transparent;min-height:36px;font-size:12px; }
+.mq-refs { border-top:1px solid var(--agos-border-strong);padding-top:9px;display:grid;gap:4px;color:var(--agos-text-sec);font-size:13px; }
+.mq-refs b { color:var(--agos-text); }
+.mq-caution { font-size:12px; }
+#sc-plan,#sc-plan .sc-meter,#sc-plan .sc-group { scroll-margin-top:92px; }
+@media(max-width:780px){
+  #mq-form .mq-grid { grid-template-columns:1fr;gap:8px; }
+  #mq-form input,#mq-form select { font-size:16px; }
+  #mq-panel .mq-body,#mq-panel>summary { padding:12px;gap:9px; }
+  #mq-answer { padding:10px; }
+  #mq-topics { gap:6px; }
+  #mq-topics button { min-height:42px;padding:6px 10px; }
+  .mq-meta { align-items:start; }
+}
+@media(max-width:400px){.mq-symbol { width:30px;height:32px; }.mq-heading strong { font-size:15px; }}
+@media print { #manual-ask { display:none !important; } }

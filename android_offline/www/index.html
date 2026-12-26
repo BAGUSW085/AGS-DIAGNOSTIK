@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="css/fontawesome.min.css">
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/scan.css">
+  <link rel="stylesheet" href="css/manual-ask.css">
   <link rel="stylesheet" href="css/pustaka.css">
   <script>
     (function () {
@@ -105,7 +106,7 @@
       <div class="agos-v3-rail-footer">
         <div class="agos-v3-status-box" role="status" aria-live="polite">
           <div class="font-bold" style="color:var(--agos-text);" id="server-status-text">Memeriksa penyimpanan lokal…</div>
-          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);">v4.0.0-m1.5 · JB420 Engine</div>
+          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);">v4.0.0-m1.6 · JB420 Engine</div>
         </div>
       </div>
     </nav>
@@ -444,6 +445,28 @@
       <!-- HASIL DIAGNOSA (RESULT CONTAINER - INDUSTRIAL BENCH & MANUAL OEM) -->
       <div id="result-container" class="space-y-4 hidden">
 
+        <div id="manual-ask" class="scan-ui" hidden>
+          <details id="mq-panel" class="mq-card">
+            <summary>
+              <span class="mq-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5a10 10 0 0 1 9 1 10 10 0 0 1 9-1v6m-9-5v13a10 10 0 0 0-9-1V5"/><circle cx="17.5" cy="16" r="3.6"/><path d="m20 19 2.4 2.4M6 9l3 .4M6 12l3 .4"/></svg></span>
+              <span class="mq-heading"><strong>Tanya Manual</strong><small>AI lokal · <span id="mq-summary"></span></small></span>
+              <span id="mq-active"></span><span class="mq-caret" aria-hidden="true"></span>
+            </summary>
+            <div class="mq-body">
+              <form id="mq-form" autocomplete="off">
+                <div class="mq-grid">
+                  <label>Kode pilihan<select id="mq-code"></select></label>
+                  <label>Pertanyaan mekanik<input type="text" id="mq-question" maxlength="240" enterkeyhint="search" aria-describedby="mq-hint" spellcheck="false" placeholder="Misal, kabel WHT ke mana?" required></label>
+                  <button type="submit" class="sc-main">Cari jawaban</button>
+                </div>
+                <small id="mq-hint">Ketik satu pertanyaan atau pilih topik. Hubungan dan prioritas memakai satu scan. Sebutkan kode untuk memperjelas pertanyaan.</small>
+                <div id="mq-topics" role="group" aria-label="Pertanyaan cepat"></div>
+              </form>
+              <div id="mq-answer" tabindex="-1" role="region" aria-label="Jawaban manual" aria-live="polite" hidden></div>
+              <div class="mq-meta"><small>Model lokal mengenali topik. Jawaban bersumber dari katalog dan scan ini. Pertanyaan tidak disimpan.</small><button type="button" id="mq-clear">Bersihkan</button></div>
+            </div>
+          </details>
+        </div>
         <div id="scan-diagnostics" class="scan-ui" hidden></div>
         <!-- ALUR PEMERIKSAAN MESIN TIDAK MAU HIDUP (IMMOBILIZER -> ECM -> POMPA -> CKP/CMP -> KOIL) -->
         <div id="no-start-flow-card" class="hidden bg-[#111827] border-2 border-amber-500/60 rounded-lg p-4 space-y-3"></div>
@@ -1909,7 +1932,7 @@
   <footer class="border-t border-slate-700 bg-[#111827] text-slate-400 text-xs py-3 px-4 mb-16 lg:mb-0">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
       <div>
-        <strong class="text-slate-100">AGOS Smart Diagnostik v4.0.0-m1.5</strong> · Instrumen 3 Pilar: Diagnosa Cepat, Kasus Mirip (CBR), dan Wiring Asli OEM (50 Foto HD)
+        <strong class="text-slate-100">AGOS Smart Diagnostik v4.0.0-m1.6</strong> · Instrumen 3 Pilar: Diagnosa Cepat, Kasus Mirip (CBR), dan Wiring Asli OEM (50 Foto HD)
       </div>
       <div class="flex items-center gap-3">
         <button type="button" onclick="switchTab('manuals')" class="text-amber-300 hover:text-amber-200 font-semibold py-1">Wiring &amp; DTC OEM</button>
@@ -2133,7 +2156,7 @@
       <div class="flex items-center justify-between gap-2 pb-2.5" style="border-bottom:1px solid var(--agos-border);">
         <div>
           <h2 id="settings-modal-title" class="text-base font-extrabold m-0" style="color:var(--agos-text);">Pengaturan AGOS</h2>
-          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);" id="settings-status-text">v4.0.0-m1.5 · JB420 Engine · Memeriksa penyimpanan…</div>
+          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);" id="settings-status-text">v4.0.0-m1.6 · JB420 Engine · Memeriksa penyimpanan…</div>
         </div>
         <button type="button" onclick="closeSettingsModal()" class="agos-v3-opt-btn" aria-label="Tutup Pengaturan">Tutup</button>
       </div>
@@ -2170,7 +2193,7 @@
       <div class="p-3 rounded space-y-2" style="background:var(--agos-inset);border:1px solid var(--agos-border);">
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-bold" style="color:var(--agos-text);">Pembaruan Web &amp; APK</span>
-          <span class="font-mono text-xs font-bold" style="color:var(--agos-accent-text);">v4.0.0-m1.5</span>
+          <span class="font-mono text-xs font-bold" style="color:var(--agos-accent-text);">v4.0.0-m1.6</span>
         </div>
         <p class="text-xs m-0 leading-relaxed" style="color:var(--agos-muted);">
           Pembaruan ditarik otomatis dari web online lalu disimpan untuk kerja offline. Data kasus lokal bengkel tidak ikut terhapus.
@@ -2547,6 +2570,10 @@
   <script src="js/jb420-scan.js"></script>
   <script src="js/jb420-paths.js"></script>
   <script src="js/jb420-readings.js"></script>
+  <script src="js/jb420-intent.js"></script>
+  <script src="js/jb420-manual-index.js"></script>
+  <script src="js/jb420-manual.js"></script>
+  <script src="js/jb420-manual-ui.js"></script>
   <script src="js/jb420-scan-ui.js"></script>
   <script src="js/jb420-wiring-atlas.js"></script>
   <script src="js/jb420-cockpit-ui.js"></script>
