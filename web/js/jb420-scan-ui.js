@@ -106,6 +106,108 @@
     if (!available.includes(code) || !global.JB420Ref.entry(code)) return '';
     return `<div class="sc-tools"><strong>${esc(code)}</strong>${button('sop/'+code,'SOP')}${button('standar/'+code,'Live Data')}${button('wiring/'+code,'Wiring')}${button('catat/'+code,'Catat hasil')}</div>`;
   }
+  const M=global.JB420Readings;
+  function meterSummary(s,plan) {
+    const a=M.overview(s,plan);
+    return a.done+' / '+a.total+' dinilai'+(a.outside.length?' · '+a.outside.length+' di luar acuan':'');
+  }
+  function meterResult(result) {
+    return `<b>${esc(result.title)}${result.ready?' · '+esc(result.range):''}</b><small>${esc(result.hint)}</small>`;
+  }
+  function meterCard(s,plan,code) {
+    const cfg=M.profile(code), result=M.evaluate(s,code,plan), r=s.readings[code] || M.empty();
+    const legend=`<h4><b>${code}</b> ${esc(cfg?.pid || 'Cek rujukan')}</h4>`;
+    if (!cfg || result.state==='held') return `<section class="sc-meter">${legend}<div class="sc-reading">${meterResult(result)}</div></section>`;
+    const fields=cfg.choices.map((m,i)=>`<option value="${m.id}" ${r.mode===m.id?'selected':''}>${cfg.choices.length===1?'Kondisi sesuai':i===0?'Kondisi A':'Kondisi B'}</option>`).join('');
+    const number=(label,name)=>`<label>${label}<input type="text" inputmode="decimal" data-reading="${name}" autocomplete="off" maxlength="32" value="${esc(r[name])}" placeholder="Belum diukur"></label>`;
+    return `<section class="sc-meter" data-meter="${code}" aria-label="Pembacaan ${code}">
+      ${legend}
+      <div class="sc-cases">${cfg.choices.map((m,i)=>`<div><b>${cfg.choices.length===1?'Kondisi uji':i?'B':'A'}</b> ${esc(m.label)}</div>`).join('')}</div>
+      <div class="sc-meter-grid">
+        <label>Kondisi pada alat<select data-reading="mode"><option value="">Cek kondisi</option>${fields}</select></label>
+        ${number('Nilai scanner','value')}
+        <label>Satuan<select data-reading="unit">${options(M.units,r.unit,'Pilih')}</select></label>
+      </div>
+      ${cfg.relative?number('Suhu sekitar (°C)','ambient'):''}
+      <label class="sc-check"><input type="checkbox" data-reading="ok" ${r.ok?'checked':''} ${result.ready||result.state==='review'?'':'disabled'}>Parameter, satuan dan kondisi sudah saya cocokkan.</label>
+      <div class="sc-reading" data-result="${result.state}" role="status">${meterResult(result)}</div>
+      <small>Data Scan Tool · ${cfg.choices[0].chapter} · PDF ${cfg.choices[0].page} · ${M.source}</small>
+    </section>`;
+  }
+  function meterBoard(s,plan,prefix) {
+    const codes=M.order(plan);
+    const paused=Object.keys(s.readings).filter(c=>!codes.includes(c) && s.readings[c].value.trim());
+    const note=paused.length?`<small>Nilai ditahan · ${codeLine(paused)}. Tinjau ulang bila kode kembali Current ECM.</small>`:'';
+    if (!codes.length) return note;
+    return `<details class="sc-measure" id="${prefix}-meters">
+      <summary>Hasil ukur scanner <span data-count>${meterSummary(s,plan)}</span></summary>
+      <p>Gunakan parameter scanner di bawah. Batas ini khusus data scanner. Untuk pengukuran soket, ikuti SOP di manual.</p>
+      <small>Masukkan desimal dengan koma atau titik, tanpa pemisah ribuan. Biarkan kosong jika belum diukur. Simpan scan untuk mempertahankan data.</small>
+      <div class="sc-measure-list">${codes.map(c=>meterCard(s,plan,c)).join('')}</div>
+      <small>Hasil pembanding tidak menentukan komponen rusak. Perbedaan waktu dan kondisi pemeriksaan dapat memengaruhi nilai.</small>
+    </details>${note}`;
+  }
+  function syncFinding(rule,i) {
+    const key=rule.id+'-'+i;
+    const box=host.querySelector('[data-reviewed="'+key+'"]');
+    if (!box) return;
+    const result=S.assess(scan,rule,i);
+    const note=el('note-'+key);
+    box.checked=scan.reviewed[key]===true;
+    box.disabled=!S.trace(rule,i) || !S.reviewable(scan.evidence[key],scan.findingNotes[key]);
+    note.textContent=result.message;
+    note.dataset.state=result.state;
+    el('result-'+rule.id).innerHTML=groupStatus(rule);
+  }
+  function meterInput(s,t,plan) {
+    const card=t.closest('[data-meter]');
+    const code=card.dataset.meter;
+    const key=t.dataset.reading;
+    const r=s.readings[code] || M.empty();
+    if (key==='ok') r.ok=t.checked;
+    else {r[key]=t.value; r.ok=false;}
+    s.readings[code]=r;
+    const result=M.evaluate(s,code,plan);
+    const check=card.querySelector('[data-reading=ok]');
+    check.checked=r.ok;
+    check.disabled=!result.ready && result.state!=='review';
+    const output=card.querySelector('.sc-reading');
+    output.dataset.result=result.state;
+    output.innerHTML=meterResult(result);
+    card.closest('.sc-measure').querySelector('[data-count]').textContent=meterSummary(s,plan);
+    if (s===scan) {
+      for (const rule of plan.matched.filter(r=>r.allOf.includes(code))) {
+        el('signal-'+rule.id).textContent=M.group(s,plan,rule);
+        rule.hypotheses.forEach((_,i)=>{
+          const id=rule.id+'-'+i;
+          if (s.reviewed[id]) {delete s.reviewed[id];syncFinding(rule,i);}
+        });
+      }
+    }
+  }
+  function meterLog(s,plan) {
+    const codes=Object.keys(s.readings || {});
+    if (!codes.length) return '';
+    return `<div class="sc-proof"><b>Hasil ukur scanner</b>${codes.map(code=>{
+      const r=s.readings[code], cfg=M.profile(code), result=M.evaluate(s,code,plan);
+      const mode=cfg?.choices.find(m=>m.id===r.mode);
+      const ambient=cfg?.relative?' · Sekitar '+(r.ambient || '—')+' °C':'';
+      return `<p><b>${esc(code)} · ${esc(cfg?.pid)}</b> · ${esc(r.value || '—')} ${esc(r.unit)}${esc(ambient)}
+        <small>${esc(mode?.label || 'Kondisi belum cocok')} · ${esc(result.title)} ${esc(result.range)} · ${esc(mode?.chapter)}</small></p>`;
+    }).join('')}</div>`;
+  }
+  function meterComparison(before,after) {
+    const rows=M.compare(before,after);
+    if (!rows.length) return '';
+    return `<div class="sc-changes"><h3>Perbandingan hasil scanner</h3>
+      ${rows.map(r=>`<p><b>${esc(r.code)}</b> · ${esc(r.text)}</p>`).join('')}
+      <small>Tinjau kondisi lapangan pada kedua rekaman. Perubahan nilai saja belum membuktikan perbaikan.</small></div>`;
+  }
+  function againMeters() {
+    const shown=el('again-meters')?.open;
+    el('sc-again-values').innerHTML=meterBoard(second,S.analyse(second),'again');
+    if (shown && el('again-meters')) el('again-meters').open=true;
+  }
   function pathPanel(rule,i,path) {
     if (!path) return '<p class="sc-amber">Rujukan atau pemetaan belum lengkap. Cocokkan dokumen dan diagram untuk varian ini. Sorotan ditahan.</p>';
     const positions=path.ends.map(b=>{
@@ -145,6 +247,8 @@
         <label>Bukti dan kondisi uji
           <textarea data-evidence="${key}" rows="2" maxlength="600" aria-describedby="note-${key}"
             placeholder="Lokasi, kondisi, hasil dan satuan bila diukur">${esc(scan.findingNotes[key])}</textarea></label>
+        <label class="sc-check"><input type="checkbox" data-reviewed="${key}" ${scan.reviewed[key]?'checked':''}
+          ${path && S.reviewable(scan.evidence[key],scan.findingNotes[key])?'':'disabled'}>Saya sudah memeriksa jalur ini pada kendaraan dan meninjau catatannya.</label>
         <small id="note-${key}" data-state="${result.state}">${esc(result.message)}</small>
       </div>`;
     }).join('');
@@ -159,6 +263,9 @@
         <summary>Parameter scanner dan rujukan per kode</summary>
         <small>Manual JB420 · bab, halaman PDF, ID dokumen</small>${refs}
       </details>
+      <div class="sc-signal"><b>Pembacaan scanner</b>
+        <p id="signal-${rule.id}">${esc(M.group(scan,planNow,rule))}</p>
+        ${button('readings/'+rule.id,'Buka hasil ukur')}</div>
       <div class="sc-assessment" id="result-${rule.id}">${groupStatus(rule)}</div>
       <div class="sc-hypotheses">${items}</div>
       <small>Gunakan alur manual setiap kode. Penilaian di sini tidak mengubah urutan pemeriksaan atau memilih komponen pengganti.</small>
@@ -166,18 +273,18 @@
     </details>`;
   }
   function updateFinding(t) {
-    const key=t.dataset.finding || t.dataset.evidence;
+    const key=t.dataset.finding || t.dataset.evidence || t.dataset.reviewed;
     const rule=planNow.matched.find(r=>r.hypotheses.some((_,i)=>r.id+'-'+i===key));
     if (!rule) return;
     const index=rule.hypotheses.findIndex((_,i)=>rule.id+'-'+i===key);
-    if (t.dataset.finding) scan.evidence[key]=t.value || null;
-    else scan.findingNotes[key]=t.value;
-    const current=S.assess(scan,rule,index), note=el('note-'+key);
-    if (note.dataset.state!==current.state || note.textContent!==current.message) {
-      note.textContent=current.message;
-      note.dataset.state=current.state;
-      el('result-'+rule.id).innerHTML=groupStatus(rule);
+    if (t.dataset.reviewed) {
+      scan.reviewed[key]=t.checked && S.reviewable(scan.evidence[key],scan.findingNotes[key]);
+    } else {
+      delete scan.reviewed[key];
+      if (t.dataset.finding) scan.evidence[key]=t.value || null;
+      else scan.findingNotes[key]=t.value;
     }
+    syncFinding(rule,index);
   }
   // Catatan yang tidak lagi memenuhi syarat tetap dapat dibaca dalam draf.
   function pendingNotes(s,plan) {
@@ -255,6 +362,7 @@
       ${a.history.length&&!a.onlyHistory?`<p><b>History · ${codeLine(a.history)}</b> — cocokkan dengan keluhan, kejadian berulang dan rekaman gangguan sesekali. Simpan dan pantau jika bukti belum cukup.</p>`:''}
       ${extraWarnings.length?`<p>Modul lain · ${extraWarnings.join(', ')}. Statusnya tidak dipakai dalam urutan ECM.</p>`:''}
       ${secondary?'<p>Pending, Confirmed, Stored, Permanent dan label lain dicatat terpisah. Periksa keterangan alat.</p>':''}
+      ${meterBoard(scan,plan,'sc')}
       ${overview(plan)}
       ${plan.matched.map(rule=>pattern(rule,open.has(rule.id),plan.first)).join('')}
       ${blocked}
@@ -357,7 +465,8 @@
     if (!scan) return;
     const t=e.target;
     invalidate();
-    if (t.dataset.finding || t.dataset.evidence) return updateFinding(t);
+    if (t.dataset.reading) return meterInput(scan,t,planNow);
+    if (t.dataset.finding || t.dataset.evidence || t.dataset.reviewed) return updateFinding(t);
     setRow(scan,t);
     if (t.id==='sc-first' || t.dataset.field==='status' || t.dataset.field==='module') {
       el('sc-source').value='';
@@ -373,6 +482,17 @@
   host.addEventListener('click',e=>{
     const act=e.target.closest('button')?.dataset.scanAction;
     if (!act || !scan) return;
+    if (act.startsWith('readings/')) {
+      const board=el('sc-meters');
+      if (!board) return;
+      board.open=true;
+      const r=planNow.matched.find(x=>x.id===act.split('/')[1]);
+      const card=r?.allOf.map(code=>board.querySelector('[data-meter="'+code+'"]')).find(Boolean);
+      const target=card || board;
+      (target.querySelector('select') || board.querySelector('summary')).focus({preventScroll:true});
+      target.scrollIntoView({block:'center'});
+      return;
+    }
     if (act.startsWith('trace/')) {
       const [,id,index]=act.split('/');
       const rule=planNow.matched.find(r=>r.id===id);
@@ -420,7 +540,7 @@
       ${s.observations.map(o=>`<p><b>${esc(o.module || '?')} ${esc(o.rawCode)} · ${esc(o.status || '?')}</b>
         <small>Masukan awal · ${esc(o.rawLine)}</small>
         ${esc(o.freezeFrame)} ${esc(o.note)}</p>`).join('')}
-      ${findings}${pendingNotes(s,plan)}
+      ${meterLog(s,plan)}${findings}${pendingNotes(s,plan)}
       ${s.clearEvent?.confirmed?`<small>Penghapusan dilaporkan · ${esc(s.clearEvent.module)} · ${esc(timeText(s.clearEvent.at))}</small>`:''}
     </details>`;
   }
@@ -428,6 +548,7 @@
     const items=S.compare(before,after);
     const patterns=S.patternChanges(before,after);
     return `<div class="sc-priority">
+      ${meterComparison(before,after)}
       ${patterns.length?`<div class="sc-changes"><h3>Perubahan pola ECM</h3>
         ${patterns.map(r=>`<p><b>${codeLine(r.codes)} · ${esc(r.label)}</b>
         <small>${r.unknown.map(esc).join(' · ')}</small></p>`).join('')}
@@ -469,7 +590,9 @@
       <label class="sc-check"><input id="sc-same" type="checkbox">Kendaraan dan pekerjaan sama dengan scan awal</label>
       <label>Waktu scan ulang<input id="sc-again-time" type="datetime-local" value="${localTime(new Date())}"></label>
       <label>Hasil scanner terbaru<textarea id="sc-again" rows="3" placeholder="ECM P0123 Current&#10;ECM P0223 History"></textarea></label>
+      <small>Mengubah teks hasil scanner akan mengosongkan draf pengukuran ulang. Untuk mengubah status saja, gunakan pilihan di setiap kode.</small>
       <div class="sc-grid" id="sc-again-rows"></div>
+      <div id="sc-again-values"></div>
       <label class="sc-check"><input type="checkbox" id="sc-empty">Scanner tidak menampilkan DTC</label>
       <fieldset>
         <legend>Modul yang benar-benar dipindai ulang</legend>
@@ -489,6 +612,7 @@
     const text=el('sc-again').value.trim();
     second=S.create(text,baseline.vehicle,{caseId:baseline.caseId,vehicleId:baseline.vehicleId});
     el('sc-again-rows').innerHTML=editRows(second,'again');
+    againMeters();
   }
   function showDiff() {
     if (!el('sc-same').checked) throw Error('Pastikan kendaraan dan pekerjaan yang sama.');
@@ -519,7 +643,15 @@
     if (!baseline) return;
     el('sc-diff').replaceChildren();
     if (e.target.id==='sc-again') prepareSecond();
-    else if (second) setRow(second,e.target);
+    else if (second) {
+      const t=e.target;
+      if (t.dataset.reading) return meterInput(second,t,S.analyse(second));
+      if (setRow(second,t) && ['status','module'].includes(t.dataset.field)) {
+        const code=second.observations[+t.closest('[data-row]').dataset.row].baseCode;
+        S.reconsider(second,[code]);
+        againMeters();
+      }
+    }
   });
   dialog.addEventListener('click',e=>{
     const action=e.target.closest('button')?.dataset.scanAction;

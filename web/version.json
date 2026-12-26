@@ -1,6 +1,6 @@
 {
-  "version": "4.0.0-m1.4",
+  "version": "4.0.0-m1.5",
   "build": "2026-12-26",
-  "cache_name": "agos-pwa-v4.0.0-m1.4",
-  "notes": "Empat pola Multi-DTC, sorotan jalur pada diagram OEM, bukti per dugaan dan perubahan pola saat scan ulang."
+  "cache_name": "agos-pwa-v4.0.0-m1.5",
+  "notes": "Pembacaan scanner untuk 16 kode, konfirmasi bukti per dugaan dan perbandingan dua scan pada kondisi yang sama."
 }

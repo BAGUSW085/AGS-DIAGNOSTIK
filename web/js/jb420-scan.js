@@ -165,7 +165,7 @@
       scanId, caseId:meta.caseId || scanId, vehicleId:meta.vehicleId || null,
       vehicle:{brand,model,engine_code,year}, capturedAt:null, enteredAt:new Date().toISOString(),
       symptoms:meta.symptoms || null, milState:null, dtc:scope.extractCodes(raw).join(', '),
-      raw, observations:parse(raw), evidence:{}, findingNotes:{}, notes:null, checkedModules:[],
+      raw, observations:parse(raw), evidence:{}, findingNotes:{}, reviewed:{}, readings:{}, notes:null, checkedModules:[],
       clearEvent:null, conditions:null, confirmedEmpty:false
     };
   }
@@ -258,6 +258,14 @@
   const keys=rule=>rule.hypotheses.map((_,i)=>rule.id+'-'+i);
   const evidenceKeys=new Set(manual.rules.flatMap(keys));
   // Penilaian tanpa catatan tidak mendapat bobot. Tidak ada skor probabilitas.
+  function reviewable(value,note) {
+    if (value!==assessments[0] && value!==assessments[1]) return false;
+    const clean=String(note || '').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+    if (!/[a-z]/.test(clean) || /^(n a|na|ok|oke|tes|test|nihil|kosong|unknown|belum|tidak|pending|tanpa bukti)$/.test(clean)) return false;
+    // Penanda penundaan yang eksplisit. Teks bebas tidak cukup untuk
+    // mengonfirmasi apa pun, mekanik tetap perlu memeriksa sendiri.
+    return !/\b(belum|blm|belom|blum|belumdiukur|tidak diukur|tidak diuji|tidak diperiksa|tidak ada (data|bukti|hasil)|tanpa (data|hasil|pengukuran)|not (measured|tested|checked))\b/.test(clean);
+  }
   function assess(s,rule,i) {
     const key=keys(rule)[i], value=s.evidence?.[key];
     const note=s.findingNotes?.[key]?.trim() || '';
@@ -266,6 +274,8 @@
     if (!assessments.includes(value)) return {state:'new',message:note?
       'Catatan tersedia. Tinjau kembali sebelum memilih penilaian.':'Belum dinilai. Simpan hasil yang dapat diperiksa kembali.'};
     if (!note) return {state:'pending',message:'Isi bukti dan kondisi uji agar penilaian ini masuk ringkasan.'};
+    if (!reviewable(value,note)) return {state:'pending',message:'Catatan belum menjelaskan hasil pemeriksaan. Gunakan Belum cukup data atau lengkapi hasil yang diamati.'};
+    if (s.reviewed?.[key]!==true) return {state:'pending',message:'Tinjau catatan dan konfirmasikan pemeriksaan langsung pada jalur ini.'};
     if (value===assessments[1]) return {state:'weak',message:'Temuan belum mendukung jalur ini. Tinjau cabang lain sesuai SOP.'};
     return {state:'supported',message:'Mekanik mencatat bukti pendukung. Verifikasi sesuai SOP sebelum menentukan tindakan.'};
   }
@@ -277,7 +287,7 @@
     const summary=[yes+' didukung',no+' tidak didukung',left+' belum tuntas'].join(' · ');
     let next;
     if (count('hold')) next='Ada rujukan yang perlu dicocokkan. Tahan kesimpulan.';
-    else if (pending) next='Ada penilaian tanpa bukti tertulis. Lengkapi catatannya.';
+    else if (pending) next='Penilaian tanpa bukti atau konfirmasi masih menunggu tinjauan.';
     else if (yes>1) next='Beberapa dugaan didukung mekanik. Verifikasi masing-masing, keduanya bisa terjadi bersama.';
     else if (yes && left) next='Periksa juga dugaan yang masih terbuka. Satu temuan belum menjelaskan semua kode.';
     else if (yes) next='Cocokkan temuan dengan alur manual setiap kode dan hasil scan ulang.';
@@ -288,8 +298,9 @@
   // Pertahankan catatan asli ketika status berubah. Hanya penilaian kelompok
   // yang terpengaruh yang harus ditinjau ulang, termasuk saat kembali Current.
   function reconsider(s,codes) {
+    for (const code of codes) if (s.readings?.[code]) s.readings[code].ok=false;
     for (const rule of manual.rules) if (codes.some(c=>rule.allOf.includes(c))) {
-      for (const key of keys(rule)) delete s.evidence[key];
+      for (const key of keys(rule)) {delete s.evidence[key]; if (s.reviewed) delete s.reviewed[key];}
     }
   }
   function patternChanges(before,after) {
@@ -311,6 +322,10 @@
   }
   function validFindings(s) {
     const dict=d=>d && typeof d==='object' && !Array.isArray(d);
+    if (s.reviewed!=null && (!dict(s.reviewed) || !Object.entries(s.reviewed).every(
+      ([k,v])=>evidenceKeys.has(k) && typeof v==='boolean'))) return false;
+    if (s.readings!=null && (!dict(s.readings) || (Object.keys(s.readings).length &&
+      !global.JB420Readings?.valid(s)))) return false;
     if (s.findingNotes!=null && (!dict(s.findingNotes) || !Object.entries(s.findingNotes).every(
       ([k,v])=>evidenceKeys.has(k) && typeof v==='string' && v.length<=600))) return false;
     return s.evidence==null || (dict(s.evidence) && Object.entries(s.evidence).every(
@@ -408,5 +423,5 @@
     for (const s of ordered) global.localStorage.setItem(prefix+s.scanId,JSON.stringify(s));
     return fresh.size;
   }
-  global.JB420Scan={manual,statuses,modules,parse,create,engine,eligible,analyse,route,trace,assessments,assess,progress,reconsider,patternChanges,compare,matchesCase,records,restore};
+  global.JB420Scan={manual,statuses,modules,parse,create,engine,eligible,analyse,route,trace,assessments,reviewable,assess,progress,reconsider,patternChanges,compare,matchesCase,records,restore};
 })(window);

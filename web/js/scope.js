@@ -9,7 +9,7 @@
   'use strict';
 
   const DEFAULT_CONFIG = {
-    version: '4.0.0-m1.4',
+    version: '4.0.0-m1.5',
     scope_label: 'JB420 Engine + Immobilizer',
     vehicle: {
       brand: 'Suzuki',

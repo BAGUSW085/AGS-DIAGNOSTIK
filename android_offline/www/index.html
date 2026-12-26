@@ -105,7 +105,7 @@
       <div class="agos-v3-rail-footer">
         <div class="agos-v3-status-box" role="status" aria-live="polite">
           <div class="font-bold" style="color:var(--agos-text);" id="server-status-text">Memeriksa penyimpanan lokal…</div>
-          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);">v4.0.0-m1.4 · JB420 Engine</div>
+          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);">v4.0.0-m1.5 · JB420 Engine</div>
         </div>
       </div>
     </nav>
@@ -288,6 +288,7 @@
             <span class="px-2 py-0.5 rounded bg-brand-600/20 border border-brand-400/50 text-cyan-200 font-mono text-xs font-bold">Bensin EFI · Opsional</span>
           </div>
 
+          <p class="text-xs text-slate-400 leading-relaxed mb-2" id="sc-live-purpose">Data awal untuk catatan kasus. Setelah analisis, buka <b>Hasil ukur scanner</b> untuk membandingkan parameter DTC yang didukung sesuai kondisi uji.</p>
           <!-- KOTAK TOOLTIP EDUKASI MEKANIK JUNIOR (REQ-06) -->
           <div id="live-tooltip-banner" class="hidden rounded-lg bg-cyan-950/70 border border-cyan-500/50 px-2.5 py-1.5 text-xs text-cyan-100 leading-snug flex items-start justify-between gap-2">
             <span id="live-tooltip-text"></span>
@@ -298,50 +299,50 @@
           <div id="live-panel-bensin" class="grid grid-cols-2 gap-3">
             <div>
               <label for="input-stft" class="flex items-center justify-between text-xs text-slate-300 mb-1">
-                <span>STFT (%) <span class="text-slate-400">(±5%)</span></span>
-                <button type="button" onclick="showLiveParamTip('STFT')" aria-label="Penjelasan parameter STFT" title="Koreksi semprotan bensin cepat (detik ini): positif (+) berarti campuran kurus/bocor vakum, negatif (-) berarti terlalu boros." class="agos-tip-btn"><span class="agos-tip-dot" aria-hidden="true">?</span></button>
+                <span>STFT (%)</span>
+                <button type="button" onclick="showLiveParamTip('STFT')" aria-label="Penjelasan parameter STFT" title="STFT menunjukkan koreksi bahan bakar jangka pendek. Catat arah, nilai dan kondisi kerja mesin saat membaca data." class="agos-tip-btn"><span class="agos-tip-dot" aria-hidden="true">?</span></button>
               </label>
               <input type="number" step="0.1" id="input-stft" placeholder="e.g. 18.0" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-cyan-300 font-mono focus:border-cyan-500">
             </div>
             <div>
               <label for="input-ltft" class="flex items-center justify-between text-xs text-slate-300 mb-1">
-                <span>LTFT (%) <span class="text-slate-400">(±5%)</span></span>
-                <button type="button" onclick="showLiveParamTip('LTFT')" aria-label="Penjelasan parameter LTFT" title="Koreksi bensin jangka panjang yang diingat ECU; jika di atas +10% menandakan kebocoran udara atau tekanan BBM lemah." class="agos-tip-btn"><span class="agos-tip-dot" aria-hidden="true">?</span></button>
+                <span>LTFT (%)</span>
+                <button type="button" onclick="showLiveParamTip('LTFT')" aria-label="Penjelasan parameter LTFT" title="LTFT menunjukkan koreksi bahan bakar jangka panjang. Bandingkan dengan STFT pada kondisi yang sebanding." class="agos-tip-btn"><span class="agos-tip-dot" aria-hidden="true">?</span></button>
               </label>
               <input type="number" step="0.1" id="input-ltft" placeholder="e.g. 12.0" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-cyan-300 font-mono focus:border-cyan-500">
             </div>
             <div>
               <label for="input-rpm" class="flex items-center justify-between text-xs text-slate-300 mb-1">
-                <span>RPM Idle <span class="text-slate-400">(±300)</span></span>
-                <button type="button" onclick="showLiveParamTip('RPM')" aria-label="Penjelasan parameter RPM" title="Putaran langsam mesin hangat tanpa AC (normal 650–800 RPM); tinggi tidak wajar biasanya karena bocor vakum/throttle kotor." class="agos-tip-btn"><span class="agos-tip-dot" aria-hidden="true">?</span></button>
+                <span>RPM Idle</span>
+                <button type="button" onclick="showLiveParamTip('RPM')" aria-label="Penjelasan parameter RPM" title="RPM idle menunjukkan putaran mesin saat langsam. Catat kondisi pemanasan dan beban saat angka dibaca." class="agos-tip-btn"><span class="agos-tip-dot" aria-hidden="true">?</span></button>
               </label>
               <input type="number" id="input-rpm" placeholder="e.g. 750" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-cyan-300 font-mono focus:border-cyan-500">
             </div>
             <div>
               <label for="input-o2" class="flex items-center justify-between text-xs text-slate-300 mb-1">
-                <span>O2 Sensor (V) <span class="text-slate-400">(±0.15)</span></span>
-                <button type="button" onclick="showLiveParamTip('O2')" aria-label="Penjelasan parameter O2" title="Sensor pembaca oksigen knalpot (normal naik-turun cepat 0.1–0.9V); jika diam di bawah 0.2V berarti campuran kurus/sensor mati." class="agos-tip-btn"><span class="agos-tip-dot" aria-hidden="true">?</span></button>
+                <span>O2 Sensor (V)</span>
+                <button type="button" onclick="showLiveParamTip('O2')" aria-label="Penjelasan parameter O2" title="Pastikan identitas sensor dan jenis parameter sesuai alat sebelum mencatat nilai dalam volt. Periksa rujukan DTC yang dipilih." class="agos-tip-btn"><span class="agos-tip-dot" aria-hidden="true">?</span></button>
               </label>
               <input type="number" step="0.01" id="input-o2" placeholder="e.g. 0.45" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-cyan-300 font-mono focus:border-cyan-500">
             </div>
             <div>
               <label for="input-map" class="flex items-center justify-between text-xs text-slate-300 mb-1">
-                <span>MAP (kPa) <span class="text-slate-400">(±10)</span></span>
-                <button type="button" onclick="showLiveParamTip('MAP')" aria-label="Penjelasan parameter MAP" title="Sensor tekanan/kevakuman intake manifold (normal idle 28–38 kPa); angka tinggi > 45 kPa menandakan kebocoran vakum atau timing meleset." class="agos-tip-btn"><span class="agos-tip-dot" aria-hidden="true">?</span></button>
+                <span>MAP (kPa)</span>
+                <button type="button" onclick="showLiveParamTip('MAP')" aria-label="Penjelasan parameter MAP" title="MAP adalah tekanan absolut di manifold dalam kPa. Untuk membandingkan dengan manual, gunakan kondisi pada Hasil ukur scanner." class="agos-tip-btn"><span class="agos-tip-dot" aria-hidden="true">?</span></button>
               </label>
               <input type="number" step="0.1" id="input-map" placeholder="e.g. 38.0" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-cyan-300 font-mono focus:border-cyan-500">
             </div>
             <div>
               <label for="input-maf" class="flex items-center justify-between text-xs text-slate-300 mb-1">
-                <span>MAF (g/s) <span class="text-slate-400">(±2.0)</span></span>
-                <button type="button" onclick="showLiveParamTip('MAF')" aria-label="Penjelasan parameter MAF" title="Sensor pengukur aliran udara masuk setelah filter udara (normal idle ~2.0–3.2 g/s); kawat MAF kotor membuat tarikan ngempos & boros." class="agos-tip-btn"><span class="agos-tip-dot" aria-hidden="true">?</span></button>
+                <span>MAF (g/s)</span>
+                <button type="button" onclick="showLiveParamTip('MAF')" aria-label="Penjelasan parameter MAF" title="MAF adalah laju aliran udara dalam g/s. Acuan bergantung pada putaran dan beban mesin. Lihat Hasil ukur scanner." class="agos-tip-btn"><span class="agos-tip-dot" aria-hidden="true">?</span></button>
               </label>
               <input type="number" step="0.1" id="input-maf" placeholder="e.g. 2.8" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-cyan-300 font-mono focus:border-cyan-500">
             </div>
             <div class="col-span-2">
               <label for="input-ect" class="flex items-center justify-between text-xs text-slate-300 mb-1">
-                <span>ECT Suhu Pendingin (°C) <span class="text-slate-400">(±10°C)</span></span>
-                <button type="button" onclick="showLiveParamTip('ECT')" aria-label="Penjelasan parameter ECT" title="Sensor suhu air radiator (suhu kerja normal 85–95°C); jika terbaca -40°C saat mesin panas berarti kabel sensor putus." class="agos-tip-btn"><span class="agos-tip-dot" aria-hidden="true">?</span></button>
+                <span>ECT Suhu Pendingin (°C)</span>
+                <button type="button" onclick="showLiveParamTip('ECT')" aria-label="Penjelasan parameter ECT" title="ECT menunjukkan suhu cairan pendingin. Periksa kondisi mesin dan data lain sebelum menilai sensor atau rangkaiannya." class="agos-tip-btn"><span class="agos-tip-dot" aria-hidden="true">?</span></button>
               </label>
               <input type="number" step="0.5" id="input-ect" placeholder="e.g. 88.0" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-cyan-300 font-mono focus:border-cyan-500">
             </div>
@@ -1908,7 +1909,7 @@
   <footer class="border-t border-slate-700 bg-[#111827] text-slate-400 text-xs py-3 px-4 mb-16 lg:mb-0">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
       <div>
-        <strong class="text-slate-100">AGOS Smart Diagnostik v4.0.0-m1.4</strong> · Instrumen 3 Pilar: Diagnosa Cepat, Kasus Mirip (CBR), dan Wiring Asli OEM (50 Foto HD)
+        <strong class="text-slate-100">AGOS Smart Diagnostik v4.0.0-m1.5</strong> · Instrumen 3 Pilar: Diagnosa Cepat, Kasus Mirip (CBR), dan Wiring Asli OEM (50 Foto HD)
       </div>
       <div class="flex items-center gap-3">
         <button type="button" onclick="switchTab('manuals')" class="text-amber-300 hover:text-amber-200 font-semibold py-1">Wiring &amp; DTC OEM</button>
@@ -2132,7 +2133,7 @@
       <div class="flex items-center justify-between gap-2 pb-2.5" style="border-bottom:1px solid var(--agos-border);">
         <div>
           <h2 id="settings-modal-title" class="text-base font-extrabold m-0" style="color:var(--agos-text);">Pengaturan AGOS</h2>
-          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);" id="settings-status-text">v4.0.0-m1.4 · JB420 Engine · Memeriksa penyimpanan…</div>
+          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);" id="settings-status-text">v4.0.0-m1.5 · JB420 Engine · Memeriksa penyimpanan…</div>
         </div>
         <button type="button" onclick="closeSettingsModal()" class="agos-v3-opt-btn" aria-label="Tutup Pengaturan">Tutup</button>
       </div>
@@ -2169,7 +2170,7 @@
       <div class="p-3 rounded space-y-2" style="background:var(--agos-inset);border:1px solid var(--agos-border);">
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-bold" style="color:var(--agos-text);">Pembaruan Web &amp; APK</span>
-          <span class="font-mono text-xs font-bold" style="color:var(--agos-accent-text);">v4.0.0-m1.4</span>
+          <span class="font-mono text-xs font-bold" style="color:var(--agos-accent-text);">v4.0.0-m1.5</span>
         </div>
         <p class="text-xs m-0 leading-relaxed" style="color:var(--agos-muted);">
           Pembaruan ditarik otomatis dari web online lalu disimpan untuk kerja offline. Data kasus lokal bengkel tidak ikut terhapus.
@@ -2545,6 +2546,7 @@
   <script src="js/jb420-reference.js"></script>
   <script src="js/jb420-scan.js"></script>
   <script src="js/jb420-paths.js"></script>
+  <script src="js/jb420-readings.js"></script>
   <script src="js/jb420-scan-ui.js"></script>
   <script src="js/jb420-wiring-atlas.js"></script>
   <script src="js/jb420-cockpit-ui.js"></script>
@@ -4073,13 +4075,13 @@
     }
 
     const LIVE_PARAM_TIPS = {
-      STFT: 'STFT (Short Term Fuel Trim): Koreksi semprotan bensin cepat saat ini (normal -10% s/d +10%). Positif tinggi (+) = campuran kurus / kebocoran vakum; negatif (-) = terlalu kaya / injektor bocor.',
-      LTFT: 'LTFT (Long Term Fuel Trim): Memori koreksi bensin jangka panjang ECU (normal -10% s/d +10%). Bila terus di atas +12%, cek selang vakum, MAF kotor, atau tekanan pompa bensin lemah.',
-      RPM: 'RPM Idle: Putaran mesin stasioner hangat tanpa AC (normal 650–800 RPM). Idle terlalu tinggi (> 1000 RPM) sering disebabkan kebocoran vakum intake atau katup throttle mengganjal kerak.',
-      O2: 'O2 Sensor (V): Pembaca kadar oksigen knalpot (normal osilasi cepat 0.10–0.90 V). Jika diam di < 0.2 V berarti campuran kurus/sensor lemah; diam di > 0.8 V berarti terlalu kaya.',
-      MAP: 'MAP (kPa): Sensor kevakuman intake manifold (normal idle 28–38 kPa). Nilai terlalu tinggi (> 45 kPa) menandakan kebocoran selang vakum, klep bocor, atau timing loncat.',
-      MAF: 'MAF (g/s): Sensor debit aliran udara setelah filter (normal idle ~2.0–3.2 g/s). Kawat sensor kotor debu/oli membuat ECU salah takar bensin sehingga mesin ngempos & boros.',
-      ECT: 'ECT (°C): Sensor suhu air pendingin mesin (suhu kerja normal 85–95°C). Bila terbaca -40°C saat mesin panas berarti kabel sensor putus; jika > 105°C cek kipas radiator & thermostat.',
+      STFT: 'STFT menunjukkan koreksi bahan bakar jangka pendek. Catat arah, nilai dan kondisi kerja mesin saat membaca data.',
+      LTFT: 'LTFT menunjukkan koreksi bahan bakar jangka panjang. Bandingkan dengan STFT pada kondisi yang sebanding.',
+      RPM: 'RPM idle menunjukkan putaran mesin saat langsam. Catat kondisi pemanasan dan beban saat angka dibaca.',
+      O2: 'Pastikan identitas sensor dan jenis parameter sesuai alat sebelum mencatat nilai dalam volt. Periksa rujukan DTC yang dipilih.',
+      MAP: 'MAP adalah tekanan absolut di manifold dalam kPa. Untuk membandingkan dengan manual, gunakan kondisi pada Hasil ukur scanner.',
+      MAF: 'MAF adalah laju aliran udara dalam g/s. Acuan bergantung pada putaran dan beban mesin. Lihat Hasil ukur scanner.',
+      ECT: 'ECT menunjukkan suhu cairan pendingin. Periksa kondisi mesin dan data lain sebelum menilai sensor atau rangkaiannya.',
       RAIL: 'Fuel Rail Pressure (MPa): Tekanan solar pada pipa common-rail (idle normal 30–45 MPa). Jika drop < 22 MPa, mesin susah hidup/limp mode · cek filter solar, masuk angin, atau katup SCV.',
       BOOST: 'Boost Turbo (kPa): Tekanan udara masuk dari turbo (idle ~100 kPa, gas penuh 180–240 kPa). Jika kurang dorongan (underboost), cek selang intercooler sobek atau aktuator VNT macet.',
       INJ_FB: 'Koreksi Injektor (mm³/st): Kompensasi debit solar per silinder agar putaran halus (normal -3.0 s/d +3.0). Nilai di luar batas menunjukkan nosel injektor aus/mampet atau kompresi silinder lemah.',

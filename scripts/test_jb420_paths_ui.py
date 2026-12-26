@@ -115,7 +115,12 @@ def evidence(p):
     value='Uji <b>mesin</b> & "kontak" · data buatan'
     p.select_option(first,'Didukung temuan')
     assert '0 didukung' in p.inner_text(progress) and 'tanpa bukti' in p.inner_text(progress)
+    check='[data-reviewed="'+HIGH+'-0"]'
+    p.fill(note,'belum diukur')
+    assert p.is_disabled(check) and '0 didukung' in p.inner_text(progress)
     p.fill(note,value)
+    assert '0 didukung' in p.inner_text(progress)
+    p.check(check)
     assert '1 didukung' in p.inner_text(progress)
     p.select_option('#sc-s-2','History')
     assert '1 didukung' in p.inner_text(progress)
@@ -130,6 +135,9 @@ def evidence(p):
     p.select_option(first,'Didukung temuan')
     p.select_option('[data-finding="'+HIGH+'-1"]','Tidak didukung')
     p.fill('[data-evidence="'+HIGH+'-1"]','Sampel lain')
+    assert '0 didukung' in p.inner_text(progress)
+    p.check(check)
+    p.check('[data-reviewed="'+HIGH+'-1"]')
     assert '1 didukung · 1 tidak didukung · 0 belum tuntas' in p.inner_text(progress)
     assert 'mesin</b>' not in p.inner_text('#res-customer-summary-text')
     assert p.locator('[data-repair-choice][aria-checked=true]').count()==0

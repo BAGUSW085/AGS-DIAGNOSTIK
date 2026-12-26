@@ -26,13 +26,13 @@ def main():
     if not __debug__:
         raise RuntimeError("Jalankan tanpa opsi -O")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("old_web", type=Path, help="Folder web/ dari paket M1.2 hingga M1.3.1")
+    parser.add_argument("old_web", type=Path, help="Folder web/ dari paket M1.2 hingga M1.4")
     parser.add_argument("--tab-pertama", action="store_true", help="Uji tab saat instalasi pertama versi lama")
     args = parser.parse_args()
     old_web = args.old_web.resolve()
     old = json.loads((old_web/"version.json").read_text(encoding="utf-8"))
     new = json.loads((WEB/"version.json").read_text(encoding="utf-8"))
-    assert old["version"] in {"4.0.0-m1.2","4.0.0-m1.2.1","4.0.0-m1.2.2","4.0.0-m1.3","4.0.0-m1.3.1"} and new["cache_name"] != old["cache_name"]
+    assert old["version"] in {"4.0.0-m1.2","4.0.0-m1.2.1","4.0.0-m1.2.2","4.0.0-m1.3","4.0.0-m1.3.1","4.0.0-m1.4"} and new["cache_name"] != old["cache_name"]
 
     class Upgrading(SimpleHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
@@ -84,11 +84,12 @@ def main():
             }''')
             assert len(before)==1
             legacy=None
-            if old['version'].startswith('4.0.0-m1.3'):
+            if old['version'].startswith(('4.0.0-m1.3','4.0.0-m1.4')):
                 legacy=p.evaluate('''() => {
                     const v={brand:'Suzuki',model:'Grand Vitara JB420',engine_code:'J20A',year:2009};
                     const s=JB420Scan.create('ECM P0123 Current; ECM P0223 Current',v,{vehicleId:'UNIT-QA'});
                     s.evidence['JB420-TP-HIGH-0']='Didukung temuan';
+                    if (s.findingNotes) s.findingNotes['JB420-TP-HIGH-0']='belum diukur';
                     JB420Scan.restore([s]);
                     return s;
                 }''')

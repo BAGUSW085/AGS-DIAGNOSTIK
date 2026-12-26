@@ -146,3 +146,36 @@ dialog.sc-portrait { width:min(96vw,605px); }
   .sc-sheet .sc-branches button { font-size:12px; }
   .sc-socket { padding:8px; }
 }
+
+/* Hasil ukur scanner. Kartu dapat dibuka mandiri, termasuk pada scan ulang. */
+.sc-measure { border:1px solid var(--agos-border-strong); border-radius:10px; padding:0 12px; background:var(--agos-surface); }
+.sc-measure[open] { padding-bottom:12px; }
+.sc-measure>summary { font-size:15px; }
+.sc-measure>summary span { display:inline-block; color:var(--agos-accent-text); font-size:13px; margin-inline-start:5px; }
+.sc-measure>p,.sc-signal p { font-size:13px; margin:4px 0; }
+.sc-measure-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,356px),1fr)); gap:10px; margin:10px 0; }
+.sc-meter,.sc-signal { border:1px solid var(--agos-border); border-radius:9px; padding:12px; background:var(--agos-inset); }
+.sc-meter { display:flex; flex-direction:column; align-items:stretch; gap:6px; }
+.sc-meter h4 { font-weight:700; margin:0; letter-spacing:.01em; font-size:14px; }
+.sc-meter h4 b { color:var(--agos-accent-text); font:700 14px ui-monospace,monospace; margin-right:5px; }
+.sc-cases { font-size:13px; color:var(--agos-text-sec); flex:1; }
+.sc-cases b { color:var(--agos-text); margin-right:4px; }
+.sc-meter-grid { display:grid; grid-template-columns:1.32fr 1.1fr 0.78fr; gap:7px; }
+.scan-ui .sc-meter select,.scan-ui .sc-meter input:not([type=checkbox]) { background:var(--agos-surface); min-height:44px; }
+.scan-ui .sc-meter .sc-check,.scan-ui .sc-find .sc-check { line-height:1.45; font-size:13px; margin:0; }
+.sc-meter .sc-check:has(:disabled), .sc-find .sc-check:has(:disabled) { color:var(--agos-muted); }
+.sc-reading { border-radius:6px; border-left:3px solid var(--agos-border-strong); padding:9px 11px; background:var(--agos-surface); }
+.sc-reading b { font-size:14px; }
+.sc-reading[data-result=inside] { border-color:#0d9488; }
+.sc-reading:is([data-result=low],[data-result=high],[data-result=review],[data-result=missing]) { border-color:var(--agos-accent-text); }
+.sc-reading:is([data-result=low],[data-result=high]) b { color:var(--agos-accent-text); }
+.sc-reading:is([data-result=mismatch],[data-result=invalid]) { border-color:var(--agos-danger-fg); }
+.sc-signal { margin:4px 0; }
+.sc-signal button { margin-top:3px; }
+@media(max-width:620px) {
+  .sc-meter,.sc-measure[open] { padding:8px 9px; }
+  .sc-meter-grid { grid-template-columns:1.35fr 1fr; }
+  .sc-meter-grid label:first-child { grid-column:1/-1; }
+  .scan-ui .sc-meter select,.scan-ui .sc-meter input:not([type=checkbox]) { font-size:16px; }
+  .sc-measure>summary span { display:block; margin-inline-start:17px; }
+}

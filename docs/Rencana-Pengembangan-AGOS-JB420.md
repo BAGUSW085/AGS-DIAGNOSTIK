@@ -1,15 +1,17 @@
 # Rencana pengembangan AGOS Smart Diagnostik JB420
 
-**26 Desember 2026 · Suzuki Grand Vitara JB420 J20A · Paket lokal v4.0.0-m1.4**
+**26 Desember 2026 · Suzuki Grand Vitara JB420 J20A · Paket lokal v4.0.0-m1.5**
 
 ## Status proyek
 
-Di Vercel M1.3.1, prioritas dan tab berhasil mengikuti perubahan kronologi yang memiliki sumber. Pasangan sensor throttle menunjukkan panduan per kanal. [Paket uji lokal M1.4](UJI-M1.4.md) menambah pemisahan kode, sorotan jalur, catatan per dugaan dan perbandingan pola saat scan ulang. Baca [petunjuk paket](../MULAI-DI-SINI.md) sebelum mencoba di Antigravity. Pengujian pada kendaraan dan penilaian mekanik masih menunggu.
+Pada [pratinjau Vercel M1.4](https://ags-diagnostik-git-v4-jb420-m1-4-test-bagusw085.vercel.app/), P0302 terpisah dari kelompok throttle dan cabang diagram dapat dipilih. Catatan “belum diukur” masih bisa menambah dukungan saat mekanik memilih “Didukung temuan”. [Paket uji lokal M1.5](UJI-M1.5.md) menahan penilaian tersebut dan memisahkan hasil pembacaan scanner dari bukti pemeriksaan jalur. Baca [petunjuk paket](../MULAI-DI-SINI.md) sebelum mencoba di Antigravity. Pengujian pada kendaraan dan penilaian mekanik masih menunggu.
 
-**Keputusan produk** — Opsi C dipertahankan. Mekanik akan mendapat panduan langkah demi langkah dan bisa bertanya kepada AI dalam kasus yang sama. M1.4 menjalankan aturan lokal tanpa koneksi ke layanan AI.
+**Keputusan produk** — Opsi C dipertahankan. Mekanik akan mendapat panduan langkah demi langkah dan bisa bertanya kepada AI dalam kasus yang sama. M1.5 menjalankan aturan lokal tanpa koneksi ke layanan AI.
 
 ## Uji lapangan yang masih diperlukan
 
+- Periksa tampilan dan nama 8 parameter Data Scan Tool pada ThinkDiag 2 dengan Diagzone Pro. Cocokkan satuan dan kondisi untuk setiap pilihan sebelum menambah cakupan.
+- Uji apakah mekanik dapat mengenali bahwa nilai TP pada scanner dan tegangan suplai di soket memiliki prosedur dan acuan berbeda. Catat jika penjelasan perlu disederhanakan.
 - Uji tab P0102 pada urutan masukan P0302, P0171, P0102. Uji P0123 dan P0223 dengan Current lalu History. Pastikan petunjuk B.1, B.2 dan SOP sesuai kode yang sedang dibuka.
 - Periksa kesesuaian panduan pada kode di luar 16 kode koreksi sebelum memakainya untuk panduan bengkel.
 - Minta mekanik menguji satu pasangan Current, lalu mengganti salah satunya menjadi History dan menjelaskan perubahan saran dengan kata-kata sendiri.
@@ -23,8 +25,8 @@ Di Vercel M1.3.1, prioritas dan tab berhasil mengikuti perubahan kronologi yang 
 | Tahap | Hasil untuk mekanik | Cara menilai hasil |
 |---|---|---|
 | M1.3.1 · Pratinjau Vercel | Status per kode, dugaan bersama atau terpisah, prioritas beralasan, perbandingan scan awal dan ulang. | Ubah satu status dari Current ke History dan periksa perubahan saran. Balik urutan input tanpa mengubah bukti. |
-| M1.4 · Uji lokal jalur kelistrikan | Indeks pin, penelusuran empat pola di dua diagram OEM, catatan bukti tiap dugaan dan perbandingan pola. | Mekanik dapat membedakan dua kabel berwarna sama dan menemukan kedua terminal tanpa menebak. |
-| M1.5 · Interpretasi hasil | Mekanik mengisi hasil ukur, satuan dan kondisi uji. AGOS menunjukkan dugaan yang didukung, melemah atau masih perlu bukti. | Hasil pengukuran yang belum lengkap atau standar yang bertentangan tidak menghasilkan vonis komponen rusak. |
+| M1.4 · Pratinjau Vercel jalur kelistrikan | Indeks pin, penelusuran empat pola di dua diagram OEM, catatan bukti tiap dugaan dan perbandingan pola. | Mekanik dapat membedakan dua kabel berwarna sama dan menemukan kedua terminal tanpa menebak. |
+| M1.5 · Uji lokal hasil scanner | Pembacaan 8 parameter untuk 16 kode, penilaian terpisah per dugaan dan perbandingan scan ulang. | Uji kondisi berbeda, salah satuan, catatan sementara dan perubahan status. Mekanik perlu bisa membedakan nilai di luar acuan dari penyebab yang telah dibuktikan. |
 | M1.6 · AI berbasis manual | AI mencari bagian manual yang relevan dengan kendaraan, mesin, modul dan DTC, lalu menyebut sumber jawabannya. | Uji pertanyaan yang memiliki sumber, salah varian dan yang tidak terjawab. Pastikan pin dan nilai teknis dapat ditelusuri. |
 | M1.7 · Opsi C | Panduan interaktif dan percakapan AI menggunakan satu catatan kasus. Kasus bengkel terverifikasi yang relevan dapat menjadi pembanding. | Berpindah dari panduan ke percakapan dan kembali tanpa mengetik ulang. Uji kehilangan jaringan dan pemisahan antarkasus. |
 
@@ -41,9 +43,9 @@ Di Vercel M1.3.1, prioritas dan tab berhasil mengikuti perubahan kronologi yang 
 
 Pada P0122 dan P0222, keterangan “WHT putus” terlalu singkat. Contoh penjelasan yang perlu diuji untuk JB420 J20A ialah dugaan gangguan pada suplai referensi bersama sensor posisi throttle utama dan sekunder. Diagram 9A-47 memperlihatkan kabel putih dari konektor ECM C37 pin 53 ke soket throttle body C11 pin 5. Pada halaman yang sama ada kabel putih lain di rangkaian pedal gas. Tampilkan identitas soket, orientasi gambar, dan sumber sebelum mekanik memilih titik pemeriksaan.
 
-**Temuan terbuka** — Katalog M1.2.2 mencantumkan 4,5–5,5 V pada deskripsi suplai TPS, sedangkan prosedur P0122 dalam manual Indonesia Bab 1A-89 memakai 4–6 V dalam kondisi uji tertentu. Cocokkan titik ukur, posisi konektor, kondisi kontak, acuan ground dan varian sebelum menggunakan batas tersebut untuk penilaian otomatis. Simpan rujukan untuk tiap kondisi. Jangan mengganti semua nilai sekaligus. Data teknis dalam paket ini tidak diubah.
+**Temuan terbuka** — Katalog M1.2.2 mencantumkan 4,5–5,5 V pada deskripsi suplai TPS, sedangkan prosedur P0122 dalam manual Indonesia Bab 1A-89 memakai 4–6 V dalam kondisi uji tertentu. Cocokkan titik ukur, posisi konektor, kondisi kontak, acuan ground dan varian sebelum menggunakan batas tersebut untuk penilaian otomatis. Simpan rujukan untuk tiap kondisi. Jangan mengganti semua nilai sekaligus. Acuan pengukuran fisik tersebut tidak dimasukkan ke pembanding scanner. M1.5 hanya membandingkan kanal TP dari tabel Data Scan Tool Bab 1A-36 untuk kasus ini.
 
-Rujukan proyek meliputi manual Suzuki Indonesia Vol. 1 Bab 1A-1, 1A-5, 1A-17, 1A-88 hingga 1A-90 dan 1A-105 hingga 1A-107, serta diagram Vol. 2 Bab 9A-47. Pertahankan ketentuan verifikasi dalam docs/RULES.md. Uji perangkat lunak tidak membuktikan kesesuaian pada kendaraan tertentu.
+Rujukan proyek meliputi manual Suzuki Indonesia Vol. 1 Bab 1A-1, 1A-5, 1A-17, 1A-34 hingga 1A-36, 1A-88 hingga 1A-90 dan 1A-105 hingga 1A-107, serta diagram Vol. 2 Bab 9A-47. Pertahankan ketentuan verifikasi dalam docs/RULES.md. Uji perangkat lunak tidak membuktikan kesesuaian pada kendaraan tertentu.
 
 ## Cara kerja opsi C yang disetujui
 
