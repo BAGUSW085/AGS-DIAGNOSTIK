@@ -7,7 +7,7 @@
  * - Tidak pernah menyentuh localStorage / IndexedDB (data kasus & PDF mekanik tetap aman saat update).
  */
 
-const CACHE_NAME = 'agos-pwa-v4.0.0-m1.3';
+const CACHE_NAME = 'agos-pwa-v4.0.0-m1.3.1';
 
 const CORE_ASSETS = [
   '/',

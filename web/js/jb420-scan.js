@@ -138,7 +138,7 @@
       const prefix = line.slice(0,matches[0]?.index);
       // Jangan menyebarkan satu label di akhir daftar atau label dalam teks bebas.
       const many = matches.length > 1;
-      const ambiguous = many && (prefix.match(flags) || parts.some(s=>!s.match(flags)));
+      const ambiguous = many && (prefix.match(flags) || (parts.some(s=>s.match(flags)) && parts.some(s=>!s.match(flags))));
       matches.forEach((m,i) => {
         const text = ((i === 0 ? prefix : '') + ' ' + parts[i]).trim();
         const rawFlags = text.match(flags) || [];

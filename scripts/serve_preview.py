@@ -12,14 +12,18 @@ WEB = Path(__file__).resolve().parents[1] / "web"
 
 class LocalServer(ThreadingHTTPServer):
     request_queue_size = 128
+    daemon_threads = True
+    allow_reuse_address = False
 
 
 class Preview(SimpleHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".webp": "image/webp",
                       ".js": "text/javascript", ".woff2": "font/woff2"}
 
     def copyfile(self, source, outputfile):
         shutil.copyfileobj(source, outputfile, 16384)
+        outputfile.flush()
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-cache")
@@ -43,7 +47,7 @@ def main():
         cli.error(f"Port {args.port} tidak tersedia ({err}). Tutup pratinjau lama atau pilih --port 8766.")
     with server:
         url = f"http://127.0.0.1:{server.server_port}/"
-        print(f"AGOS JB420 v4.0.0-m1.3\nBuka {url}", flush=True)
+        print(f"AGOS JB420 v4.0.0-m1.3.1\nBuka {url}", flush=True)
         print("Untuk uji offline, tunggu status Siap Offline. Tekan Ctrl+C untuk berhenti.", flush=True)
         if not args.no_browser:
             threading.Timer(0.5, webbrowser.open, args=[url]).start()

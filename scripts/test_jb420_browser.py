@@ -16,9 +16,11 @@ PARTIAL = {"P0500", "P0601", "P0602", "P0607", "P1510", "P1603"}
 class LocalServer(ThreadingHTTPServer):
     request_queue_size = 128
     daemon_threads = True
+    allow_reuse_address = False
 
 
 class Preview(SimpleHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
     disconnected = False
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".webp": "image/webp",
                       ".js": "text/javascript", ".woff2": "font/woff2"}
@@ -28,6 +30,7 @@ class Preview(SimpleHTTPRequestHandler):
 
     def copyfile(self, source, outputfile):
         shutil.copyfileobj(source, outputfile, 16384)
+        outputfile.flush()
 
     def do_GET(self):
         if self.disconnected:
@@ -60,8 +63,8 @@ def preview():
             }""")
             assert cached == 50, cached
             print("Chromium", browser.version, "· 50 WebP tersimpan")
-            Preview.disconnected = True
             page.context.set_offline(True)
+            Preview.disconnected = True
             page.reload(wait_until="load")
             page.wait_for_selector("#btn-search")
             page.wait_for_function("window.AgosUpdater?.getStatus().offlineReady")

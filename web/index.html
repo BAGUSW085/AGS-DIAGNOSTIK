@@ -105,7 +105,7 @@
       <div class="agos-v3-rail-footer">
         <div class="agos-v3-status-box" role="status" aria-live="polite">
           <div class="font-bold" style="color:var(--agos-text);" id="server-status-text">Memeriksa penyimpanan lokal…</div>
-          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);">v4.0.0-m1.3 · JB420 Engine</div>
+          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);">v4.0.0-m1.3.1 · JB420 Engine</div>
         </div>
       </div>
     </nav>
@@ -450,6 +450,7 @@
         <!-- SWITCHER MULTI-DTC (TAMPIL OTOMATIS JIKA > 1 KODE, MIS. P0302 P0118) -->
         <div id="multi-dtc-switcher" class="hidden bg-[#111827] border border-cyan-500/50 rounded-lg p-3 space-y-2"></div>
 
+        <div id="sc-context" class="scan-ui" hidden aria-live="polite"></div>
         <!-- KARTU TOP HEADLINE HASIL DIAGNOSA (EDITORIAL INDEX + LED METER) -->
         <div class="agos-result-headline bg-[#111827] border border-slate-700 border-l-4 border-l-brand-600 rounded-lg overflow-hidden">
           <div class="px-4 py-2 bg-[#080c13] border-b border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
@@ -500,10 +501,10 @@
               </div>
               <div class="min-w-0">
                 <h3 class="text-sm sm:text-base font-bold text-white flex flex-wrap items-center gap-2">
-                  <span>Saran Penyelesaian Masalah Resmi</span>
+                  <span>Panduan pemeriksaan AGOS</span>
                   <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700">WORKSHOP SOP</span>
                 </h3>
-                <p class="text-xs text-slate-400 truncate" id="manual-book-section-label">
+                <p class="text-xs text-slate-400 break-words" id="manual-book-section-label">
                   Buku Pedoman Resmi Servis &amp; Standar Nilai Elektrikal
                 </p>
               </div>
@@ -662,10 +663,11 @@
               <h4 class="text-xs font-bold text-slate-200 tracking-normal flex flex-wrap items-center gap-1.5">
                 <span class="px-2 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-mono text-xs font-extrabold">SUB-BAB E</span>
                 <i class="fa-solid fa-list-check text-brand-400"></i>
-                <span>Langkah SOP Pemeriksaan &amp; Perbaikan (Terstruktur Sub-Bab)</span>
+                <span id="sc-sop-title">Langkah SOP pemeriksaan dan perbaikan</span>
               </h4>
               <span class="text-xs text-cyan-300 font-medium">Ketuk kotak sub-bab untuk centang selesai </span>
             </div>
+            <p class="scan-warning" id="sc-sop-note" hidden></p>
             <ul class="space-y-3 text-xs sm:text-sm text-slate-200" id="manual-repair-steps">
               <!-- populated dynamically -->
             </ul>
@@ -983,7 +985,7 @@
             <h4 class="text-xs font-bold text-brand-300 tracking-normal flex flex-wrap items-center gap-1.5 border-b border-brand-900/60 pb-2">
               <span class="px-2 py-0.5 rounded bg-brand-600/30 border border-brand-400/50 text-cyan-200 font-mono text-xs font-extrabold">SUB-BAB F</span>
               <i class="fa-solid fa-arrows-rotate text-brand-400"></i>
-              <span>Prosedur Reset ECU &amp; Kalibrasi Pasca Perbaikan (Idle Relearn)</span>
+              <span>Tindak lanjut setelah pemeriksaan</span>
             </h4>
             <ul class="space-y-2 text-xs sm:text-sm text-slate-200" id="manual-relearn-steps">
               <!-- populated dynamically -->
@@ -1906,7 +1908,7 @@
   <footer class="border-t border-slate-700 bg-[#111827] text-slate-400 text-xs py-3 px-4 mb-16 lg:mb-0">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
       <div>
-        <strong class="text-slate-100">AGOS Smart Diagnostik v4.0.0-m1.3</strong> · Instrumen 3 Pilar: Diagnosa Cepat, Kasus Mirip (CBR), dan Wiring Asli OEM (50 Foto HD)
+        <strong class="text-slate-100">AGOS Smart Diagnostik v4.0.0-m1.3.1</strong> · Instrumen 3 Pilar: Diagnosa Cepat, Kasus Mirip (CBR), dan Wiring Asli OEM (50 Foto HD)
       </div>
       <div class="flex items-center gap-3">
         <button type="button" onclick="switchTab('manuals')" class="text-amber-300 hover:text-amber-200 font-semibold py-1">Wiring &amp; DTC OEM</button>
@@ -2130,7 +2132,7 @@
       <div class="flex items-center justify-between gap-2 pb-2.5" style="border-bottom:1px solid var(--agos-border);">
         <div>
           <h2 id="settings-modal-title" class="text-base font-extrabold m-0" style="color:var(--agos-text);">Pengaturan AGOS</h2>
-          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);" id="settings-status-text">v4.0.0-m1.3 · JB420 Engine · Memeriksa penyimpanan…</div>
+          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);" id="settings-status-text">v4.0.0-m1.3.1 · JB420 Engine · Memeriksa penyimpanan…</div>
         </div>
         <button type="button" onclick="closeSettingsModal()" class="agos-v3-opt-btn" aria-label="Tutup Pengaturan">Tutup</button>
       </div>
@@ -2167,7 +2169,7 @@
       <div class="p-3 rounded space-y-2" style="background:var(--agos-inset);border:1px solid var(--agos-border);">
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-bold" style="color:var(--agos-text);">Pembaruan Web &amp; APK</span>
-          <span class="font-mono text-xs font-bold" style="color:var(--agos-accent-text);">v4.0.0-m1.3</span>
+          <span class="font-mono text-xs font-bold" style="color:var(--agos-accent-text);">v4.0.0-m1.3.1</span>
         </div>
         <p class="text-xs m-0 leading-relaxed" style="color:var(--agos-muted);">
           Pembaruan ditarik otomatis dari web online lalu disimpan untuk kerja offline. Data kasus lokal bengkel tidak ikut terhapus.
@@ -2633,7 +2635,7 @@
     }
 
     function openInteractiveWiringViewer(dtcOverride = '', engOverride = '', caseOverride = '') {
-      const dtcRaw = (dtcOverride || document.getElementById('input-dtc')?.value || '').trim();
+      const dtcRaw = (dtcOverride || activeResultDtcCode || document.getElementById('input-dtc')?.value || '').trim();
       const firstDtc = dtcRaw ? formatMultiDtcClient(dtcRaw).split(/[,\s]+/)[0] : '';
       const engVal = (engOverride || document.getElementById('input-engine')?.value || (lastDiagnosticData && lastDiagnosticData.vehicle_applicability && lastDiagnosticData.vehicle_applicability.engine_code) || '').trim();
       const modelVal = (document.getElementById('input-model')?.value || '').trim();
@@ -2698,6 +2700,7 @@
       const symptom = document.getElementById('input-symptom').value.trim() || '-';
       const dtc = JB420ScanUI.forPrint() || document.getElementById('input-dtc').value.trim() || 'Tidak ada DTC tersimpan';
 
+      const scanContext = JB420ScanUI.contextText();
       const cause = document.getElementById('manual-cause-summary')?.textContent.trim() || '-';
       const custSummary = document.getElementById('res-customer-summary-text')?.textContent.trim() || 'Menunggu pemeriksaan.';
       const action = activeReview?.confirmed && document.getElementById('review-include').checked
@@ -2808,6 +2811,7 @@
   </table>
 
   <div class="section-title">2. PANDUAN PEMERIKSAAN</div>
+  ${scanContext ? '<p>'+esc(scanContext)+'</p>' : ''}
   <div class="grid-2">
     <div class="box">
       <strong style="color:#b45309">Dugaan akar masalah</strong>
@@ -6070,6 +6074,15 @@
             JB420Ref.label(activeResultDtcCode) + ' (DTC ' + activeResultDtcCode + ')';
         }
       }
+      JB420ScanUI.reflect(activeResultDtcCode);
+      const sopNote = document.getElementById('sc-sop-note');
+      sopNote.hidden = !advice.circuit_guide;
+      sopNote.textContent = advice.circuit_guide
+        ? 'Ringkasan awal untuk ' + activeResultDtcCode + '. Buka alur lengkap ' + advice.section_code + ' sebelum mengukur atau memilih tindakan. Periksa kondisi uji dan sisi konektor.'
+        : '';
+      document.getElementById('sc-sop-title').textContent = advice.circuit_guide
+        ? 'Panduan awal · '+activeResultDtcCode+' · '+(advice.focus_data || 'Verifikasi dokumen')
+        : 'Langkah SOP pemeriksaan dan perbaikan';
       document.getElementById('scan-tp-note').hidden = !/^P0[12]2[23]$/.test(activeResultDtcCode);
       const manualBtnLbl = document.getElementById('btn-cari-manual-dtc-lbl');
       if (manualBtnLbl) {
@@ -8662,6 +8675,13 @@
         });
       }
 
+      if (advice.circuit_guide) {
+        // Contoh simulator tidak membuktikan kondisi kendaraan.
+        for (const step of steps) {
+          step.normalVerdict = 'Contoh tampilan simulasi. Catat pengukuran aktual sesuai ' + advice.section_code + '.';
+          step.faultVerdict = 'Contoh pembacaan menyimpang. Telusuri rangkaian sesuai ' + advice.section_code + ' sebelum menyimpulkan penyebab.';
+        }
+      }
       const shortTitle = (tpl && tpl.sensorTitle)
         ? tpl.sensorTitle
         : String(conn.connector_code || 'KOMPONEN').split('(')[0].trim().slice(0, 14).toUpperCase();
@@ -8675,9 +8695,9 @@
         sensorHeader: (tpl && tpl.sensorHeader) || `SOKET ${shortTitle} (${pinCount}-PIN · ${layout})`,
         sensorTitle: shortTitle,
         sensorSub: `${pinCount}-Pin (${layout}) · Data OEM`,
-        manualSourceVerified: true,
-        manualSourceLabel: 'RUJUKAN JB420 · BELUM DIKONFIRMASI',
-        manualSourceSubtitle: `100% Data-Driven (${pinCount} Pin, Layout ${layout}) · ${advice.manual_page_ref || advice.manual_book_section || 'Buku Manual JB420'}.`,
+        manualSourceVerified: !advice.circuit_guide,
+        manualSourceLabel: advice.circuit_guide ? 'SIMULASI · KONFIRMASI PADA UNIT' : 'RUJUKAN JB420 · BELUM DIKONFIRMASI',
+        manualSourceSubtitle: advice.circuit_guide ? 'Nilai simulasi hanya contoh. Ikuti kondisi pengukuran di '+advice.section_code+'.' : `100% Data-Driven (${pinCount} Pin, Layout ${layout}) · ${advice.manual_page_ref || advice.manual_book_section || 'Buku Manual JB420'}.`,
         wires,
         steps
       };

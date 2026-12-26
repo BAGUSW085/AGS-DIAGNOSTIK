@@ -63,6 +63,105 @@
     return `Kode ${d.code} berkaitan dengan ${subject}. Kami perlu memeriksa kendaraan untuk memastikan penyebab dan menentukan tindakan yang sesuai.`;
   }
 
+  // Ringkasan Bab 1A, edisi Indonesia. Pasangkan kode, bagian dan ID dokumen
+  // sebelum memakai panduan. Jangan mengambil tindakan berdasarkan kata kunci.
+  const procedures = {
+    P0102: ['maf','1A-65', 'S5JB0A1104018','rendah'],
+    P0103: ['maf','1A-66', 'S5JB0A1104019','tinggi'],
+    P0107: ['map','1A-70', 'S5JB0A1104021','rendah'],
+    P0108: ['map','1A-71', 'S5JB0A1104022','tinggi'],
+    P0112: ['iat','1A-77', 'S5JB0A1104024','rendah'],
+    P0113: ['iat','1A-79', 'S5JB0A1104025','tinggi'],
+    P0117: ['ect','1A-84', 'S5JB0A1104027','rendah'],
+    P0118: ['ect','1A-85', 'S5JB0A1104028','tinggi'],
+    P0122: ['main','1A-88','S5JB0A1104073','rendah'],
+    P0123: ['main','1A-91','S5JB0A1104074','tinggi'],
+    P0222: ['sub','1A-105','S5JB0A1104075','rendah'],
+    P0223: ['sub','1A-108','S5JB0A1104076','tinggi'],
+    P0532: ['ac','1A-141','S5JB0A1104051','rendah'],
+    P0533: ['ac','1A-143','S5JB0A1104052','tinggi'],
+    P1501: ['eld','1A-154','S5JB0A1104093','rendah'],
+    P1502: ['eld','1A-154','S5JB0A1104093','tinggi']
+  };
+  const tp = {
+    assembly:'unit throttle elektronik', specs:/^Suplai .*TPS|^TPS Main/i,
+    stream:/^TP SENSOR 1/i, lead:'Bandingkan kanal utama dan kanal kedua dengan acuan masing-masing pada posisi pedal yang ditentukan manual. Nilai keduanya tidak harus sama.'
+  };
+  const sensors = {
+    main:{...tp, name:'sensor posisi throttle utama', data:'TP SENSOR 1 VOLT',
+      pins:['TPS MAIN','VREF +5V','TPS GND']},
+    sub:{...tp, name:'sensor posisi throttle kedua', data:'TP SENSOR 2 VOLT',
+      pins:['TPS SUB','VREF +5V','TPS GND']},
+    maf:{name:'sensor aliran udara MAF', assembly:'unit sensor MAF dan IAT', data:'MAF',
+      pins:['MAF SIG','+B 12V','MAF GND'], specs:/MAF/i, stream:/^MAF\b/i,
+      lead:'Bandingkan pembacaan aliran udara pada kondisi mesin yang ditentukan dengan Data Scan Tool. Catat putaran mesin bersama hasilnya.'},
+    iat:{name:'sensor suhu udara masuk IAT', assembly:'unit sensor MAF dan IAT', data:'INTAKE AIR TEMP',
+      pins:['IAT SIG','SENS GND'], specs:/IAT/i, stream:/^INTAKE AIR TEMP/i,
+      lead:'Cocokkan suhu udara masuk dengan kondisi udara saat pengujian. Kanal suhu berbagi soket dengan MAF. Ikuti jalur IAT.'},
+    map:{name:'sensor tekanan manifold MAP', assembly:'sensor MAP', data:'MAP',
+      pins:['MAP SIG','VREF +5V','SENS GND'], specs:/MAP/i, stream:/^MAP\b/i,
+      lead:'Catat tekanan manifold dan kondisi mesin pada saat pengambilan data. Gunakan acuan yang sesuai dengan kondisi tersebut.'},
+    ect:{name:'sensor suhu cairan pendingin ECT', assembly:'sensor ECT', data:'COOLANT TEMP',
+      pins:['ECT SIG','SENS GND'], specs:/ECT|C37-24|C37-57/i, stream:/^COOLANT TEMP/i,
+      lead:'Periksa kewajaran pembacaan suhu cairan pendingin terhadap kondisi mesin saat pengujian.'},
+    ac:{name:'sensor tekanan refrigeran A/C', assembly:'sensor tekanan refrigeran A/C', data:'A/C PRESSURE',
+      pins:['ACP SIG','VREF +5V','SENS GND'], specs:/A\/C Pressure/i, stream:/^A\/C PRESSURE/i,
+      lead:'Ikuti pemeriksaan suplai sensor menurut cabang manual. Catat kondisi A/C bersama nilai tekanan jika parameter tersedia. Pembacaan sensor saja belum memastikan jumlah refrigeran.'},
+    eld:{name:'sensor arus beban listrik', assembly:'sensor arus beban listrik', data:'BATTERY CURRENT',
+      pins:['ELD SIG','VREF +5V','SENS GND'], specs:/ELC Sensor|ELD Sensor/i, stream:/^BATTERY CURRENT/i,
+      lead:'Ikuti pemeriksaan suplai dan massa sensor sebelum menilai keluarannya. Catat beban listrik dan keadaan mesin saat membandingkan data pendukung.'}
+  };
+  function circuitGuide(d, fromSymptom) {
+    const key=procedures[d.code];
+    if (!key) return null;
+    const [kind,section,doc,level]=key;
+    const info=sensors[kind];
+    if (section!==d.section_code || doc!==d.suzuki_doc_id) {
+      return {
+        circuit_guide:true, diagnosis_title:d.code+' · rujukan perlu dicocokkan',
+        manual_book_section:d.code+' · verifikasi edisi manual dan nomor dokumen',
+        cause_summary:'Kecocokan dokumen belum dipastikan. Tahan kesimpulan.',
+        cause_items:[],repair_options:[],relearn_reset_steps:[],sensor_standards:[],scanner_standards:[],idle_standards:[],
+        step_by_step_repair:['Cocokkan kode, varian dan edisi manual sebelum melanjutkan.']
+      };
+    }
+    const conn=d.connector;
+    const rows=paths(conn);
+    const linked=info.pins.map(terminal=>rows.filter(p=>p.terminal===terminal));
+    const route = linked.every(a=>a.length===1) && conn?.connector_code
+      ? linked.map(([p])=>`${p.terminal} · ${p.wire_color} · ${conn.connector_code.split(' ')[0]} pin ${p.pin} ↔ ${/^C\d+-/.test(p.ecm_pin)?'ECM ':''}${p.ecm_pin}`).join(' / ')
+      : 'Pemetaan belum lengkap. Cocokkan diagram untuk varian ini.';
+    const chapter=`${d.code} · ${section} · PDF ${d.page}–${d.page_end} · ${doc}`;
+    const stream=(d.scanner_standards || []).filter(s=>info.stream.test(s.parameter));
+    const standard=(d.standard_specs || []).filter(s=>info.specs.test(s.parameter));
+    const focus=`${d.code} menjelaskan sinyal ${info.name} yang ${level}. Bedakan gangguan rangkaian dari kerusakan komponen.`;
+    return {
+      circuit_guide:true, focus_data:info.data, diagnosis_title:label(d.code),
+      system_category:kind==='ac'||kind==='eld'?'Kelistrikan':kind==='ect'?'Pendingin':'Udara',
+      group_category:kind==='ac'||kind==='eld'||kind==='ect'?'Pendukung':'Pembakaran',
+      manual_book_section:'Panduan AGOS · '+chapter,
+      cause_summary:(fromSymptom?'Rujukan gejala. Pastikan kode dengan scanner. ':'') + focus,
+      cause_items:[
+        {title:'Koneksi atau jalur '+info.name,desc:route},
+        {title:'Respons '+info.name,desc:info.data+' · '+info.lead},
+        {title:'Gangguan sesekali atau pada sisi ECM',desc:'Jika gangguan tidak muncul saat diperiksa, cocokkan kondisi kejadian dan koneksi. Tinjau ECM hanya melalui cabang manual yang sesuai.'}
+      ],
+      repair_options:[
+        {title:'Verifikasi rangkaian '+info.name,desc:'Catat parameter, satuan, kondisi pengujian serta hasil perbandingan dengan '+section+'.'},
+        {title:'Perbaiki konektor atau jalur yang terbukti bermasalah',desc:'Catat lokasi dan bukti kerusakan. Verifikasi ulang sesudah perbaikan.'},
+        {title:'Ganti '+info.assembly+' jika kerusakan terkonfirmasi',desc:'Gunakan opsi ini hanya jika hasil pengujian pada cabang manual mengarah ke unit tersebut dan gangguan jalur telah disisihkan.'}
+      ],
+      step_by_step_repair:[
+        `Catat bukti untuk ${d.code} 1) Simpan status asli, Pending dan freeze frame yang tersedia. 2) Pastikan pemeriksaan awal sistem kontrol mesin dan emisi sesuai manual telah dilakukan.`,
+        `Fokus pemeriksaan · ${info.data} 1) ${info.lead} 2) Jika alat tidak menampilkan parameter ini, catat keterbatasannya. Jangan menebak hasil.`,
+        `Telusuri rangkaian sesuai ${section} 1) ${route} 2) Cocokkan sisi soket, keadaan konektor dan kondisi pengujian di manual. Ikuti cabang sesuai hasil, tanpa menyimpulkan kerusakan hanya dari warna kabel.`,
+        `Tentukan tindak lanjut 1) Bila hasil menyimpang, lanjutkan pemeriksaan pembeda di ${section}. Jika gejala tidak muncul, periksa riwayat gangguan sesekali. 2) Catat bukti sebelum memilih tindakan. Bandingkan scan ulang pada kondisi uji yang sesuai.`
+      ],
+      relearn_reset_steps:['Ikuti ketentuan setelah perbaikan di manual untuk pekerjaan yang benar-benar dilakukan. Kode ini saja tidak menentukan perlunya reset atau kalibrasi.'],
+      sensor_standards:standard, idle_standards:d.idle_standards || [],scanner_standards:stream
+    };
+  }
+
   function advise(a,code,fromSymptom=false) {
     if (!a) return a;
     const d=entry(code);
@@ -94,6 +193,8 @@
       out.repair_options=d.curated_repair_options;
       out.relearn_reset_steps=['Simpan hasil pemeriksaan. Ikuti ketentuan reset khusus '+d.section_code+' hanya setelah penyebab terkonfirmasi.'];
     }
+    const guide=circuitGuide(d,fromSymptom);
+    if (guide) Object.assign(out,guide);
     return out;
   }
   function apply(result) {
@@ -155,5 +256,5 @@
       manualSourceVerified:false, needsPhysicalConfirm:true, isCoilCircuit:isCoil,
       coilArchKey:isCoil?'suzuki_jb420_builtin':null,coilCyl:cyl,wires,steps};
   }
-  global.JB420Ref={entry,label,summary,atlasCodes,atlasTarget,valid,paths,pinRows,reference,advise,apply,requiresReference:key=>groups.has(key)};
+  global.JB420Ref={entry,label,summary,hasCircuitGuide:code=>Object.prototype.hasOwnProperty.call(procedures,code),atlasCodes,atlasTarget,valid,paths,pinRows,reference,advise,apply,requiresReference:key=>groups.has(key)};
 })(window);

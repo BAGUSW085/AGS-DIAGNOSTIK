@@ -14,7 +14,59 @@
   const codeLine=a=>a.map(esc).join(' · ');
   const counts=s=>s.observations.map(o=>o.baseCode+' '+(o.status || '?')).join(', ') || 'Tanpa kode';
   let scan=null, available=[], changed=false, lastSaved='', baseline=null, second=null;
+  let selectedCode='', lastRank='', planNow=null;
+  const contextBox=el('sc-context');
+  function contextText() {
+    if (!scan || !planNow || !selectedCode) return '';
+    const rows=scan.observations.filter(o=>o.baseCode===selectedCode);
+    const state=[...new Set(rows.map(o=>(o.module || 'Modul ?')+' · '+(o.status || 'Status ?')))].join(' / ');
+    const top=planNow.first;
+    let hint='';
+    const history=rows.length && rows.every(o=>o.status==='History');
+    if (!rows.length) hint='Rujukan tambahan. Kode ini tidak ada pada daftar scan.';
+    else if (history) hint='Riwayat gangguan. Cocokkan dengan keluhan dan bukti berulang sebelum mempertimbangkan tindakan.';
+    else if (planNow.warnings[selectedCode]) hint='Di luar prioritas saat ini · '+planNow.warnings[selectedCode]+'.';
+    else if (top.includes(selectedCode)) hint=top.length>1?'Prioritas setara.':'Prioritas pertama.';
+    const other=top.length && !top.includes(selectedCode);
+    if (other) hint+=' Prioritas pemeriksaan · '+top.join(' / ')+'.';
+    return [selectedCode,state,hint.trim()].filter(Boolean).join(' · ');
+  }
+  function reflect(code) {
+    selectedCode=code;
+    const str=contextText();
+    contextBox.hidden=!str;
+    contextBox.replaceChildren();
+    if (!str) return;
+    const note=document.createElement('span');
+    note.textContent=str;
+    contextBox.append(note);
+    const top=planNow.first;
+    if (top.length && !top.includes(code)) {
+      for (const target of top.filter(c=>available.includes(c))) {
+        const jump=document.createElement('button');
+        jump.type='button';
+        jump.textContent='Buka '+target;
+        jump.addEventListener('click',()=>global.selectActiveResultDtc(target));
+        contextBox.append(jump);
+      }
+    }
+  }
+  function applyPriority(plan) {
+    const token=plan.first.join(',');
+    const changed=lastRank!==token;
+    lastRank=token;
+    planNow=plan;
+    // Ikuti perubahan prioritas. Tetap izinkan tab lain dibuka untuk membandingkan bukti.
+    const next=plan.first.find(c=>available.includes(c));
+    if (changed && next && !plan.first.includes(selectedCode)) global.selectActiveResultDtc(next);
+    reflect(selectedCode);
+  }
   function clear() {
+    lastRank='';
+    selectedCode='';
+    planNow=null;
+    contextBox.hidden=true;
+    contextBox.replaceChildren();
     host.hidden=true;
     host.replaceChildren();
     scan=null;
@@ -102,6 +154,7 @@
       o.orderSource=lead || null;
     }
     const plan=S.analyse(scan);
+    applyPriority(plan);
     let title, reason;
     if (!plan.ok) {
       title='Cocokkan varian kendaraan';
@@ -121,7 +174,7 @@
     const ranked=plan.levels.map(l=>`<span><b>${l.rank}</b> ${codeLine(l.codes)}</span>`).join(' <span aria-hidden="true">→</span> ');
     const blocked=plan.blocked.map(b=>`<div class="sc-blocked"><b>Kaitan perlu dikonfirmasi</b>
       <p>${codeLine(b.rule.allOf)}. Periksa kembali ${b.why.map(esc).join(', ')}. Semua anggota harus Current pada pembacaan ECM yang sama.</p></div>`).join('');
-    const extras=plan.unrelated.filter(c=>!plan.first.includes(c) && !plan.blocked.some(b=>b.rule.allOf.includes(c))).map(c=>esc(c)+(a.warnings[c]?' ('+esc(a.warnings[c])+')':''));
+    const extras=plan.unrelated.filter(c=>!plan.active.includes(c) && !plan.blocked.some(b=>b.rule.allOf.includes(c))).map(c=>esc(c)+(a.warnings[c]?' ('+esc(a.warnings[c])+')':''));
     const extraWarnings=rows.filter(o=>o.module && o.module!=='ECM' && S.engine(o.baseCode))
       .map(o=>esc(o.baseCode)+' ('+esc(o.module)+')');
     const secondary=rows.some(o=>o.status && !['Current','History'].includes(o.status));
@@ -155,6 +208,7 @@
     if (!draft.observations.length) return;
     scan=draft;
     available=data.active_dtc_codes || [];
+    selectedCode=available[0] || "";
     const expanded=scan.observations.length>1 || scan.observations.some(o=>o.rawStatus);
     host.hidden=false;
     host.innerHTML=`<div id="sc-danger" class="sc-danger" role="alert" hidden><b>Lampu mesin dilaporkan berkedip.</b> Jika terjadi misfire, ada risiko kerusakan katalis. Utamakan prosedur keselamatan pabrikan sebelum melanjutkan pemeriksaan.</div>
@@ -200,7 +254,8 @@
     global.selectActiveResultDtc(code);
     if (dest==='wiring') return global.openJb420AtlasByDtc(code,'photo');
     global.selectDiagResultTab(dest);
-    el('diag-sec-'+dest).scrollIntoView({block:'center'});
+    const target=dest==='standar' ? el('table-scanner-standards') : el('diag-sec-'+dest);
+    target.scrollIntoView({block:dest==='standar'?'center':'start'});
   }
   function refreshLog() {
     try {
@@ -412,5 +467,5 @@
     const id=event.target.closest('button[data-journal]')?.dataset.journal;
     if (id) openLog(id);
   });
-  global.JB420ScanUI={start,clear,refreshLog,forPrint,saved,linkButton,dirty:()=>changed};
+  global.JB420ScanUI={start,clear,reflect,contextText,refreshLog,forPrint,saved,linkButton,dirty:()=>changed};
 })(window);

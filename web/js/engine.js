@@ -352,7 +352,9 @@
 
   function getRepairManualGuidance(diagnosis, dtc) {
     const code=splitDtcCodes(dtc || '')[0];
-    const advice=describeSymptoms(diagnosis, dtc);
+    // Utamakan panduan spesifik. Jangan mencampur saran dari kode lain.
+    if (global.JB420Ref.hasCircuitGuide(code)) return global.JB420Ref.advise({},code);
+    const advice=describeSymptoms(diagnosis, code || dtc);
     return global.JB420Ref.entry(code) ? global.JB420Ref.advise(advice,code) : advice;
   }
 

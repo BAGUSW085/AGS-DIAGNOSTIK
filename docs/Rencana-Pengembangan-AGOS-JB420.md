@@ -1,14 +1,17 @@
 # Rencana pengembangan AGOS Smart Diagnostik JB420
 
-**26 Desember 2026 · Suzuki Grand Vitara JB420 J20A · Paket lokal v4.0.0-m1.3**
+**26 Desember 2026 · Suzuki Grand Vitara JB420 J20A · Paket lokal v4.0.0-m1.3.1**
 
 ## Status proyek
 
-Pratinjau M1.2.2 telah diperiksa lewat browser. Versi M1.3 tersedia dalam paket uji terpisah. Integrasi pada komputer bengkel, uji langsung dengan scanner dan penilaian mekanik masih menunggu. Hasil perangkat lunak tersedia di [Uji M1.3](UJI-M1.3.md). Gunakan [petunjuk paket](../MULAI-DI-SINI.md) untuk pengujian di Antigravity.
+Pratinjau M1.3 telah diperiksa pada enam skenario. Pengujian menemukan perbedaan antara prioritas dan tab awal serta saran generik untuk kode sensor. M1.3.1 tersedia sebagai [paket koreksi lokal](KOREKSI-M1.3.1.md). Rincian desain awal tersimpan di [Uji M1.3](UJI-M1.3.md). Gunakan [petunjuk paket](../MULAI-DI-SINI.md) untuk menguji integrasi di Antigravity. Pengujian pada kendaraan dan penilaian mekanik masih menunggu.
 
 **Keputusan produk** — Opsi C dipertahankan. Mekanik akan mendapat panduan langkah demi langkah dan bisa bertanya kepada AI dalam kasus yang sama. M1.3 menjalankan aturan lokal tanpa koneksi ke layanan AI.
 
 ## Sebelum melanjutkan ke M1.4
+
+- Uji tab P0102 pada urutan masukan P0302, P0171, P0102. Uji P0123 dan P0223 dengan Current lalu History. Pastikan petunjuk B.1, B.2 dan SOP sesuai kode yang sedang dibuka.
+- Periksa kesesuaian panduan pada kode di luar 16 kode koreksi sebelum memakainya untuk panduan bengkel.
 
 - Minta mekanik menguji satu pasangan Current, lalu mengganti salah satunya menjadi History dan menjelaskan perubahan saran dengan kata-kata sendiri.
 - Cocokkan format contoh yang sudah disamarkan dengan keluaran ThinkDiag 2 dan Diagzone Pro untuk kendaraan dan modul yang sama. Jangan menganggap format tempel uji universal.
@@ -20,7 +23,7 @@ Pratinjau M1.2.2 telah diperiksa lewat browser. Versi M1.3 tersedia dalam paket 
 
 | Tahap | Hasil untuk mekanik | Cara menilai hasil |
 |---|---|---|
-| M1.3 · Multi-DTC dalam uji lokal | Status per kode, dugaan bersama atau terpisah, prioritas beralasan, perbandingan scan awal dan ulang. | Ubah satu status dari Current ke History dan periksa perubahan saran. Balik urutan input tanpa mengubah bukti. |
+| M1.3.1 · Koreksi Multi-DTC dalam uji lokal | Status per kode, dugaan bersama atau terpisah, prioritas beralasan, perbandingan scan awal dan ulang. | Ubah satu status dari Current ke History dan periksa perubahan saran. Balik urutan input tanpa mengubah bukti. |
 | M1.4 · Jalur kelistrikan | Fungsi kabel, titik asal dan tujuan, gambar soket, jalur yang disorot, kondisi ukur dan halaman manual. | Mekanik dapat membedakan dua kabel berwarna sama dan menemukan kedua terminal tanpa menebak. |
 | M1.5 · Interpretasi hasil | Mekanik mengisi hasil ukur, satuan dan kondisi uji. AGOS menunjukkan dugaan yang didukung, melemah atau masih perlu bukti. | Hasil pengukuran yang belum lengkap atau standar yang bertentangan tidak menghasilkan vonis komponen rusak. |
 | M1.6 · AI berbasis manual | AI mencari bagian manual yang relevan dengan kendaraan, mesin, modul dan DTC, lalu menyebut sumber jawabannya. | Uji pertanyaan yang memiliki sumber, salah varian dan yang tidak terjawab. Pastikan pin dan nilai teknis dapat ditelusuri. |

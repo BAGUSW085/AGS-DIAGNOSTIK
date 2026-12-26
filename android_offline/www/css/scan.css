@@ -68,3 +68,11 @@
   .sc-tools strong { width:100%; }
 }
 @media print { #scan-log, #scan-dialog, #scan-diagnostics { display:none !important; } }
+#sc-context {
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  background:var(--agos-surface); border-left:3px solid var(--agos-accent-text);
+  padding:10px 14px; border-radius:8px;
+}
+#sc-context span { flex:1 1 250px; }
+#sc-context button { font-size:13px; color:var(--agos-accent-text); }
+#sc-sop-note, #sc-context, #diag-sec-sop { scroll-margin-top:80px; }
