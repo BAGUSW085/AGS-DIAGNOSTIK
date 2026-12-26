@@ -140,8 +140,7 @@
     P0563: { system: 'Engine / Powertrain (ECM) · Charging / Power', description_id: 'Tegangan Sistem Kelistrikan Terlalu Tinggi (> 16.0V)', possible_causes: 'IC Regulator alternator rusak (overcharging).', severity_level: 'HIGH' }
   };
 
-  const NO_DTC_TOKENS = new Set(['-', 'TIDAK', 'ADA', 'NONE', 'NIL', 'KOSONG']);
-  const DTC_SCANNER_SUFFIX_RE = /^([PCBU][0-9A-F]{4})-?[0-9A-F]{2}$/;
+
 
   function preprocessSymptomTokens(text) {
     if (!text) return [];
@@ -156,35 +155,11 @@
   }
 
   function splitDtcCodes(raw) {
-    const codes = [];
-    const parts = String(raw || '').trim().toUpperCase().split(/[,;\s]+/);
-    for (let tok of parts) {
-      if (!tok || NO_DTC_TOKENS.has(tok)) continue;
-      const m = tok.match(DTC_SCANNER_SUFFIX_RE);
-      if (m) tok = m[1];
-      if (!codes.includes(tok)) codes.push(tok);
-    }
-    return codes;
+    return global.AgosScope.extractCodes(raw);
   }
 
   function extractAllRequestDtcs(req) {
-    const codes = splitDtcCodes(req.dtc);
-    const combined = `${req.dtc || ''} ${req.complaint || ''} ${req.symptom || ''}`.toUpperCase();
-    const stdMatches = combined.matchAll(/\b([PCBU][0-9A-F]{4})(?:-?[0-9A-F]{2})?\b/g);
-    for (const m of stdMatches) {
-      if (!codes.includes(m[1])) codes.push(m[1]);
-    }
-    const klsMatches = combined.matchAll(/\bKLS-(\d{1,2})\b/g);
-    for (const m of klsMatches) {
-      const k = `KLS-${m[1]}`;
-      if (!codes.includes(k)) codes.push(k);
-    }
-    const noMatches = combined.matchAll(/\bDTC\s*NO\.?\s*(\d{1,2})\b/g);
-    for (const m of noMatches) {
-      const k = `KLS-${m[1]}`;
-      if (!codes.includes(k)) codes.push(k);
-    }
-    return codes;
+    return splitDtcCodes([req.dtc, req.complaint, req.symptom].join(' '));
   }
 
   function areSameDtcSubsystem(c1, c2) {
@@ -319,22 +294,6 @@
       normalizedText *= 0.45;
     }
     return normalizedText;
-  }
-
-  function buildOfflineCustomerSummary(advice, req, reqCodes) {
-    const veh = `${req.brand || ''} ${req.model || ''}`.trim() || 'kendaraan Anda';
-    const sys = String((advice && advice.system_category) || 'mesin').toLowerCase();
-    const codeTxt = reqCodes.length ? ` (kode komputer ${reqCodes.slice(0, 2).join(', ')})` : '';
-    const firstAct = (advice && advice.repair_options && advice.repair_options[0] && advice.repair_options[0].title) || '';
-    let core = `Komputer mesin ${veh} mendeteksi gangguan pada bagian ${(advice && advice.system_category) || 'mesin'}${codeTxt} (${(advice && advice.diagnosis_title) || 'perlu pemeriksaan'}).`;
-    if (sys.includes('pengapian') || reqCodes.some((c) => /^P030|^P035/.test(c))) {
-      core = `Sistem pengapian (busi atau koil pemantik api) pada ${veh} terdeteksi tidak membakar bensin secara sempurna${codeTxt}, sehingga mesin terasa pincang/bergetar dan tenaga berkurang.`;
-    } else if (sys.includes('udara') || reqCodes.some((c) => ['P0171', 'P0101', 'P0105', 'P0107', 'P0507'].includes(c))) {
-      core = `Aliran udara yang masuk ke mesin ${veh} tidak seimbang${codeTxt} - umumnya karena selang udara/vakum bocor, throttle kotor, atau sensor udara kotor sehingga mesin terasa brebet dan boros BBM.`;
-    } else if (sys.includes('pendingin') || reqCodes.some((c) => /^P011|^P0128|^P048/.test(c))) {
-      core = `Sistem pendingin mesin ${veh} (sensor suhu air atau kipas radiator) terdeteksi bermasalah${codeTxt}. Segera ditangani agar suhu mesin tetap aman dari overheat.`;
-    }
-    return core + (firstAct ? ` Langkah yang disarankan bengkel: ${firstAct}, lalu lakukan uji jalan.` : ' Mekanik akan memeriksa komponen terkait terlebih dahulu sebelum penggantian suku cadang.');
   }
 
   function calculateLiveSimilarity(req, c) {
@@ -1239,7 +1198,10 @@
 
   async function searchWeightedCases(req) {
     const store = await global.AgosDataStore.ensureLoaded();
-    const cases = await global.AgosDataStore.getAllCases();
+    // Tampilkan contoh hanya di tab Kasus. Pengaturan tampilan tidak
+    // mengubah pembanding diagnosis atau skor kendaraan pelanggan.
+    const cases = (await global.AgosDataStore.getAllCases({includePractice:false}))
+      .filter(c => global.AgosScope.isCaseInScope(c, store.dtcCatalogMap));
     const wiringRows = store.wiringDiagrams;
     const sensorRows = store.sensorSpecs;
     const dtcCodeMap = store.dtcCodeMap;
@@ -1273,6 +1235,11 @@
     }
 
     const reqCodes = scopeCheck.inScopeCodes;
+    if (scopeCheck.outOfScope.length) {
+      req = {...req, dtc:reqCodes.join(', '),
+        complaint:scopeApi.removeUnlisted(req.complaint,reqCodes),
+        symptom:scopeApi.removeUnlisted(req.symptom,reqCodes)};
+    }
     const manualDtcEntries = [];
     const rawTextLow = `${req.complaint || ''} ${req.symptom || ''}`.toLowerCase();
     const isNoStart = Boolean(scopeApi && scopeApi.isNoStartQuery(rawTextLow));
@@ -1341,8 +1308,7 @@
     const systemStats = {};
     SYSTEM_DEFINITIONS.forEach((s) => { systemStats[s.name] = []; });
 
-    let exactHistoricalDtcBest = 0.0;
-    const reqCodesSet = new Set(reqCodes);
+    let manualRef = null;
     const scoredItems = [];
 
     for (const c of cases) {
@@ -1351,7 +1317,7 @@
       let totScore = (hasAnyLiveData && lScore !== null)
         ? (0.85 * tScore + 0.15 * lScore)
         : tScore;
-      const verStatus = String(c.verification_status || 'TERVERIFIKASI').toUpperCase();
+      const verStatus = String(c.verification_status || 'DRAFT').toUpperCase();
       if (verStatus === 'TERVERIFIKASI' && totScore > 0.0) {
         totScore = Math.min(totScore + 0.02, 1.0);
       }
@@ -1361,11 +1327,6 @@
         ? Math.abs(Number(req.odometer_km) - Number(c.odometer_km)) : null;
       const yearDiff = (req.year != null && req.year !== '' && c.year != null)
         ? Math.abs(Number(req.year) - Number(c.year)) : null;
-
-      const caseCodesSet = new Set(splitDtcCodes(c.dtc));
-      if (reqCodesSet.size > 0 && setIntersectionCount(reqCodesSet, caseCodesSet) > 0) {
-        if (totScore > exactHistoricalDtcBest) exactHistoricalDtcBest = totScore;
-      }
 
       const cSys = c.system_category || 'Udara';
       if (systemStats[cSys]) {
@@ -1411,53 +1372,22 @@
       const manualAdvice = buildAdviceFromManualDtcEntries(manualDtcEntries, wiringRows, sensorRows, dtcCatalogMap);
       const primaryDtc = manualDtcEntries[0];
       const allCodesStr = manualDtcEntries.map((d) => d.code).join(', ');
-      let [mSys, mGrp] = classifyDtcWorkshopSystem(primaryDtc.code, primaryDtc.system, primaryDtc.description_id);
+      let [mSys] = classifyDtcWorkshopSystem(primaryDtc.code, primaryDtc.system, primaryDtc.description_id);
       if (systemStats[manualAdvice.system_category]) {
         mSys = manualAdvice.system_category;
-        mGrp = manualAdvice.group_category;
       }
-
-      const manualScore = reqCodes.length > 0
-        ? (exactHistoricalDtcBest < 0.88 ? 0.94 : 0.88)
-        : 0.84;
 
       const manualCaseCode = `MANUAL-${primaryDtc.code}`;
       const manualDiagLabel = manualDtcEntries.length === 1
         ? `${primaryDtc.description_id} (DTC ${allCodesStr})`
         : 'Multi-DTC Manual Resmi: ' + manualDtcEntries.map((d) => `${d.code} ${d.description_id}`).join('; ');
 
-      let manualRepairShort = '';
-      if (manualAdvice.repair_options && manualAdvice.repair_options.length > 0) {
-        manualRepairShort = manualAdvice.repair_options.slice(0, 2).map((o) => o.title).join(' / ');
-      } else if (manualAdvice.step_by_step_repair && manualAdvice.step_by_step_repair.length > 0) {
-        manualRepairShort = manualAdvice.step_by_step_repair[0].replace(/^[0-9.\s]+/, '');
-      } else {
-        manualRepairShort = `Periksa sirkuit & konektor sesuai ${primaryDtc.system}`;
-      }
-
-
+      // Rujukan manual mengikuti kode yang dibaca. Hanya rekaman
+      // bengkel yang masuk pemeringkatan dan perhitungan kemiripan CBR.
       if (!filteredSystem || filteredSystem.toLowerCase() === mSys.toLowerCase() || reqCodes.length > 0) {
-        scoredItems.push({
-          rank: 1,
-          case_code: manualCaseCode,
-          brand: String(req.brand || '').trim() || 'Suzuki / OBD-II',
-          model: String(req.model || '').trim() || 'Manual Book JB420',
-          year: null,
-          engine_capacity: null,
-          complaint: String(req.complaint || '').trim() || `Indikator MIL / DTC ${allCodesStr}`,
-          symptom: String(req.symptom || '').trim() || primaryDtc.description_id,
-          dtc: allCodesStr,
-          final_diagnosis: manualDiagLabel,
-          repair_action: manualRepairShort,
-          system_category: mSys,
-          group_category: mGrp,
-          text_score: Math.round(manualScore * 1000) / 10,
-          live_score: null,
-          total_score: Math.round(manualScore * 1000) / 10,
-          category_label: determineCategory(manualScore),
-          inspection_findings: primaryDtc.possible_causes,
-          manual_advice: manualAdvice
-        });
+        manualRef = {case_code:manualCaseCode, final_diagnosis:manualDiagLabel,
+          system_category:mSys, manual_advice:manualAdvice,
+          total_score:null, category_label:'Rujukan manual'};
       }
     }
 
@@ -1493,7 +1423,7 @@
       };
     });
 
-    const topMatch = scoredItems[0] || null;
+    const topMatch = manualRef || scoredItems[0] || null;
     const topHeadline = topMatch
       ? `${topMatch.final_diagnosis} · ${topMatch.total_score}% (${topMatch.category_label}), referensi ${topMatch.case_code}, sistem ${topMatch.system_category}`
       : 'Tidak ada kasus yang cocok';
@@ -1556,10 +1486,6 @@
       directAdvice.is_pinout_verified = false;
       directAdvice.active_pack_id = 'suzuki_jb420_builtin';
     }
-    if (!directAdvice.customer_summary) {
-      directAdvice.customer_summary = buildOfflineCustomerSummary(directAdvice, req, reqCodes);
-    }
-
     // Bangun peta advice per DTC untuk Switcher Multi-DTC (mis. P0302 P0118)
     const perDtcAdvices = {};
     const activeDtcCodes = manualDtcEntries.map((e) => String(e.code || '').toUpperCase()).filter(Boolean);
@@ -1570,9 +1496,6 @@
       singleAdv.is_pinout_verified = false;
       singleAdv.active_pack_id = 'suzuki_jb420_builtin';
       singleAdv.primary_dtc_code = codeKey;
-      if (!singleAdv.customer_summary) {
-        singleAdv.customer_summary = buildOfflineCustomerSummary(singleAdv, req, [codeKey]);
-      }
       perDtcAdvices[codeKey] = singleAdv;
     }
     if (activeDtcCodes.length === 1 && perDtcAdvices[activeDtcCodes[0]]) {
@@ -1583,6 +1506,7 @@
     return global.JB420Ref.apply({
       out_of_scope: false,
       out_of_scope_warnings: scopeCheck.outOfScope,
+      from_symptom: !reqCodes.length && activeDtcCodes.length > 0,
       no_start_flow: isNoStart,
       no_start_steps: (isNoStart && scopeApi) ? scopeApi.NO_START_FLOW : [],
       active_dtc_codes: activeDtcCodes,
@@ -1593,7 +1517,7 @@
       top_score_percent: topMatch ? topMatch.total_score : 0.0,
       top_category_label: topMatch ? topMatch.category_label : (isNoStart ? 'Panduan Alur Cek' : 'Kurang mirip'),
       system_filter_applied: filteredSystem,
-      ranked_matches: scoredItems.filter(m => !String(m.case_code).startsWith('MANUAL-'))
+      ranked_matches: scoredItems
         .slice(0, 20).map((m, i) => ({...m, rank:i+1})),
       system_summaries: summaries,
       direct_manual_advice: directAdvice

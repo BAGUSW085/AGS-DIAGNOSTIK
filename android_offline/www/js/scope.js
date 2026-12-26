@@ -9,7 +9,7 @@
   'use strict';
 
   const DEFAULT_CONFIG = {
-    version: '4.0.0-m1.2.1',
+    version: '4.0.0-m1.2.2',
     scope_label: 'JB420 Engine + Immobilizer',
     vehicle: {
       brand: 'Suzuki',
@@ -137,63 +137,35 @@
       };
     }
 
-    // Deteksi heuristik kode non-engine yang tidak ada di katalog JB420
-    if (/^C[0-9A-F]{4}$/.test(code)) {
-      return {
-        inScope: false,
-        code,
-        chapter: '4E',
-        systemName: 'ABS / Chassis',
-        message: `Kode ${code} di luar cakupan diagnosa engine versi ini (Sistem ABS / Chassis).`
-      };
-    }
-    if (/^B[0-9A-F]{4}$/.test(code)) {
-      return {
-        inScope: false,
-        code,
-        chapter: '8B/7B/10B',
-        systemName: 'Bodi / SRS Air Bag / AC',
-        message: `Kode ${code} di luar cakupan diagnosa engine versi ini (Sistem Bodi / SRS Air Bag / HVAC).`
-      };
-    }
-    if (/^P0[789][0-9A-F]{2}$|^P1[78][0-9A-F]{2}$/.test(code)) {
-      return {
-        inScope: false,
-        code,
-        chapter: '5A',
-        systemName: 'Transmisi Otomatis (TCM A/T)',
-        message: `Kode ${code} di luar cakupan diagnosa engine versi ini (Sistem Transmisi Otomatis / TCM).`
-      };
-    }
-    if (/^KLS-\d{1,2}$/.test(code)) {
-      return {
-        inScope: false,
-        code,
-        chapter: '10E',
-        systemName: 'Keyless Start System (KSCM)',
-        message: `Kode ${code} di luar cakupan diagnosa engine versi ini (Sistem Keyless Start / KSCM).`
-      };
-    }
-    if (/^U[0-9A-F]{4}$/.test(code)) {
-      return {
-        inScope: false,
-        code,
-        chapter: '4E/10B',
-        systemName: 'Jaringan Non-Engine (ABS/BCM)',
-        message: `Kode ${code} di luar cakupan diagnosa engine versi ini (Jaringan ABS / BCM). Gunakan kode CAN ECM seperti P1674 / P1676 / P1678.`
-      };
-    }
+    // Jangan menerka sistem dari awalan DTC yang tidak ada di katalog.
+    return { inScope:false, code, chapter:'', unknown:true,
+      systemName:'Belum terdaftar di katalog JB420',
+      message:`Kode ${code} tidak terdaftar di katalog aktif JB420. Periksa kembali kode pada scanner.` };
+  }
 
-    return { inScope: true, code, chapter: '1A', systemName: 'Engine / OBD-II Powertrain' };
+  // Satu pembaca kode untuk pencarian, Atlas, skor kasus dan Pustaka.
+  // Normalisasi sufiks dua digit scanner tanpa mengubah urutan input.
+  const DTC_PATTERN = /\b(?:([PCBU][0-9A-F]{4})(?:-?[0-9A-F]{2})?|(?:KLS-|DTC\s*NO\.?\s*)(\d{1,2}))\b/gi;
+  function extractCodes(input) {
+    const found = new Set();
+    for (const m of String(input || '').matchAll(DTC_PATTERN)) {
+      found.add(m[1] ? m[1].toUpperCase() : 'KLS-' + m[2]);
+    }
+    return [...found];
+  }
+
+  function removeUnlisted(input, allowed) {
+    return String(input || '').replace(DTC_PATTERN, (raw, code, kls) =>
+      allowed.includes(code ? code.toUpperCase() : 'KLS-' + kls) ? raw : ' ').trim();
   }
 
   function checkQueryScope(rawText, catalogMapArg) {
-    const text = String(rawText || '').trim().toUpperCase();
-    const matches = Array.from(new Set(text.match(/\b(?:[PCBU][0-9A-F]{4}|KLS-\d{1,2})\b/g) || []));
+    const matches = extractCodes(rawText);
+    const map = catalogMapArg || getCatalogMap();
     const inScopeCodes = [];
     const outOfScope = [];
     matches.forEach((c) => {
-      const res = isDtcInScope(c, catalogMapArg);
+      const res = isDtcInScope(c, map);
       if (res.inScope) inScopeCodes.push(c);
       else outOfScope.push(res);
     });
@@ -349,7 +321,7 @@
     extractChapter,
     isChapterActive,
     isDtcInScope,
-    checkQueryScope,
+    extractCodes, removeUnlisted, checkQueryScope,
     isAtlasModuleActive,
     isCaseInScope,
     getIcmG24Pinouts,

@@ -43,7 +43,20 @@
       signal: p.wire_color+' — '+p.terminal, function:p.function
     }));
   }
-  function advise(a,code) {
+  // Ringkasan awal hanya memuat arti kode. Tidak boleh menarik tindakan
+  // pertama atau hasil perbaikan kendaraan yang berbeda ke teks pelanggan.
+  function summary(code, fromSymptom=false) {
+    const d=entry(code);
+    if (!d || fromSymptom) {
+      return 'Keluhan sudah dicatat. Kami perlu memeriksa kendaraan dan membaca kode gangguan untuk mengetahui penyebabnya.';
+    }
+    const label = ['P0037','P0038'].includes(d.code)
+      ? 'rangkaian pemanas sensor oksigen belakang'
+      : String(d.description_id).replace(/[.\s]+$/, '');
+    return `Kode ${d.code} berkaitan dengan ${label}. Kami perlu memeriksa kendaraan untuk memastikan penyebab dan menentukan tindakan yang sesuai.`;
+  }
+
+  function advise(a,code,fromSymptom=false) {
     if (!a) return a;
     const d=entry(code);
     const out={...a, is_pinout_verified:false, verification_status:'UNVERIFIED'};
@@ -51,13 +64,13 @@
       return {...out, primary_dtc_code:'', connector:null, wiring_pinout:[], sensor_standards:[],
         idle_standards:[],scanner_standards:[],oem_wiring_image:'',atlas_module_id:'',
         sim_circuit_key:'dynamic',manual_page_ref:'',section_code:'',manual_book_section:'Pemeriksaan awal · belum ada rujukan DTC aktif',
-        customer_summary:'Penyebab belum diketahui. Catat keluhan, kondisi kendaraan dan hasil pemindaian.',
+        customer_summary:summary(''),
         cause_summary:'Belum ada bukti untuk menentukan penyebab.',cause_items:[],
         repair_options:[{tag:'Pemeriksaan awal',title:'Catat hasil pemeriksaan',desc:'Identifikasi sistem dan kode sebelum memilih prosedur khusus.'}],
         step_by_step_repair:['Catat kondisi saat keluhan muncul dan baca kode scanner bila tersedia.','Gunakan diagram yang sesuai kendaraan setelah komponen teridentifikasi.'],
         relearn_reset_steps:['Jangan lakukan reset tanpa prosedur yang sesuai.']};
     }
-    Object.assign(out,{primary_dtc_code:d.code,active_pack_id:'suzuki_jb420_builtin',
+    Object.assign(out,{primary_dtc_code:d.code,customer_summary:summary(d.code,fromSymptom),active_pack_id:'suzuki_jb420_builtin',
       section_code:d.section_code,sim_circuit_key:d.sim_circuit_key,manual_page_ref:d.manual_page_ref,
       wiring_cross_ref_note:d.wiring_cross_ref_note,wiring_ref_id:d.wiring_ref_id,shared_with_dtcs:d.shared_with_dtcs,
       oem_wiring_image:d.oem_wiring_image,atlas_module_id:d.atlas_module_id,atlas_photo_index:d.atlas_photo_index,
@@ -68,7 +81,6 @@
       out.sensor_standards=d.standard_specs;
       out.idle_standards=d.idle_standards;
       out.scanner_standards=d.scanner_standards;
-      out.customer_summary=d.code+' · '+d.description_id+'. Penyebab dan kebutuhan penggantian komponen masih harus dikonfirmasi.';
     }
     if (groups.has(d.sim_circuit_key)) {
       out.step_by_step_repair=d.repair_steps;
@@ -85,11 +97,19 @@
       result.top_category_label='Rujukan manual';
       result.top_headline='Kode ditemukan di manual. Penyebab kerusakan masih perlu dibuktikan pada kendaraan.';
     }
+    if (result.from_symptom && String(result.top_case_code || '').startsWith('MANUAL-')) {
+      result.top_category_label='Panduan gejala';
+      result.top_headline='Rujukan dari kata kunci keluhan. Kode pada panduan belum dibaca dari scanner.';
+    }
+    if (!result.ranked_matches?.length && !String(result.top_case_code || '').startsWith('MANUAL-')) {
+      result.top_score_percent=null;
+      result.top_headline='Belum ada kasus bengkel yang dapat dibandingkan. Catat temuan pemeriksaan terlebih dahulu.';
+    }
     const codes=result.active_dtc_codes || [];
     const code=codes[0];
-    result.direct_manual_advice=advise(result.direct_manual_advice,code);
+    result.direct_manual_advice=advise(result.direct_manual_advice,code,result.from_symptom);
     for (const key of Object.keys(result.per_dtc_advices || {})) {
-      result.per_dtc_advices[key]=advise(result.per_dtc_advices[key],key);
+      result.per_dtc_advices[key]=advise(result.per_dtc_advices[key],key,result.from_symptom);
     }
     return result;
   }
@@ -128,5 +148,5 @@
       manualSourceVerified:false, needsPhysicalConfirm:true, isCoilCircuit:isCoil,
       coilArchKey:isCoil?'suzuki_jb420_builtin':null,coilCyl:cyl,wires,steps};
   }
-  global.JB420Ref={entry,atlasCodes,atlasTarget,valid,paths,pinRows,reference,advise,apply,requiresReference:key=>groups.has(key)};
+  global.JB420Ref={entry,summary,atlasCodes,atlasTarget,valid,paths,pinRows,reference,advise,apply,requiresReference:key=>groups.has(key)};
 })(window);

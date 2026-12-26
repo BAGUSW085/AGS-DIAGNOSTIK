@@ -93,6 +93,14 @@ def image_width(p, selector, photo):
 def inspect_code(p, item):
     code = item["code"]
     diagnose(p, code)
+    summary = p.inner_text("#res-customer-summary-text")
+    assert code in summary and "Kami perlu memeriksa kendaraan" in summary
+    assert not any(term in summary.lower() for term in ("ganti ", "lakukan uji jalan", "usulan mekanik", "disarankan bengkel"))
+    assert p.locator('[data-repair-choice][aria-checked="true"]').count() == 0
+    assert not p.is_visible('#review-panel')
+    assert p.inner_text('#manual-proven-action') == 'Belum ada pilihan.'
+    p.locator('[onclick="copyCustomerSummary()"]').evaluate("el=>el.click()")
+    assert p.evaluate("() => navigator.clipboard.readText()").replace("\r\n", "\n") == summary
     photo = Path(item["oem_wiring_image"]).name
     width = image_width(p, "#diag-oem-wiring-img", photo)
     assert p.is_visible("#result-container")
@@ -151,7 +159,7 @@ def inspect_code(p, item):
     assert p.input_value("#jb420-atlas-search") == code
     assert image_width(p, "#jb420-oem-photo-img", photo) == width
     p.locator("#tab-btn-diagnostic").evaluate("b=>b.click()")
-    return dict(kode=code, posisi=positions, referensi_saja=ref, sop=count,
+    return dict(kode=code, ringkasan=summary, salin_cocok=True, pilihan_otomatis=0, posisi=positions, referensi_saja=ref, sop=count,
                 foto=photo, lebar_px=width, rujukan=link, atlas_cocok=True,
                 zoom_diagnosa_cocok=True, tombol_atlas_cocok=True)
 
@@ -167,6 +175,7 @@ def main():
     results = []
     errors = []
     with preview() as p:
+        p.context.grant_permissions(["clipboard-read", "clipboard-write"])
         for item in entries:
             try:
                 results.append(inspect_code(p, item))

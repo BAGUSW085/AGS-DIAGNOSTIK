@@ -76,14 +76,34 @@
     $('jb420-cockpit-atlas').scrollIntoView({block:'start'});
     $('jb420-atlas-search').focus({preventScroll:true});
   };
-  function showReference(code){
+  function showReference(code,scope){
+    const codes=$('bk-codes');
+    codes.replaceChildren();
+    codes.hidden=true;
+    const multi=scope && scope.allCodes.length>1 && !selection;
+
     const ref = code && !selection && window.AgosScope && typeof window.AgosScope.catalogReference === 'function'
       ? window.AgosScope.catalogReference(code, vehicle)
       : null;
     const card=$('bk-reference'),button=$('bk-wiring');
-    card.hidden=!ref;
+    card.hidden=!ref&&!multi;
     button.hidden=true;
     button.onclick=null;
+    if(multi){
+      $('bk-source').textContent='Indeks bawaan JB420';
+      const other=scope.outOfScope.map(item=>item.code);
+      $('bk-location').textContent=[scope.inScopeCodes.length?'Pilih satu kode untuk membuka rujukan.':'',
+        other.length?'Tanpa rujukan aktif di JB420 · '+other.join(', '):''].filter(Boolean).join(' ');
+      for(const c of scope.inScopeCodes) {
+        const link=document.createElement('button');
+        link.type='button';
+        link.textContent=c;
+        link.onclick=()=>{$('bk-q').value=c;offset=0;search()};
+        codes.appendChild(link);
+      }
+      codes.hidden=!codes.childElementCount;
+      return;
+    }
     if(!ref)return;
     $('bk-source').textContent='Indeks bawaan · '+ref.source;
     $('bk-location').textContent=ref.outOfScope ? ref.location : (code+' · '+ref.location);
@@ -95,7 +115,9 @@
   }
   function search(){
     const query=$('bk-q').value.trim().toUpperCase(),results=[];
-    const dtc=/^(?:[PCBU][0-9A-F]{4}|KLS-\d{1,2})$/.test(query);
+    const scope=window.AgosScope.checkQueryScope(query);
+    const code=scope.allCodes.length===1 ? scope.allCodes[0] : '';
+    const dtc=!!code && code===query;
     $('bk-scope').hidden=!vehicle;
     $('bk-car').textContent=vehicle?[vehicle.brand,vehicle.model,vehicle.engine,vehicle.year].filter(Boolean).join(' · '):'';
     $('bk-list').hidden=!!query||!!vehicle;
@@ -105,7 +127,7 @@
     }
     $('bk-hit').innerHTML='';
     $('bk-more').hidden=true;
-    showReference(dtc?query:'');
+    showReference(code,scope);
     if(!query){$('bk-note').textContent=vehicle?'Ketik kode atau kata kunci.':'';return}
     for(const [i,b] of books.entries()){
       if(b.off || (selection&&selection!==b.id) || (vehicle && (!matches(b,vehicle)||(!b.src&&!b.review)))) continue;

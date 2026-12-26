@@ -285,7 +285,7 @@
 
   function getPracticeCount() {
     if (_cache && Array.isArray(_cache.baseCases)) return _cache.baseCases.length;
-    return 14;
+    return 0;
   }
 
   global.AgosDataStore = {

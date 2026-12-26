@@ -44,7 +44,7 @@
         return makeJsonResponse({
           status: 'healthy',
           service: 'Siap Offline · JB420 Engine (94 DTC)',
-          version: '4.0.0-m1.2.1',
+          version: '4.0.0-m1.2.2',
           active_manuals_count: 1,
           jb420_catalog_loaded: true
         });
@@ -56,8 +56,11 @@
         if (raw && raw.out_of_scope) {
           return makeJsonResponse(raw, 200);
         }
+        const query = raw.out_of_scope_warnings?.length
+          ? {...bodyObj, dtc:raw.active_dtc_codes.join(', ')}
+          : bodyObj;
         const result = mm
-          ? await mm.enhanceOfflineSearchResultAsync(bodyObj, raw)
+          ? await mm.enhanceOfflineSearchResultAsync(query, raw)
           : raw;
         return makeJsonResponse(global.JB420Ref.apply(result), 200);
       }
@@ -213,7 +216,7 @@
       }
       if (path.endsWith('/admin/backup') && method === 'GET' && mm) {
         if (!mm.verifyPin(readHeaderPin(options))) return makeJsonResponse({ detail: 'PIN Kepala Bengkel diperlukan.' }, 401);
-        const cases = await global.AgosDataStore.getAllCases();
+        const cases = await global.AgosDataStore.getAllCases({includePractice:false});
         const packs = mm.loadCustomPacks();
         return makeJsonResponse({
           backup_format: 'agos_smart_diagnostik_backup_v1',
@@ -227,10 +230,10 @@
       if (path.endsWith('/admin/restore') && method === 'POST' && mm) {
         if (!mm.verifyPin(readHeaderPin(options))) return makeJsonResponse({ detail: 'PIN Kepala Bengkel diperlukan.' }, 401);
         let addedCases = 0;
-        const existing = await global.AgosDataStore.getAllCases();
+        const existing = await global.AgosDataStore.getAllCases({includePractice:false});
         const existingCodes = new Set(existing.map((c) => c.case_code));
         for (const item of (bodyObj.historical_cases || [])) {
-          if (item && item.case_code && !existingCodes.has(item.case_code)) {
+          if (item && item.case_code && !global.AgosDataStore.isSimulationCase(item) && !existingCodes.has(item.case_code)) {
             await global.AgosDataStore.addCase(item);
             existingCodes.add(item.case_code);
             addedCases++;

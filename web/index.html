@@ -104,7 +104,7 @@
       <div class="agos-v3-rail-footer">
         <div class="agos-v3-status-box" role="status" aria-live="polite">
           <div class="font-bold" style="color:var(--agos-text);" id="server-status-text">Memeriksa penyimpanan lokal…</div>
-          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);">v4.0.0-m1.2.1 · JB420 Engine</div>
+          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);">v4.0.0-m1.2.2 · JB420 Engine</div>
         </div>
       </div>
     </nav>
@@ -171,21 +171,10 @@
               <i class="fa-solid fa-file-waveform text-brand-400" aria-hidden="true"></i>
               Data Kendaraan &amp; Keluhan Kerusakan
             </h2>
-            <button type="button" onclick="document.getElementById('cbr-algo-info-box').classList.toggle('hidden')" class="text-xs font-semibold text-cyan-300 hover:text-white bg-[#080c13] border border-slate-700 hover:border-brand-400 px-3 py-2 rounded-md flex items-center gap-1.5 transition shrink-0">
+            <button type="button" onclick="toggleCbrInfoModal(true)" aria-haspopup="dialog" aria-controls="cbr-algo-info-box" id="info-cbr-diagnosis" class="text-xs font-semibold text-cyan-300 hover:text-white bg-[#080c13] border border-slate-700 hover:border-brand-400 px-3 py-2 rounded-md flex items-center gap-1.5 transition shrink-0">
               <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
               <span>Info Algoritma CBR</span>
             </button>
-          </div>
-
-          <!-- POPOVER PENJELASAN BOBOT ALGORITMA CBR -->
-          <div id="cbr-algo-info-box" class="hidden bg-[#080c13] border border-brand-600/60 rounded-md p-3 text-xs text-slate-300 space-y-1.5">
-            <div class="font-bold text-cyan-300 flex items-center justify-between gap-2">
-              <span><i class="fa-solid fa-sliders mr-1.5" aria-hidden="true"></i>Formula Weighted CBR + Kedekatan KM &amp; Tahun (v2.3.1)</span>
-              <button type="button" onclick="document.getElementById('cbr-algo-info-box').classList.add('hidden')" aria-label="Tutup informasi algoritma CBR" class="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-md text-slate-300 hover:text-white hover:bg-slate-800">
-                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-              </button>
-            </div>
-            <p class="leading-relaxed">Sistem mencocokkan keluhan dengan Basis Pengetahuan Bengkel (34 Kasus Terverifikasi &amp; Impor Excel): <strong>Merek (10%)</strong>, <strong>Model (15%)</strong>, <strong>Kedekatan Tahun (10%)</strong>, <strong>Kedekatan Kilometer (15%)</strong>, <strong>Keluhan &amp; Gejala (25%)</strong>, dan <strong>Kode DTC (25%)</strong>, disertai redistribusi bobot otomatis bila DTC/KM kosong + bonus +2% untuk kasus terverifikasi Kepala Bengkel.</p>
           </div>
 
           <!-- KENDARAAN ACUAN TUNGGAL: SUZUKI GRAND VITARA JB420 (J20A) -->
@@ -582,13 +571,14 @@
               <h4 class="text-xs font-bold text-sky-300 tracking-normal flex flex-wrap items-center gap-1.5">
                 <span class="px-2 py-0.5 rounded bg-sky-500/20 border border-sky-400/50 text-sky-200 font-mono text-xs font-extrabold">SUB-BAB A</span>
                 <i class="fa-solid fa-user-check text-emerald-400"></i>
-                <span>Penjelasan untuk Pemilik Mobil (Bahasa Awam)</span>
+                <span>Ringkasan untuk pelanggan</span>
               </h4>
               <button type="button" onclick="copyCustomerSummary()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-700 border border-slate-700 text-sky-200 font-semibold transition">
                 <i class="fa-solid fa-copy mr-1"></i><span id="copy-cust-summary-lbl">Salin untuk Pelanggan</span>
               </button>
             </div>
-            <div id="res-customer-summary-text" class="text-xs sm:text-sm text-slate-100 leading-relaxed space-y-1.5">-</div>
+            <div id="res-customer-summary-text" aria-live="polite" class="text-xs sm:text-sm text-slate-100 leading-relaxed space-y-1.5">-</div>
+            <div class="review-note" id="review-status"></div>
           </div>
 
           <!-- SUB-BAB B: SUMMARY & ACTION (STRUCTURED ROOT CAUSES & INTERACTIVE MULTI-OPTION REPAIR) -->
@@ -600,10 +590,10 @@
                   <h4 class="text-xs font-bold text-amber-400 tracking-normal flex flex-wrap items-center gap-1.5">
                     <span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 font-mono text-xs font-extrabold">B.1</span>
                     <i class="fa-solid fa-triangle-exclamation"></i>
-                    <span>Akar Masalah Kerusakan</span>
+                    <span>Dugaan akar masalah</span>
                   </h4>
                   <span class="text-xs font-semibold px-2 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-800/60">
-                    Evaluasi Terstruktur
+                    Perlu diperiksa
                   </span>
                 </div>
                 <div class="text-xs text-slate-200 leading-relaxed bg-slate-950/70 border border-slate-800/80 rounded-lg p-3 space-y-1.5" id="manual-cause-summary">
@@ -615,7 +605,7 @@
               </div>
             </div>
 
-            <!-- KARTU KANAN: SUB-BAB B.2 TINDAKAN PERBAIKAN YANG TERBUKTI (MULTI-OPSI INTERAKTIF) -->
+            <!-- KARTU KANAN: SUB-BAB B.2 OPSI UNTUK DITINJAU (MULTI-OPSI INTERAKTIF) -->
             <div class="bg-slate-900/90 border border-emerald-500/30 p-4 rounded-md flex flex-col justify-between space-y-3">
               <div class="space-y-2.5">
                 <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2">
@@ -629,7 +619,7 @@
                   </span>
                 </div>
                 <p class="text-xs text-slate-400">
-                  Klik satu atau beberapa opsi tindakan di bawah sesuai kondisi aktual di kendaraan:
+                  Pilih hanya opsi yang relevan dengan temuan Anda. Urutan opsi tidak menunjukkan peluang kerusakan.
                 </p>
                 <div id="manual-repair-options-list" class="space-y-2">
                   <!-- populated dynamically -->
@@ -639,12 +629,24 @@
               <!-- RINGKASAN OPSI TINDAKAN TERPILIH -->
               <div class="bg-emerald-950/30 border border-emerald-700/50 rounded-lg p-2.5 space-y-1">
                 <div class="flex items-center justify-between text-xs text-emerald-300 font-semibold tracking-normal">
-                  <span><i class="fa-solid fa-screwdriver-wrench mr-1"></i>Tindakan Terpilih:</span>
-                  <span id="selected-options-count-badge" class="font-mono text-emerald-400">1 Opsi Aktif</span>
+                  <span><i class="fa-solid fa-screwdriver-wrench mr-1"></i>Pilihan mekanik</span>
+                  <span id="selected-options-count-badge" class="font-mono text-emerald-400">0 opsi dipilih</span>
                 </div>
                 <p class="text-xs font-semibold text-white leading-snug" id="manual-proven-action">
-                  -
+                  Belum ada pilihan.
                 </p>
+                <div id="review-panel" class="review-panel" hidden>
+                  <label for="review-evidence">Temuan untuk pelanggan</label>
+                  <textarea id="review-evidence" rows="2" maxlength="480" autocomplete="off"
+                    placeholder="Tuliskan hasil pemeriksaan yang mendukung pilihan ini."
+                    oninput="changeReviewEvidence(this.value)"></textarea>
+                  <label class="review-check">
+                    <input type="checkbox" id="review-include" disabled autocomplete="off"
+                      onchange="confirmReview(this.checked)">
+                    <span>Saya sudah memeriksa kendaraan. Sertakan temuan dan usulan ini dalam ringkasan pelanggan.</span>
+                  </label>
+                  <p>Catatan ini hanya untuk sesi diagnosis dan kode aktif. Isi tindakan yang sudah dikerjakan saat menyimpan kasus.</p>
+                </div>
               </div>
             </div>
           </div>
@@ -1062,7 +1064,7 @@
     </section>
 
     <!-- ============================================================== -->
-    <!-- TAB 2: DATABASE KASUS HISTORIS (34 KASUS + AUTO-SYNC EXCEL)    -->
+    <!-- TAB 2: DATABASE KASUS PADA PERANGKAT    -->
     <!-- ============================================================== -->
     <section id="tab-content-database" class="tab-pane space-y-5 hidden">
       <div class="bg-[#111827] border border-slate-700 rounded-lg p-4 sm:p-5 space-y-4">
@@ -1072,7 +1074,7 @@
               <i class="fa-solid fa-folder-tree text-brand-400" aria-hidden="true"></i>
               Database Kasus Kerusakan Mobil (DATA_KASUS)
             </h2>
-            <p id="db-cases-subtitle" class="text-xs text-slate-400">34 Kasus Bengkel Terverifikasi (Basis Pengetahuan CBR) &amp; Auto-Sync Excel (DATA_KASUS_AGOS.xlsx).</p>
+            <p id="db-cases-subtitle" class="text-xs text-slate-400">Memuat jumlah kasus di perangkat ini…</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
             <label for="filter-case-search" class="sr-only">Cari nopol, mobil, keluhan, atau kode DTC</label>
@@ -1105,7 +1107,7 @@
               <span>Tampilkan Contoh Latihan JB420 (<span id="ds-cnt-practice" class="font-mono">0</span>)</span>
             </label>
           </div>
-          <button type="button" onclick="toggleCbrInfoModal(true)" class="text-xs font-semibold text-cyan-300 hover:text-white px-3 py-2 rounded-md bg-[#111827] border border-slate-700 hover:border-brand-400 flex items-center gap-1.5">
+          <button type="button" onclick="toggleCbrInfoModal(true)" aria-haspopup="dialog" aria-controls="cbr-algo-info-box" id="info-cbr-cases" class="text-xs font-semibold text-cyan-300 hover:text-white px-3 py-2 rounded-md bg-[#111827] border border-slate-700 hover:border-brand-400 flex items-center gap-1.5">
             <i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Rumus Weighted CBR</span>
           </button>
         </div>
@@ -1171,6 +1173,7 @@
           <small id="bk-source"></small>
           <div class="bk-row">
             <h3 id="bk-location"></h3>
+            <div id="bk-codes" class="bk-row" hidden></div>
             <button type="button" id="bk-wiring" hidden></button>
           </div>
           <p>Nomor halaman berasal dari indeks bawaan JB420. Periksa edisi buku dan varian kendaraan sebelum menggunakannya.</p>
@@ -1897,7 +1900,7 @@
   <footer class="border-t border-slate-700 bg-[#111827] text-slate-400 text-xs py-3 px-4 mb-16 lg:mb-0">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
       <div>
-        <strong class="text-slate-100">AGOS Smart Diagnostik v4.0.0-m1.2.1</strong> · Instrumen 3 Pilar: Diagnosa Cepat, Kasus Mirip (CBR), dan Wiring Asli OEM (50 Foto HD)
+        <strong class="text-slate-100">AGOS Smart Diagnostik v4.0.0-m1.2.2</strong> · Instrumen 3 Pilar: Diagnosa Cepat, Kasus Mirip (CBR), dan Wiring Asli OEM (50 Foto HD)
       </div>
       <div class="flex items-center gap-3">
         <button type="button" onclick="switchTab('manuals')" class="text-amber-300 hover:text-amber-200 font-semibold py-1">Wiring &amp; DTC OEM</button>
@@ -2021,6 +2024,7 @@
         </div>
 
         <div>
+          <p class="review-note">Catat hanya yang Anda periksa dan kerjakan pada kendaraan ini. Usulan di hasil diagnosis tidak disalin ke hasil akhir.</p>
           <label for="save-findings" class="block text-slate-300 font-medium mb-1">Pemeriksaan Fisik &amp; Sensor</label>
           <textarea id="save-findings" rows="2" required placeholder="Hasil tes: ditemukan sensor O2 belakang putus heater / selang retak..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:border-brand-500"></textarea>
         </div>
@@ -2031,8 +2035,8 @@
             <input type="text" id="save-diagnosis" required placeholder="Sensor O2 Belakang (Bank 1 Sensor 2) rusak" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:border-brand-500">
           </div>
           <div>
-            <label for="save-action" class="block text-slate-300 font-medium mb-1">Tindakan Perbaikan</label>
-            <input type="text" id="save-action" required placeholder="Ganti sensor O2 belakang &amp; reset ECU" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:border-brand-500">
+            <label for="save-action" class="block text-slate-300 font-medium mb-1">Tindakan yang sudah dikerjakan</label>
+            <input type="text" id="save-action" required placeholder="Tuliskan pekerjaan yang telah dilakukan" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white focus:border-brand-500">
           </div>
         </div>
 
@@ -2117,7 +2121,7 @@
       <div class="flex items-center justify-between gap-2 pb-2.5" style="border-bottom:1px solid var(--agos-border);">
         <div>
           <h2 id="settings-modal-title" class="text-base font-extrabold m-0" style="color:var(--agos-text);">Pengaturan AGOS</h2>
-          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);" id="settings-status-text">v4.0.0-m1.2.1 · JB420 Engine · Memeriksa penyimpanan…</div>
+          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);" id="settings-status-text">v4.0.0-m1.2.2 · JB420 Engine · Memeriksa penyimpanan…</div>
         </div>
         <button type="button" onclick="closeSettingsModal()" class="agos-v3-opt-btn" aria-label="Tutup Pengaturan">Tutup</button>
       </div>
@@ -2154,7 +2158,7 @@
       <div class="p-3 rounded space-y-2" style="background:var(--agos-inset);border:1px solid var(--agos-border);">
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-bold" style="color:var(--agos-text);">Pembaruan Web &amp; APK</span>
-          <span class="font-mono text-xs font-bold" style="color:var(--agos-accent-text);">v4.0.0-m1.2.1</span>
+          <span class="font-mono text-xs font-bold" style="color:var(--agos-accent-text);">v4.0.0-m1.2.2</span>
         </div>
         <p class="text-xs m-0 leading-relaxed" style="color:var(--agos-muted);">
           Pembaruan ditarik otomatis dari web online lalu disimpan untuk kerja offline. Data kasus lokal bengkel tidak ikut terhapus.
@@ -2503,6 +2507,27 @@
     </div>
   </div>
 
+  <dialog id="cbr-algo-info-box" class="cbr-details" aria-labelledby="cbr-dialog-title">
+    <header>
+      <h2 id="cbr-dialog-title">Cara kerja Weighted CBR</h2>
+      <button type="button" autofocus onclick="toggleCbrInfoModal(false)" aria-label="Tutup informasi algoritma CBR">Tutup</button>
+    </header>
+    <section>
+      <h3>Kasus di perangkat ini</h3>
+      <p id="cbr-local-summary" role="status">Memuat jumlah kasus…</p>
+      <p>Contoh latihan hanya ditampilkan di tab Kasus. Skor memakai kasus mekanik yang sesuai cakupan JB420, termasuk draf yang diberi label terpisah.</p>
+      <h3>Bobot dasar kemiripan</h3>
+      <dl>
+        <div><dt>Merek</dt><dd>10%</dd></div><div><dt>Model</dt><dd>15%</dd></div>
+        <div><dt>Tahun</dt><dd>10%</dd></div><div><dt>Kilometer</dt><dd>15%</dd></div>
+        <div><dt>Keluhan dan gejala</dt><dd>25%</dd></div><div><dt>Kode DTC</dt><dd>25%</dd></div>
+      </dl>
+      <p>Bobot dihitung ulang sesuai data yang tersedia. Jika kode tidak cocok sama sekali, skor dasar dikalikan 0,45.</p>
+      <p>Jika nilai scanner dapat dibandingkan, bobotnya 15% dan skor dasar 85%. Kasus terverifikasi yang skornya positif mendapat tambahan 2 poin persentase, maksimal 100%.</p>
+      <p class="review-note">Persentase menunjukkan kemiripan dengan kasus sebelumnya. Pastikan penyebab melalui pemeriksaan kendaraan. Rujukan manual ditampilkan tanpa skor.</p>
+    </section>
+  </dialog>
+
     <script src="js/xlsx.full.min.js" defer></script>
   <script src="js/embedded-data.js"></script>
   <script src="js/scope.js"></script>
@@ -2611,12 +2636,15 @@
 
     function copyCustomerSummary() {
       const txt = (document.getElementById('res-customer-summary-text')?.textContent || '').trim();
-      if (!txt || txt === '-') return;
-      navigator.clipboard?.writeText(txt).then(() => {
+      if (!txt || txt === '-' || !activeReview) return;
+      const unavailable = () => showAgosToast('Salin otomatis tidak tersedia. Pilih teks ringkasan untuk menyalin secara manual.');
+      if (!navigator.clipboard?.writeText) return unavailable();
+      navigator.clipboard.writeText(txt).then(() => {
+        if (txt !== document.getElementById('res-customer-summary-text').textContent.trim()) return;
         showAgosToast('Ringkasan untuk pemilik mobil berhasil disalin!');
         const lbl = document.getElementById('copy-cust-summary-lbl');
         if (lbl) { lbl.textContent = 'Tersalin!'; setTimeout(() => { lbl.textContent = 'Salin untuk Pelanggan'; }, 2000); }
-      }).catch(() => {});
+      }).catch(unavailable);
     }
 
     async function openWiringFromDiagnosis() {
@@ -2658,8 +2686,9 @@
       const dtc = document.getElementById('input-dtc').value.trim() || 'Tidak ada DTC tersimpan';
 
       const cause = document.getElementById('manual-cause-summary')?.textContent.trim() || '-';
-      const custSummary = document.getElementById('res-customer-summary-text')?.textContent.trim() || cause;
-      const action = document.getElementById('manual-proven-action')?.textContent.trim() || '-';
+      const custSummary = document.getElementById('res-customer-summary-text')?.textContent.trim() || 'Menunggu pemeriksaan.';
+      const action = activeReview?.confirmed && document.getElementById('review-include').checked
+        ? selectedTitles().join(' + ') : 'Belum ada usulan yang dikonfirmasi mekanik.';
       const sectionLabel = document.getElementById('manual-book-section-label')?.textContent.trim() || 'Buku Pedoman Resmi Servis';
       const adv = window.__lastActiveDiagAdvice || lastDiagnosticData?.direct_manual_advice;
       const pinStatusLabel = !adv?.connector
@@ -2758,21 +2787,21 @@
   </table>
 
   <div class="section-title">1B. PENJELASAN RINGKAS UNTUK PEMILIK MOBIL (BAHASA AWAM)</div>
-  <div class="box" style="background:#f0f9ff;border-color:#7dd3fc;color:#0c4a6e;">
+  <div class="box" style="background:#f0f9ff;border-color:#7dd3fc;color:#0c4a6e;white-space:pre-line;overflow-wrap:anywhere;">
     ${esc(custSummary)}
   </div>
   <table style="display:none"><tr><td></td></tr>
     </tr>
   </table>
 
-  <div class="section-title">2. KESIMPULAN ANALISA KERUSAKAN RESMI BUKU MANUAL</div>
+  <div class="section-title">2. PANDUAN PEMERIKSAAN</div>
   <div class="grid-2">
     <div class="box">
-      <strong style="color:#b45309">Peringatan: Dugaan Akar Masalah:</strong>
+      <strong style="color:#b45309">Dugaan akar masalah</strong>
       <div style="margin-top:3px;line-height:1.35">${esc(cause)}</div>
     </div>
     <div class="box">
-      <strong style="color:#047857">Rekomendasi Tindakan Perbaikan:</strong>
+      <strong style="color:#047857">Usulan mekanik setelah pemeriksaan</strong>
       <div style="margin-top:3px;line-height:1.35">${esc(action)}</div>
     </div>
   </div>
@@ -4012,6 +4041,7 @@
       const base = Number.isNaN(current) ? 0 : current;
       const next = Math.min(999999, Math.max(0, base + delta));
       el.value = String(next);
+      invalidateDiagnosis();
       updateDiagnosticKmBadge();
     }
 
@@ -4019,6 +4049,7 @@
       const el = document.getElementById('input-km');
       if (!el) return;
       el.value = String(kmVal);
+      invalidateDiagnosis();
       updateDiagnosticKmBadge();
     }
 
@@ -4101,7 +4132,7 @@
       if (show) {
         const list = getRecentSearches();
         chips.innerHTML = list.map(q =>
-          `<button type="button" onclick="applyRecentSearchChip('${esc(q).replace(/'/g, '&#39;')}')" class="agos-v3-recent-chip">${esc(q)}</button>`
+          `<button type="button" data-recent="${esc(q)}" onclick="applyRecentSearchChip(this.dataset.recent)" class="agos-v3-recent-chip">${esc(q)}</button>`
         ).join('');
         rec.classList.remove('hidden');
       } else {
@@ -4127,7 +4158,8 @@
 
     function parseExpressQuery(raw) {
       const q = String(raw || '').trim();
-      const dtcList = Array.from(new Set((q.toUpperCase().match(/\b([PBCU][0-9A-F]{4})\b/g) || [])));
+      const scope = AgosScope.checkQueryScope(q);
+      const dtcList = scope.inScopeCodes;
       const dtc = dtcList[0] || '';
       const dtcJoined = dtcList.join(', ');
       let engKey = '';
@@ -4146,7 +4178,7 @@
         else if (low.includes('innova')) { engKey = '1TR-FE'; meta = EXPRESS_ENGINE_HINTS['1TR']; }
         else if (low.includes('camry')) { engKey = '2AZ-FE'; meta = EXPRESS_ENGINE_HINTS['2AZ']; }
       }
-      return { q, dtc, dtcList, dtcJoined, engKey, meta };
+      return { q, dtc, dtcList, dtcJoined, engKey, meta, scope };
     }
 
     function runExpressSearchInstant(raw, autoRunDiag = false) {
@@ -4160,18 +4192,18 @@
         return;
       }
 
-      const scopeCheck = window.AgosScope ? window.AgosScope.checkQueryScope(parsed.q) : { inScopeCodes: parsed.dtcList, outOfScope: [] };
+      const scopeCheck = parsed.scope;
       if (scopeCheck.outOfScope.length > 0 && scopeCheck.inScopeCodes.length === 0) {
         host.innerHTML = `
           <div class="bg-amber-950/80 border border-amber-500/70 rounded-md p-3 space-y-2 text-xs text-amber-100">
             <div class="flex items-start justify-between gap-2">
               <div class="font-bold text-amber-300 flex items-center gap-1.5">
                 <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
-                <span>Kode di luar cakupan diagnosa engine versi ini</span>
+                <span>Kode di luar cakupan atau belum terdaftar di JB420</span>
               </div>
               <button type="button" onclick="closeGlobalSearchTray()" class="text-xs font-semibold px-2.5 py-1 rounded border border-amber-500/50 text-amber-200 hover:text-white">Tutup</button>
             </div>
-            <p class="leading-relaxed">${esc(scopeCheck.outOfScope[0].message)}</p>
+            <p class="leading-relaxed">${scopeCheck.outOfScope.map(item => esc(item.message)).join('<br>')}</p>
           </div>
         `;
         host.classList.remove('hidden');
@@ -4180,19 +4212,15 @@
         return;
       }
 
-      const packs = (globalInstalledPacksCache && globalInstalledPacksCache.length) ? globalInstalledPacksCache : BUILTIN_MANUAL_PACKS;
-      const matchedPack = parsed.meta ? packs.find(p => p.pack_id === parsed.meta.pack) : null;
-      const qLow = parsed.q.toLowerCase();
       const dtcLowList = parsed.dtcList.map(c => c.toLowerCase());
-      const dtcFilteredCases = dtcLowList.length
-        ? (allCasesCache || []).filter(c => {
-            const hay = `${c.dtc || ''} ${c.final_diagnosis || ''}`.toLowerCase();
-            return dtcLowList.some(code => hay.includes(code));
-          })
-        : [];
-      const basePool = dtcFilteredCases.length ? dtcFilteredCases : (allCasesCache || []).filter(c => {
-        const hay = `${c.brand} ${c.model} ${c.engine_code || ''} ${c.dtc || ''} ${c.complaint} ${c.symptom} ${c.final_diagnosis}`.toLowerCase();
-        return qLow.split(/\s+/).filter(w => w.length >= 2).some(w => hay.includes(w));
+      const qLow = parsed.q.toLowerCase();
+      const basePool = mechanicCases(allCasesCache).filter(c => {
+        if (!AgosScope.isCaseInScope(c)) return false;
+        if (parsed.dtcList.length) {
+          return AgosScope.extractCodes(c.dtc).some(code => parsed.dtcList.includes(code));
+        }
+        const hay = [c.brand, c.model, c.engine_code, c.complaint, c.symptom, c.final_diagnosis].join(' ').toLowerCase();
+        return qLow.split(/\s+/).some(w => w.length >= 2 && hay.includes(w));
       });
       const matchedCases = [...basePool].sort((a, b) => {
         const scoreItem = (c) => {
@@ -4209,11 +4237,13 @@
       const multiLabel = parsed.dtcList.length > 1
         ? `Multi-DTC (${parsed.dtcList.length} Kode): ${parsed.dtcJoined}`
         : (parsed.dtc ? `Deteksi Instan Kode ${parsed.dtc}` : `Pencarian Kilat: "${parsed.q}"`);
-      const titleLabel = `${multiLabel}${parsed.meta ? ` · ${parsed.meta.brand} ${parsed.meta.model} (${parsed.engKey})` : ''}`;
-
-      const subInfo = matchedPack
-        ? `Paket Manual OEM Aktif: ${matchedPack.title} (${matchedPack.dtc_count} DTC · ${matchedPack.pinout_count} Pinout)`
-        : (matchedCases.length ? `Ditemukan ${matchedCases.length} kasus bengkel cocok di Basis Pengetahuan CBR` : 'Siap analisa langsung via Mesin Weighted CBR & 8 Paket Manual OEM');
+      const titleLabel = multiLabel;
+      const subInfo = matchedCases.length
+        ? `${matchedCases.length} riwayat mekanik ditampilkan sebagai pembanding.`
+        : 'Suzuki Grand Vitara JB420 · Engine dan immobilizer';
+      const skipped = scopeCheck.outOfScope.length
+        ? `<p class="review-note" role="status">Dilewati di JB420 · ${scopeCheck.outOfScope.map(x => esc(x.code + ' (' + x.systemName + ')')).join(', ')}</p>`
+        : '';
 
       const topCaseHtml = matchedCases.map(c => `
         <div class="text-xs bg-slate-900/90 border border-slate-800 rounded-lg px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2">
@@ -4226,10 +4256,10 @@
         ? (parsed.dtc === 'P0107' && parsed.engKey === 'K14B' ? 'ertiga_map' : parsed.meta.caseKey)
         : '';
 
-      const multiQuickWiringHtml = parsed.dtcList.length > 1
+      const multiQuickWiringHtml = scopeCheck.allCodes.length > 1
         ? `<div class="flex flex-wrap items-center gap-1.5 pt-1">
              <span class="text-xs text-slate-400">Wiring per kode:</span>
-             ${parsed.dtcList.map(c => `<button type="button" onclick="closeGlobalSearchTray(); if(typeof openJb420AtlasByDtc==='function'){openJb420AtlasByDtc('${esc(c)}','photo');}else{openInteractiveWiringViewer('${esc(c)}','${esc(parsed.engKey)}','${esc(caseParam)}');}" class="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-mono text-xs font-bold">${esc(c)}</button>`).join('')}
+             ${parsed.dtcList.map(c => `<button type="button" data-wiring-code="${esc(c)}" onclick="closeGlobalSearchTray(); if(typeof openJb420AtlasByDtc==='function'){openJb420AtlasByDtc('${esc(c)}','photo');}else{openInteractiveWiringViewer('${esc(c)}','${esc(parsed.engKey)}','${esc(caseParam)}');}" class="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 font-mono text-xs font-bold">${esc(c)}</button>`).join('')}
            </div>`
         : '';
 
@@ -4244,6 +4274,7 @@
             </div>
             <button type="button" onclick="closeGlobalSearchTray()" class="text-xs font-semibold px-2.5 py-1 rounded border border-slate-700 text-slate-300 hover:text-white" aria-label="Tutup hasil cepat">Tutup</button>
           </div>
+          ${skipped}
           ${topCaseHtml}
           ${multiQuickWiringHtml}
           <div class="flex flex-wrap gap-2 pt-0.5">
@@ -4280,9 +4311,12 @@
       if (!document.getElementById('input-year').value) {
         document.getElementById('input-year').value = '2009';
       }
-      document.getElementById('input-dtc').value = parsed.dtcJoined || '';
-      document.getElementById('input-complaint').value = parsed.q;
-      document.getElementById('input-symptom').value = parsed.dtcJoined ? `Kode error ${parsed.dtcJoined} terdeteksi · ${parsed.q}` : parsed.q;
+      // Pertahankan semua kode dari scanner di formulir. Hanya kode aktif
+      // yang digunakan untuk tautan wiring dan pencocokan kasus.
+      document.getElementById('input-dtc').value = parsed.scope.allCodes.join(', ');
+      const complaint = AgosScope.removeUnlisted(parsed.q, parsed.dtcList);
+      document.getElementById('input-complaint').value = complaint || 'Baca kode scanner';
+      document.getElementById('input-symptom').value = parsed.dtcJoined ? `Kode scanner ${parsed.dtcJoined}` : complaint;
       scheduleVehicleResolution();
       if (runSearch) {
         await executeSearch();
@@ -5459,7 +5493,27 @@
       return executeSearch();
     }
 
+    // Hindari ringkasan kendaraan sebelumnya saat isian berubah, termasuk
+    // jika permintaan lama selesai setelah mekanik memilih kode berikutnya.
+    let diagnosisRevision = 0;
+    function invalidateDiagnosis() {
+      diagnosisRevision++;
+      if (!lastDiagnosticData) return;
+      clearReviews();
+      activeResultDtcCode = '';
+      lastDiagnosticData = null;
+      window.__lastActiveDiagAdvice = null;
+      for (const id of ['result-container','out-of-scope-banner','no-start-flow-card']) {
+        document.getElementById(id)?.classList.add('hidden');
+      }
+    }
+    document.getElementById('form-diagnostic').addEventListener('input', invalidateDiagnosis);
+
     function resetForm() {
+      invalidateDiagnosis();
+      clearReviews();
+      lastDiagnosticData = null;
+      document.getElementById('form-save-case').reset();
       for (const code of Object.keys(sopCheckedByDtc)) delete sopCheckedByDtc[code];
       activeResultDtcCode = '';
       window.__lastActiveDiagAdvice = null;
@@ -5515,6 +5569,8 @@
     }
 
     async function executeSearch() {
+      invalidateDiagnosis();
+      const revision = diagnosisRevision;
       const yearInput = document.getElementById('input-year');
       const yearRaw = yearInput ? yearInput.value.trim() : '';
       const yearVal = parseInt(yearRaw, 10);
@@ -5570,7 +5626,7 @@
         if (!response.ok) throw new Error('Gagal melakukan pencarian diagnosa.');
         const data = await response.json();
         setDiagStatusBanner(null, '');
-        renderResults(data);
+        if (revision === diagnosisRevision) renderResults(data);
       } catch (err) {
         setDiagStatusBanner('error', 'Terjadi kesalahan saat menganalisa: ' + err.message, true);
       } finally {
@@ -5580,9 +5636,63 @@
     }
 
     let currentRepairOptions = [];
-    let selectedRepairOptionIndices = new Set([0]);
+    // Data sesi saja. Tidak ditulis ke penyimpanan kasus maupun riwayat pencarian.
+    const reviewsByDtc = new Map();
+    let activeReview = null;
+    let selectedRepairOptionIndices = new Set();
 
-    function renderStructuredCausesAndOptions(advice, topItem) {
+    function clearReviews() {
+      reviewsByDtc.clear();
+      activeReview = null;
+      selectedRepairOptionIndices = new Set();
+      currentRepairOptions = [];
+      document.getElementById('review-evidence').value = '';
+      document.getElementById('review-include').checked = false;
+      document.getElementById('review-panel').hidden = true;
+      document.getElementById('res-customer-summary-text').textContent = '';
+      document.getElementById('manual-proven-action').textContent = '';
+    }
+
+    function selectedTitles() {
+      return [...selectedRepairOptionIndices].sort((a,b) => a-b)
+        .map(i => currentRepairOptions[i]?.title?.trim()).filter(Boolean);
+    }
+
+    function refreshReview() {
+      if (!activeReview) return;
+      const state = activeReview;
+      const actions = selectedTitles();
+      const evidence = state.evidence.trim();
+      const available = actions.length > 0 && Boolean(activeResultDtcCode) && !lastDiagnosticData?.from_symptom;
+      const include = document.getElementById('review-include');
+      document.getElementById('review-panel').hidden = !available;
+      include.disabled = !available || !/[A-Za-z0-9]/.test(evidence);
+      include.checked = !include.disabled && state.confirmed;
+      const preview = include.checked
+        ? [`Kode ${activeResultDtcCode}`, 'Hasil pemeriksaan mekanik', evidence, '', 'Usulan mekanik',
+           ...actions.map(title => '• ' + title)].join('\n')
+        : state.summary;
+      document.getElementById('res-customer-summary-text').textContent = preview;
+      document.getElementById('review-status').textContent = include.checked
+        ? 'Memuat temuan dan usulan mekanik. Periksa kembali sebelum menyalin.'
+        : 'Pemeriksaan awal. Opsi perbaikan belum disertakan.';
+      document.getElementById('copy-cust-summary-lbl').textContent = 'Salin untuk Pelanggan';
+    }
+
+    function changeReviewEvidence(value) {
+      if (!activeReview) return;
+      activeReview.evidence = value;
+      activeReview.confirmed = false;
+      refreshReview();
+    }
+
+    function confirmReview(checked) {
+      if (!activeReview) return;
+      activeReview.confirmed = checked && !document.getElementById('review-include').disabled;
+      refreshReview();
+    }
+
+    function renderStructuredCausesAndOptions(advice) {
       const summaryEl = document.getElementById('manual-cause-summary');
       const causeListEl = document.getElementById('manual-cause-list');
       if (summaryEl) {
@@ -5598,7 +5708,6 @@
           .map(s => s.trim())
           .filter(Boolean);
         causeItems = parts.slice(0, 4).map((p, idx) => ({
-          badge: idx === 0 ? 'Penyebab Utama #1' : `Penyebab #${idx + 1}`,
           title: p,
           desc: 'Evaluasi komponen dan rangkaian kelistrikan pada bagian ini sesuai buku pedoman servis.'
         }));
@@ -5627,7 +5736,7 @@
                   <div class="flex flex-wrap items-center justify-between gap-1.5">
                     <span class="text-xs font-bold text-white leading-snug">${esc(item.title || '-')}</span>
                     <span class="text-xs font-semibold px-1.5 py-0.2 rounded border shrink-0 ${badgeCls}">
-                      ${esc(item.badge || `Faktor #${idx + 1}`)}
+                      Dugaan ${idx + 1}
                     </span>
                   </div>
                   <p class="text-xs text-slate-300 leading-relaxed">${esc(item.desc || '')}</p>
@@ -5638,21 +5747,18 @@
         }).join('');
       }
 
-      // Siapkan daftar multi-opsi Tindakan Perbaikan yang Terbukti
-      let opts = Array.isArray(advice.repair_options) && advice.repair_options.length > 0 ? advice.repair_options.slice() : [];
-      if (opts.length === 0) {
-        const fallbackTitle = topItem && topItem.repair_action ? topItem.repair_action : advice.diagnosis_title;
-        opts = [
-          {
-            tag: 'Opsi 1 • Utama',
-            title: fallbackTitle,
-            desc: 'Tindakan perbaikan utama berdasarkan kecocokan kasus dan pedoman servis.'
-          }
-        ];
+      currentRepairOptions = (advice.repair_options || []).filter(o => o?.title?.trim());
+      if (!currentRepairOptions.length) {
+        currentRepairOptions = [{title:'Catat hasil pemeriksaan', desc:'Bandingkan temuan dengan rujukan yang sesuai.'}];
       }
-
-      currentRepairOptions = opts;
-      selectedRepairOptionIndices = new Set([0]);
+      const key = activeResultDtcCode || '';
+      activeReview = reviewsByDtc.get(key);
+      if (!activeReview) {
+        activeReview = {choices:new Set(), evidence:'', confirmed:false, summary:advice.customer_summary || JB420Ref.summary('')};
+        reviewsByDtc.set(key, activeReview);
+      }
+      selectedRepairOptionIndices = activeReview.choices;
+      document.getElementById('review-evidence').value = activeReview.evidence;
       renderRepairOptionsCards();
     }
 
@@ -5675,7 +5781,9 @@
             : 'bg-slate-800 text-slate-400 border-slate-700';
 
           return `
-            <div onclick="toggleRepairOption(${idx})" class="cursor-pointer rounded-lg border p-2.5 transition select-none active:scale-[0.99] ${cardCls}">
+            <div role="checkbox" tabindex="0" aria-checked="${isSelected}" data-repair-choice="${idx}"
+              onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();this.click()}"
+              onclick="toggleRepairOption(${idx})" class="cursor-pointer rounded-lg border p-2.5 transition select-none active:scale-[0.99] ${cardCls}">
               <div class="flex items-start gap-2.5">
                 <div class="mt-0.5 shrink-0">${checkIcon}</div>
                 <div class="flex-1 min-w-0 space-y-1">
@@ -5684,7 +5792,7 @@
                       ${esc(opt.title || '-')}
                     </span>
                     <span class="text-xs font-semibold px-2 py-0.5 rounded border max-w-full whitespace-normal break-words ${tagCls}">
-                      ${esc(opt.tag || `Opsi ${idx + 1}`)}
+                      Opsi ${idx + 1}
                     </span>
                   </div>
                   <p class="text-xs ${isSelected ? 'text-slate-200' : 'text-slate-400'} leading-relaxed">
@@ -5697,32 +5805,20 @@
         }).join('');
       }
 
-      const selectedList = Array.from(selectedRepairOptionIndices)
-        .sort((a, b) => a - b)
-        .map(i => currentRepairOptions[i])
-        .filter(Boolean);
-
-      if (countBadge) {
-        countBadge.textContent = `${selectedList.length} Opsi Dipilih`;
-      }
-      if (provenEl) {
-        if (selectedList.length === 1) {
-          provenEl.textContent = selectedList[0].title;
-        } else {
-          provenEl.textContent = selectedList.map((o, i) => `(${i + 1}) ${o.title}`).join(' + ');
-        }
-      }
+      const titles = selectedTitles();
+      if (countBadge) countBadge.textContent = `${titles.length} opsi dipilih`;
+      if (provenEl) provenEl.textContent = titles.join(' + ') || 'Belum ada pilihan.';
+      refreshReview();
     }
 
     function toggleRepairOption(idx) {
-      if (selectedRepairOptionIndices.has(idx)) {
-        if (selectedRepairOptionIndices.size > 1) {
-          selectedRepairOptionIndices.delete(idx);
-        }
-      } else {
-        selectedRepairOptionIndices.add(idx);
-      }
+      if (!activeReview || !currentRepairOptions[idx]) return;
+      const restoreFocus = document.activeElement?.dataset.repairChoice === String(idx);
+      if (selectedRepairOptionIndices.has(idx)) selectedRepairOptionIndices.delete(idx);
+      else selectedRepairOptionIndices.add(idx);
+      activeReview.confirmed = false;
       renderRepairOptionsCards();
+      if (restoreFocus) document.querySelector(`[data-repair-choice="${idx}"]`)?.focus({preventScroll:true});
     }
 
     function openImporterForCurrentVehicle() {
@@ -5936,12 +6032,11 @@
     function selectActiveResultDtc(code) {
       if (!lastDiagnosticData || !lastDiagnosticData.per_dtc_advices || !lastDiagnosticData.per_dtc_advices[code]) return;
       activeResultDtcCode = code;
-      const topItem = (lastDiagnosticData.ranked_matches || [])[0] || null;
-      renderSingleAdviceIntoUi(lastDiagnosticData.per_dtc_advices[code], lastDiagnosticData, topItem);
+      renderSingleAdviceIntoUi(lastDiagnosticData.per_dtc_advices[code], lastDiagnosticData);
       renderMultiDtcSwitcher(lastDiagnosticData);
     }
 
-    function renderSingleAdviceIntoUi(advice, data, topItem) {
+    function renderSingleAdviceIntoUi(advice, data) {
       if (!advice) return;
       activeResultDtcCode = String(advice.primary_dtc_code || activeResultDtcCode || '').toUpperCase();
       const manualBtnLbl = document.getElementById('btn-cari-manual-dtc-lbl');
@@ -5951,13 +6046,7 @@
 
       renderResultApplicabilityBanner(data.vehicle_applicability, advice);
       document.getElementById('manual-book-section-label').textContent = advice.manual_book_section || 'Manual Repair Suzuki Grand Vitara JB420';
-      renderStructuredCausesAndOptions(advice, topItem);
-
-      const custEl = document.getElementById('res-customer-summary-text');
-      if (custEl) {
-        const fallbackCust = `Komputer mesin mendeteksi gangguan pada ${advice.system_category || 'sistem mesin'} (${advice.diagnosis_title || data.top_diagnosis}). Mekanik menyarankan pemeriksaan komponen terkait terlebih dahulu sebelum penggantian suku cadang.`;
-        custEl.innerHTML = formatLongTextParagraphs(advice.customer_summary || fallbackCust);
-      }
+      renderStructuredCausesAndOptions(advice);
 
       // Steps (Kartu Sub-Bab Terstruktur + Restore status centang SOP per kode DTC)
       const stepsContainer = document.getElementById('manual-repair-steps');
@@ -6040,6 +6129,9 @@
     }
 
     function renderResults(data) {
+      clearReviews();
+      activeResultDtcCode = '';
+      window.__lastActiveDiagAdvice = null;
       lastDiagnosticData = data;
       const oosBanner = document.getElementById('out-of-scope-banner');
       const resultContainer = document.getElementById('result-container');
@@ -6053,7 +6145,7 @@
           oosBanner.innerHTML = `
             <div class="font-extrabold text-amber-300 flex items-center gap-2">
               <i class="fa-solid fa-shield-halved text-amber-400" aria-hidden="true"></i>
-              <span>Kode di luar cakupan diagnosa engine versi ini</span>
+              <span>Kode di luar cakupan atau belum terdaftar di JB420</span>
             </div>
             <ul class="space-y-1 text-xs text-amber-100 list-disc pl-5">
               ${details.map(d => `<li><strong class="font-mono">${esc(d.code)}</strong> (${esc(d.systemName)}): ${esc(d.message)}</li>`).join('')}
@@ -6073,7 +6165,7 @@
           oosBanner.innerHTML = `
             <div class="font-bold text-amber-300 flex items-center gap-2">
               <i class="fa-solid fa-circle-info text-amber-400" aria-hidden="true"></i>
-              <span>Sebagian kode dilewati karena di luar cakupan engine v4.0:</span>
+              <span>Sebagian kode di luar cakupan atau belum terdaftar di katalog JB420.</span>
             </div>
             <div class="text-xs text-amber-100">${warns.map(w => `${esc(w.code)} (${esc(w.systemName)})`).join(', ')}</div>
           `;
@@ -6093,9 +6185,10 @@
       document.getElementById('res-headline-summary').textContent = data.top_headline;
       document.getElementById('res-case-id').textContent = `Ref ${data.top_case_code}`;
       const isBook = String(data.top_case_code || '').startsWith('MANUAL-');
+      const noScore = isBook || !data.ranked_matches?.length || data.top_score_percent == null;
       const totalEl = document.getElementById('res-score-total');
-      totalEl.textContent = isBook ? '—' : `${data.top_score_percent}%`;
-      totalEl.closest('.agos-score-meter').style.display = isBook ? 'none' : '';
+      totalEl.textContent = noScore ? '—' : `${data.top_score_percent}%`;
+      totalEl.closest('.agos-score-meter').style.display = noScore ? 'none' : '';
 
       const kmTag = document.getElementById('res-km-tag');
       const curKm = numOrNull(document.getElementById('input-km').value);
@@ -6146,7 +6239,7 @@
 
       renderMultiDtcSwitcher(data);
       if (activeAdvice) {
-        renderSingleAdviceIntoUi(activeAdvice, data, topItem);
+        renderSingleAdviceIntoUi(activeAdvice, data);
       }
 
       const kasusBadge = document.getElementById('diag-badge-kasus');
@@ -6208,7 +6301,7 @@
             <span class="w-1.5 h-1.5 rounded ${s.top_score >= 60 ? 'bg-emerald-400' : s.top_score > 0 ? 'bg-amber-400' : 'bg-slate-600'}"></span>
             ${esc(s.system_name)}
           </td>
-          <td class="py-1.5 px-2 text-right font-mono font-semibold ${s.top_score >= 60 ? 'text-emerald-400' : 'text-slate-400'}">${s.top_score}%</td>
+          <td class="py-1.5 px-2 text-right font-mono font-semibold ${s.top_score >= 60 ? 'text-emerald-400' : 'text-slate-400'}">${s.cases_count ? s.top_score+'%' : '—'}</td>
           <td class="py-1.5 px-2 text-slate-400 truncate max-w-[140px] text-xs" title="${esc(s.top_diagnosis)}">${esc(s.top_diagnosis)}</td>
         </tr>
       `).join('');
@@ -9479,6 +9572,32 @@
       renderCasesTable();
     }
 
+    function mechanicCases(rows) {
+      return rows.filter(c => !AgosDataStore.isSimulationCase(c));
+    }
+
+    function refreshCbrSummary(rows) {
+      const real = mechanicCases(rows);
+      const verified = real.filter(c => String(c.verification_status || '').toUpperCase() === 'TERVERIFIKASI').length;
+      const practice = AgosDataStore.getPracticeCount();
+      const text = `${real.length} kasus mekanik · ${verified} terverifikasi · ${practice} contoh latihan`;
+      document.getElementById('cbr-local-summary').textContent = text;
+      document.getElementById('db-cases-subtitle').textContent = text + ' · Cadangan Excel dan JSON lokal.';
+      document.getElementById('ds-cnt-mechanic').textContent = real.length;
+      document.getElementById('ds-cnt-practice').textContent = practice;
+    }
+
+    async function toggleCbrInfoModal(show) {
+      const dialog = document.getElementById('cbr-algo-info-box');
+      if (!show) return dialog.close();
+      if (!dialog.open) dialog.showModal();
+      try {
+        refreshCbrSummary(await AgosDataStore.getAllCases({includePractice:false}));
+      } catch (_) {
+        document.getElementById('cbr-local-summary').textContent = 'Jumlah kasus di perangkat belum dapat dibaca.';
+      }
+    }
+
     async function loadAllCases() {
       const statusBox = document.getElementById('db-cases-status');
       if (statusBox) {
@@ -9517,16 +9636,9 @@
       const showPractice = Boolean(window.AgosDataStore && window.AgosDataStore.isPracticeVisible());
       if (practiceChk) practiceChk.checked = showPractice;
 
-      const isSim = (c) => String(c.verification_status || '').toUpperCase() === 'SIMULATION' || c.is_practice === true;
-      const mechCount = allCasesCache.filter(c => !isSim(c)).length;
-      const pracCount = allCasesCache.filter(isSim).length;
-      const availPractice = (window.AgosDataStore && typeof window.AgosDataStore.getPracticeCount === 'function')
-        ? window.AgosDataStore.getPracticeCount()
-        : pracCount;
-      const elMech = document.getElementById('ds-cnt-mechanic');
-      const elPrac = document.getElementById('ds-cnt-practice');
-      if (elMech) elMech.textContent = mechCount;
-      if (elPrac) elPrac.textContent = availPractice;
+      const isSim = AgosDataStore.isSimulationCase;
+      const mechCount = mechanicCases(allCasesCache).length;
+      refreshCbrSummary(allCasesCache);
 
       const filtered = allCasesCache.filter(c => {
         if (!search) return true;
@@ -9538,12 +9650,6 @@
                (c.final_diagnosis || '').toLowerCase().includes(search) ||
                (c.dtc || '').toLowerCase().includes(search);
       });
-
-      const subEl = document.getElementById('db-cases-subtitle');
-      if (subEl) {
-        const verCnt = allCasesCache.filter(c => String(c.verification_status || '').toUpperCase() === 'TERVERIFIKASI').length;
-        subEl.textContent = `${mechCount} Kasus Bengkel Mekanik (${verCnt} Terverifikasi CBR)${showPractice ? ` + ${pracCount} Contoh Latihan JB420` : ''} · Cadangan Excel & JSON lokal.`;
-      }
 
       const emptyMsg = !search && mechCount === 0 && !showPractice
         ? 'Belum ada kasus bengkel tercatat di perangkat ini (profil dimulai bersih 0 kasus). Simpan kasus selesai dari hasil diagnosa, impor Excel, atau centang "Tampilkan Contoh Latihan JB420".'
@@ -9705,7 +9811,7 @@
         alert('Library Excel offline (SheetJS) belum termuat.');
         return;
       }
-      const rows = (allCasesCache || []).map(c => ({
+      const rows = mechanicCases(allCasesCache).map(c => ({
         id_kasus: c.case_code || '',
         tanggal_selesai: c.created_at || new Date().toISOString().slice(0, 10),
         nomor_polisi: c.license_plate || '',
@@ -9718,7 +9824,7 @@
         kode_dtc: c.dtc || 'Tidak ada',
         diagnosis_akhir: c.final_diagnosis || '',
         tindakan_perbaikan: c.repair_action || '',
-        status_verifikasi: String(c.verification_status || 'TERVERIFIKASI').toUpperCase(),
+        status_verifikasi: String(c.verification_status || 'DRAFT').toUpperCase(),
         gejala: c.symptom || '',
         nama_mekanik: c.mechanic_name || '',
         sistem: c.system_category || 'Umum'
@@ -9762,6 +9868,8 @@
           const complaint = String(norm.keluhan || norm.complaint || '').trim();
           const diagnosis = String(norm.diagnosis_akhir || norm.final_diagnosis || '').trim();
           if (!brand || !model || !(complaint || diagnosis)) continue;
+          const importedStatus = String(norm.status_verifikasi || norm.verification_status || 'DRAFT').trim().toUpperCase();
+          if (['LATIHAN','SIMULATION'].includes(importedStatus) || String(norm.is_practice).toLowerCase() === 'true') continue;
           const payload = {
             case_code: String(norm.id_kasus || norm.case_code || '').trim().toUpperCase() || undefined,
             brand,
@@ -9771,7 +9879,7 @@
             odometer_km: parseInt(String(norm.kilometer || norm.odometer_km || '').replace(/[^\d]/g, ''), 10) || null,
             license_plate: String(norm.nomor_polisi || norm.license_plate || '').trim().toUpperCase(),
             mechanic_name: String(norm.nama_mekanik || norm.mechanic_name || '').trim(),
-            verification_status: String(norm.status_verifikasi || norm.verification_status || 'DRAFT').trim().toUpperCase(),
+            verification_status: importedStatus,
             complaint: complaint || diagnosis,
             symptom: String(norm.gejala || norm.symptom || complaint || diagnosis).trim(),
             dtc: String(norm.kode_dtc || norm.dtc || 'Tidak ada').trim(),
@@ -9939,6 +10047,7 @@
       return 'Udara';
     }
 
+    let caseDraftSource = null;
     async function toggleModalNewCase(show, defaultSource = null) {
       const modal = document.getElementById('modal-new-case');
       if (!show) {
@@ -9947,6 +10056,11 @@
       }
       modal.classList.remove('hidden');
 
+      // Jangan membawa draf kendaraan lain ke diagnosis berikutnya.
+      if (caseDraftSource !== lastDiagnosticData) {
+        document.getElementById('form-save-case').reset();
+        caseDraftSource = lastDiagnosticData;
+      }
       const sel = document.getElementById('save-autofill-source');
       const diagBrand = document.getElementById('input-brand').value.trim();
       const diagModel = document.getElementById('input-model').value.trim();
@@ -9976,8 +10090,6 @@
       const diagSymptom = document.getElementById('input-symptom').value.trim();
       const diagDtc = formatMultiDtcClient(document.getElementById('input-dtc').value);
       const topMatch = lastDiagnosticData && lastDiagnosticData.ranked_matches && lastDiagnosticData.ranked_matches[0];
-      const advice = lastDiagnosticData && lastDiagnosticData.direct_manual_advice;
-
       if (sourceVal === 'diag') {
         document.getElementById('save-brand').value = diagBrand;
         document.getElementById('save-model').value = diagModel;
@@ -9997,23 +10109,20 @@
         const diagKm = numOrNull(document.getElementById('input-km').value);
         const saveKmEl = document.getElementById('save-km');
         if (saveKmEl && diagKm !== null && diagKm >= 0) saveKmEl.value = String(Math.round(diagKm));
-        const kmPrefix = (diagKm !== null && diagKm >= 0) ? `[Odometer: ${Math.round(diagKm).toLocaleString('id-ID')} km] ` : '';
-        if (advice && advice.cause_summary) {
-          document.getElementById('save-findings').value = kmPrefix + advice.cause_summary;
-        } else if (kmPrefix) {
-          document.getElementById('save-findings').value = kmPrefix.trim();
-        }
-        if (lastDiagnosticData && lastDiagnosticData.top_diagnosis) {
-          document.getElementById('save-diagnosis').value = (advice && advice.diagnosis_title) ? advice.diagnosis_title : lastDiagnosticData.top_diagnosis;
-        }
-        const proven = document.getElementById('manual-proven-action').textContent.trim();
-        if (proven && proven !== '-') {
-          document.getElementById('save-action').value = proven;
-        }
+        // Gejala dan data kendaraan boleh disalin. Temuan, hasil akhir,
+        // dan pekerjaan yang sudah dilakukan hanya dicatat oleh mekanik.
       }
     }
 
     async function submitNewCase() {
+      for (const id of ['save-findings', 'save-diagnosis', 'save-action']) {
+        const el = document.getElementById(id);
+        if (!el.value.trim()) {
+          el.focus();
+          showAgosToast('Lengkapi temuan, diagnosis akhir, dan pekerjaan yang dilakukan.');
+          return;
+        }
+      }
       const dtcFormatted = formatMultiDtcClient(document.getElementById('save-dtc').value.trim());
       const engRaw = document.getElementById('save-engine').value.trim();
       const saveKmVal = numOrNull(document.getElementById('save-km')?.value);
@@ -10051,7 +10160,7 @@
         });
         if (!res.ok) throw new Error(await apiError(res, 'Gagal menyimpan kasus baru.'));
         const result = await res.json();
-        showAgosToast(result.message || 'Kasus disimpan & tersinkron ke Excel!');
+        showAgosToast(result.message || 'Kasus disimpan di perangkat ini.');
         toggleModalNewCase(false);
         document.getElementById('form-save-case').reset();
         loadAllCases();

@@ -581,3 +581,47 @@ nav#mobile-bottom-nav.agos-v3-bottom-nav .agos-v3-nav-btn[aria-selected="true"]:
     padding-inline: 8px;
   }
 }
+
+/* Konfirmasi hasil pemeriksaan dan informasi CBR, mengikuti tema aktif. */
+.cbr-details {
+  margin: auto; padding: 0; width: min(32rem, calc(100% - 24px));
+  max-height: min(86vh, 86dvh); border: 1px solid var(--agos-border-strong);
+  border-radius: 14px; color: var(--agos-text); background: var(--agos-surface);
+  box-shadow: 0 18px 54px rgba(0,0,0,.38); font-size: .88rem; line-height: 1.5;
+  overflow: auto; overscroll-behavior: contain;
+}
+.cbr-details::backdrop { background: rgba(1, 6, 13, .76); }
+.cbr-details header {
+  display:flex; align-items:center; justify-content:space-between; gap: 12px;
+  background: var(--agos-surface); border-bottom: 1px solid var(--agos-border);
+  padding: 10px 16px; position: sticky; top: 0;
+}
+.cbr-details header button {
+  font-weight: 700; padding: 8px 14px; min-height: 44px;
+  color: var(--agos-cta-fg); background: var(--agos-cta-bg); border-radius: 8px;
+}
+.cbr-details h2 { font-size: 1.08rem; font-weight: 750; line-height: 1.25; }
+.cbr-details section {padding: 0 17px 18px;}
+.cbr-details h3 {color: var(--agos-accent-text); margin: 16px 0 7px; font-weight: 700;}
+.cbr-details p {margin-top: 9px;}
+.cbr-details dl > div {
+  display:flex; justify-content:space-between; gap: 8px; padding: 5px 0;
+  border-bottom: 1px solid var(--agos-border);
+}
+.cbr-details dd, #cbr-local-summary {font-weight:700; font-variant-numeric:tabular-nums;}
+.review-note {color:var(--agos-text-sec);font-size:.8rem;line-height:1.55;border-left:3px solid var(--agos-accent);padding:4px 10px;overflow-wrap:anywhere;}
+#review-status {font-size:.75rem;}
+#res-customer-summary-text, #manual-proven-action {overflow-wrap:anywhere;white-space:pre-line;}
+#diag-sec-inti-causes > div {min-width:0;}
+.review-panel {font-size:.82rem;line-height:1.5;padding-top:9px;color:var(--agos-text);}
+.review-panel label { font-weight: 650; }
+.review-panel .review-check {display:flex;align-items:flex-start;gap:10px;cursor:pointer;padding:10px 0;min-height:44px;}
+.review-panel input {width:20px;height:20px;flex-shrink:0;accent-color:var(--agos-accent);}
+.review-panel textarea {
+  display:block; margin-top:6px; width:100%; padding:9px; font-size:.9rem;
+  border-radius:7px; background:var(--agos-inset); color:var(--agos-text);
+  border:1px solid var(--agos-border-strong); resize:vertical;
+}
+.review-panel p {color: var(--agos-text-sec);font-size:.76rem;}
+[data-repair-choice]:focus-visible,.cbr-details button:focus-visible {outline:2px solid var(--agos-focus);outline-offset:2px;}
+#bk-codes[hidden], #review-panel[hidden], .cbr-details:not([open]) {display:none!important;}

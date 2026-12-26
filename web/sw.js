@@ -7,7 +7,7 @@
  * - Tidak pernah menyentuh localStorage / IndexedDB (data kasus & PDF mekanik tetap aman saat update).
  */
 
-const CACHE_NAME = 'agos-pwa-v4.0.0-m1.2.1';
+const CACHE_NAME = 'agos-pwa-v4.0.0-m1.2.2';
 
 const CORE_ASSETS = [
   '/',
@@ -185,8 +185,9 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname === '/version.json') {
     event.respondWith(
       fetch(req, { cache: 'no-store' }).catch(() => new Response('{"offline":true}', {
-        status: 503,
-        headers: { 'Content-Type': 'application/json' }
+        // Keadaan jaringan dijawab secara eksplisit. Tidak ada versi
+        // tersimpan yang dianggap sebagai versi terbaru.
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
       }))
     );
     return;

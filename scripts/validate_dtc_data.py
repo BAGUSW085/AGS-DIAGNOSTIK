@@ -510,7 +510,8 @@ def main() -> int:
         errors.append("Katalog sumber dan PWA berbeda.")
     for rel in ("index.html", "version.json", "sw.js", "data/scope.json", "css/theme.css",
                 "js/jb420-cockpit-ui.js", "js/jb420-reference.js", "js/jb420-wiring-atlas.js",
-                "js/updater.js", "js/pustaka.js", "js/offline-api.js", "js/scope.js"):
+                "js/updater.js", "js/pustaka.js", "js/offline-api.js", "js/scope.js",
+                "js/data-store.js", "js/engine.js"):
         web, offline = WEB_PWA/rel, OFFLINE_WWW/rel
         if not web.is_file() or not offline.is_file() or web.read_bytes() != offline.read_bytes():
             errors.append(f"[ATLAS] Web dan bundel offline berbeda atau hilang untuk {rel}")

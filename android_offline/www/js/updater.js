@@ -10,7 +10,7 @@
 (function (global) {
   'use strict';
 
-  const APP_VERSION = '4.0.0-m1.2.1';
+  const APP_VERSION = '4.0.0-m1.2.2';
   const STORAGE_VERSION_KEY = 'agos_installed_version_v1';
   const BANNER_ID = 'agos-update-banner';
 
@@ -219,6 +219,10 @@
       const resp = await fetch(`/version.json?t=${Date.now()}`, { cache: 'no-store' });
       if (!resp.ok) return { updated: false, version: APP_VERSION };
       const info = await resp.json();
+      if (info.offline) {
+        if (manualTrigger) global.showAgosToast?.('Server belum terjangkau. Versi lokal tetap dapat digunakan.');
+        return {updated:false, offline:true, version:APP_VERSION};
+      }
       const remoteVer = String(info.version || '').trim();
       if (!remoteVer) return { updated: false, version: APP_VERSION };
 
@@ -311,7 +315,7 @@
     setTimeout(() => { checkVersionJson(false); }, 2500);
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === 'visible' && global.navigator.onLine) {
         checkVersionJson(false);
         if (_registration) _registration.update().catch(() => {});
       }
