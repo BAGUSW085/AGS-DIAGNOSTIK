@@ -1,0 +1,70 @@
+/* Catatan scanner mengikuti tema perangkat. Tidak ada ketergantungan jaringan. */
+#input-dtc { resize:vertical; min-height:44px; line-height:1.55; }
+.scan-ui { color:var(--agos-text); line-height:1.55; font-size:14px; min-width:0; overflow-wrap:anywhere; }
+.scan-ui *, .scan-ui *::before, .scan-ui *::after { min-width:0; box-sizing:border-box; }
+.scan-ui[hidden], .scan-ui [hidden], .scan-warning[hidden], #scan-dialog:not([open]) { display:none !important; }
+.sc-box, #scan-dialog { background:var(--agos-surface); border:1px solid var(--agos-border-strong); border-radius:12px; }
+.scan-ui summary { cursor:pointer; font-weight:700; padding:10px 0; }
+.sc-box>summary { padding:14px 16px; font-size:15px; }
+.sc-box>summary span { font-size:12px; color:var(--agos-accent-text); display:inline-block; margin-left:7px; }
+.sc-box[open]>summary { border-bottom:1px solid var(--agos-border); }
+.scan-ui .sc-body { padding:14px 16px; display:grid; gap:12px; }
+.scan-ui p, .scan-ui h3 { margin:0; }
+.scan-ui h3, #scan-title { font-size:16px; font-weight:750; color:var(--agos-text); }
+.scan-ui small { display:block; color:var(--agos-text-sec); font-size:12px; font-weight:450; }
+.scan-ui .sc-amber, .sc-code, .sc-priority > small:first-child { color:var(--agos-accent-text); }
+.sc-row { background:var(--agos-surface-2); border:1px solid var(--agos-border); border-radius:10px; padding:10px 12px 3px; }
+.sc-code { font:700 15px ui-monospace,monospace; }
+.sc-fields { display:grid; grid-template-columns:1fr 1.15fr 1.5fr; gap:8px; align-items:center; }
+.scan-ui label, .scan-ui legend { color:var(--agos-text-sec); font-size:12px; font-weight:600; display:block; }
+.scan-ui input:not([type=checkbox]),.scan-ui select,.scan-ui textarea {
+  display:block; width:100%; max-width:100%; font-family:inherit; font-size:14px; font-weight:500; line-height:1.45;
+  appearance:auto; background:var(--agos-inset); color:var(--agos-text); border-radius:6px;
+  border:1px solid var(--agos-border-strong); min-height:42px; padding:8px; margin:4px 0;
+}
+.scan-ui input[type=checkbox] { width:18px; height:18px; flex:none; accent-color:var(--agos-accent-text); }
+.scan-ui .sc-check { display:flex; align-items:center; gap:9px; font-size:14px; min-height:42px; }
+.scan-ui .sc-notes { color:var(--agos-text-sec); font-size:13px; }
+.scan-ui .sc-notes[open] { padding-bottom:8px; }
+.scan-ui .sc-notes label, .sc-find label { margin-top:8px; }
+.sc-body>.sc-notes { border-top:1px solid var(--agos-border); }
+.sc-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,370px),1fr)); gap:8px; }
+.sc-tools, .sc-order { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:7px 0 3px; }
+.sc-tools strong { padding-right:4px; }
+.sc-order b { color:var(--agos-accent-text); }
+.scan-ui button {
+  background:var(--agos-surface-2); color:var(--agos-text); font-size:13px; font-weight:650;
+  border:1px solid var(--agos-border-strong); padding:8px 12px; min-height:42px; border-radius:8px;
+}
+.scan-ui button.sc-main { background:var(--agos-cta-bg); color:var(--agos-cta-fg); border-color:var(--agos-cta-bg); }
+.scan-ui button:hover { cursor:pointer; border-color:var(--agos-focus); }
+.scan-ui button:disabled { opacity:.65; cursor:default; }
+.scan-ui :focus-visible { outline:2px solid var(--agos-focus); outline-offset:2px; }
+.sc-danger,.scan-warning { border-radius:9px; padding:12px; font-size:14px; }
+.sc-danger { background:var(--agos-danger-bg); color:var(--agos-danger-fg); border:1px solid var(--agos-danger-border); margin-bottom:8px; }
+.scan-warning,.sc-blocked { background:var(--agos-note-bg); color:var(--agos-note-fg); border:1px solid var(--agos-note-border); }
+.sc-priority,.sc-group,.sc-blocked { padding:12px; border-radius:9px; }
+.sc-priority { background:var(--agos-inset); border-left:3px solid var(--agos-accent-text); }
+.sc-priority h3 { margin:3px 0; }
+#sc-plan,#sc-journal,#sc-diff,.sc-old { display:grid; gap:10px; }
+.sc-group { background:var(--agos-surface-2); padding:3px 12px; }
+.sc-group[open] { padding-bottom:10px; }
+.sc-find { background:var(--agos-inset); padding:10px; border-radius:8px; margin:8px 0; }
+.sc-find label { max-width:340px; }
+.sc-group p { margin:5px 0; }
+#scan-dialog { position:fixed; inset:0; width:min(92vw,720px); margin:auto; padding:0; max-height:87vh; overflow:auto; color:var(--agos-text); }
+#scan-dialog::backdrop { background:rgba(4,8,18,.72); }
+.sc-head { display:flex; gap:8px; align-items:center; justify-content:space-between; padding:10px 16px; position:sticky; top:0; background:var(--agos-surface); border-bottom:1px solid var(--agos-border); }
+#sc-journal { margin-top:8px; }
+@media(max-width:520px) {
+  .scan-ui .sc-body { padding:10px; gap:8px; }
+  .sc-box>summary { padding:12px; }
+  .sc-box>summary span { display:block; margin-left:16px; }
+  .sc-row { padding:8px 9px 1px; }
+  .sc-fields { grid-template-columns:1fr 1.33fr; gap:5px; }
+  .sc-fields>span { grid-column:span 2; display:flex; justify-content:space-between; align-items:center; }
+  .scan-ui button { padding:8px 9px; }
+  .sc-priority,.sc-blocked { padding:10px; }
+  .sc-tools strong { width:100%; }
+}
+@media print { #scan-log, #scan-dialog, #scan-diagnostics { display:none !important; } }

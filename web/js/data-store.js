@@ -226,6 +226,10 @@
       created_at: new Date().toISOString().slice(0, 10)
     };
 
+    if (payload.scan_case_id && global.JB420Scan) {
+      const log = global.JB420Scan.records().find(x => x.caseId === payload.scan_case_id && x.caseId === x.scanId);
+      if (global.JB420Scan.matchesCase(log,newCase)) newCase.scan_case_id = log.caseId;
+    }
     if (existingIdx >= 0) added[existingIdx] = newCase;
     else added.push(newCase);
     saveMechanicCases(added);
@@ -278,6 +282,7 @@
       exported_at: new Date().toISOString(),
       total_cases: rows.length,
       historical_cases: rows,
+      scan_journals: global.JB420Scan?.records() || [],
       total_custom_packs: 0,
       custom_manual_packs: []
     };

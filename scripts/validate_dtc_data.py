@@ -506,9 +506,13 @@ def main() -> int:
             errors.append(f"[{base}] Katalog tertanam tidak sesuai.")
         if "js/jb420-reference.js" not in (base/"index.html").read_text(encoding="utf-8") or "/js/jb420-reference.js" not in sw_txt:
             errors.append(f"[{base}] Modul rujukan tidak terpasang.")
+        for asset in ("js/jb420-scan.js", "js/jb420-scan-ui.js", "css/scan.css"):
+            if asset not in (base/"index.html").read_text(encoding="utf-8") or "/"+asset not in (base/"sw.js").read_text(encoding="utf-8"):
+                errors.append(f"[{base}] Aset Multi-DTC belum terpasang di PWA atau cache {asset}")
     if CATALOG_WEB.exists() and json.loads(CATALOG_WEB.read_text(encoding="utf-8")) != data:
         errors.append("Katalog sumber dan PWA berbeda.")
     for rel in ("index.html", "version.json", "sw.js", "data/scope.json", "css/theme.css",
+                "js/jb420-scan.js", "js/jb420-scan-ui.js", "css/scan.css",
                 "js/jb420-cockpit-ui.js", "js/jb420-reference.js", "js/jb420-wiring-atlas.js",
                 "js/updater.js", "js/pustaka.js", "js/offline-api.js", "js/scope.js",
                 "js/data-store.js", "js/engine.js"):

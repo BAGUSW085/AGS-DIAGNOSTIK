@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/fontawesome.min.css">
   <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/scan.css">
   <link rel="stylesheet" href="css/pustaka.css">
   <script>
     (function () {
@@ -104,7 +105,7 @@
       <div class="agos-v3-rail-footer">
         <div class="agos-v3-status-box" role="status" aria-live="polite">
           <div class="font-bold" style="color:var(--agos-text);" id="server-status-text">Memeriksa penyimpanan lokal…</div>
-          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);">v4.0.0-m1.2.2 · JB420 Engine</div>
+          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);">v4.0.0-m1.3 · JB420 Engine</div>
         </div>
       </div>
     </nav>
@@ -257,7 +258,8 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label for="input-dtc" class="block text-xs font-medium text-slate-300 mb-1">Kode Error Scanner (DTC)</label>
-              <input type="text" id="input-dtc" oninput="document.getElementById('input-system-filter').value='';" placeholder="Contoh: P0480, P0037, P0136 atau P0171" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm uppercase text-amber-400 font-mono font-semibold focus:border-brand-500 transition">
+              <textarea rows="1" id="input-dtc" aria-describedby="dtc-hint" onkeydown="if(event.key==='Enter' && !event.shiftKey && !event.isComposing){event.preventDefault();executeSearch()}" oninput="document.getElementById('input-system-filter').value='';" placeholder="P0037, P0302" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-amber-400 font-mono font-semibold focus:border-brand-500 transition"></textarea>
+              <p id="dtc-hint" class="text-xs text-slate-400">Tempel satu kode per baris, misalnya <b>ECM P0123 Current</b>. Shift + Enter untuk baris baru.</p>
             </div>
             <div>
               <label for="input-system-filter" class="block text-xs font-medium text-slate-300 mb-1">Filter Sistem (Opsional)</label>
@@ -423,13 +425,15 @@
               <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
               <span>Analisa Diagnosa</span>
             </button>
-            <button type="button" onclick="resetForm();" aria-label="Reset formulir diagnosa" title="Reset formulir diagnosa" class="px-4 py-2.5 min-w-[44px] bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-md transition flex items-center justify-center">
+            <button type="button" onclick="resetForm();" aria-label="Reset formulir diagnosa" title="Kosongkan formulir dan draf yang belum disimpan. Scan tersimpan tetap ada." class="px-4 py-2.5 min-w-[44px] bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-md transition flex items-center justify-center">
               <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
             </button>
           </div>
         </div>
       </form>
 
+      <div id="scan-log" class="scan-ui" hidden></div>
+      <dialog id="scan-dialog" class="scan-ui" aria-labelledby="scan-title"></dialog>
       <!-- BANNER STATUS LOADING / VALIDASI / ERROR DENGAN COBA LAGI (R-27) -->
       <div id="diag-status-banner" role="alert" aria-live="polite" class="hidden rounded-lg border px-4 py-3 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3"></div>
 
@@ -439,6 +443,7 @@
       <!-- HASIL DIAGNOSA (RESULT CONTAINER - INDUSTRIAL BENCH & MANUAL OEM) -->
       <div id="result-container" class="space-y-4 hidden">
 
+        <div id="scan-diagnostics" class="scan-ui" hidden></div>
         <!-- ALUR PEMERIKSAAN MESIN TIDAK MAU HIDUP (IMMOBILIZER -> ECM -> POMPA -> CKP/CMP -> KOIL) -->
         <div id="no-start-flow-card" class="hidden bg-[#111827] border-2 border-amber-500/60 rounded-lg p-4 space-y-3"></div>
 
@@ -668,6 +673,7 @@
 
           <!-- SUB-BAB D: STANDAR PENGUKURAN 3-TINGKAT & TABEL PINOUT COUPLER ECU (MANUAL OEM) -->
           <div id="diag-sec-standar" class="space-y-4">
+            <p id="scan-tp-note" class="scan-warning" hidden>Standar TPS bergantung pada titik ukur dan posisi konektor. Cocokkan kondisi uji dengan SOP DTC yang dipilih, termasuk 1A-89 untuk P0122. Jangan memakai angka tabel sebagai batas lulus untuk semua langkah.</p>
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-700">
               <h4 class="text-xs sm:text-sm font-bold text-white flex flex-wrap items-center gap-2">
                 <span class="px-2 py-0.5 rounded bg-amber-950/70 border border-amber-500/60 text-amber-300 font-mono text-xs font-bold">SUB-BAB D</span>
@@ -1900,7 +1906,7 @@
   <footer class="border-t border-slate-700 bg-[#111827] text-slate-400 text-xs py-3 px-4 mb-16 lg:mb-0">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
       <div>
-        <strong class="text-slate-100">AGOS Smart Diagnostik v4.0.0-m1.2.2</strong> · Instrumen 3 Pilar: Diagnosa Cepat, Kasus Mirip (CBR), dan Wiring Asli OEM (50 Foto HD)
+        <strong class="text-slate-100">AGOS Smart Diagnostik v4.0.0-m1.3</strong> · Instrumen 3 Pilar: Diagnosa Cepat, Kasus Mirip (CBR), dan Wiring Asli OEM (50 Foto HD)
       </div>
       <div class="flex items-center gap-3">
         <button type="button" onclick="switchTab('manuals')" class="text-amber-300 hover:text-amber-200 font-semibold py-1">Wiring &amp; DTC OEM</button>
@@ -1944,6 +1950,9 @@
       </div>
 
       <form id="form-save-case" onsubmit="event.preventDefault(); submitNewCase();" class="space-y-3.5 text-xs">
+        <div id="sc-link-box" class="scan-ui" hidden>
+          <label class="sc-check"><input type="checkbox" id="sc-link-case"><span id="sc-link-label"></span></label>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-slate-950/60 border border-slate-800/80 rounded-md p-3">
           <div class="sm:col-span-4">
             <label for="save-brand" class="block text-slate-300 font-medium mb-1">Merk Mobil</label>
@@ -2121,7 +2130,7 @@
       <div class="flex items-center justify-between gap-2 pb-2.5" style="border-bottom:1px solid var(--agos-border);">
         <div>
           <h2 id="settings-modal-title" class="text-base font-extrabold m-0" style="color:var(--agos-text);">Pengaturan AGOS</h2>
-          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);" id="settings-status-text">v4.0.0-m1.2.2 · JB420 Engine · Memeriksa penyimpanan…</div>
+          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);" id="settings-status-text">v4.0.0-m1.3 · JB420 Engine · Memeriksa penyimpanan…</div>
         </div>
         <button type="button" onclick="closeSettingsModal()" class="agos-v3-opt-btn" aria-label="Tutup Pengaturan">Tutup</button>
       </div>
@@ -2158,7 +2167,7 @@
       <div class="p-3 rounded space-y-2" style="background:var(--agos-inset);border:1px solid var(--agos-border);">
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-bold" style="color:var(--agos-text);">Pembaruan Web &amp; APK</span>
-          <span class="font-mono text-xs font-bold" style="color:var(--agos-accent-text);">v4.0.0-m1.2.2</span>
+          <span class="font-mono text-xs font-bold" style="color:var(--agos-accent-text);">v4.0.0-m1.3</span>
         </div>
         <p class="text-xs m-0 leading-relaxed" style="color:var(--agos-muted);">
           Pembaruan ditarik otomatis dari web online lalu disimpan untuk kerja offline. Data kasus lokal bengkel tidak ikut terhapus.
@@ -2470,7 +2479,7 @@
           <div class="text-xs font-bold text-cyan-300 flex items-center gap-1.5">
             <i class="fa-solid fa-database"></i> Backup &amp; Restore Database Bengkel (1-Klik)
           </div>
-          <p class="text-xs text-slate-400">Simpan seluruh Data Kasus &amp; Paket Manual Kustom ke file JSON cadangan, atau pulihkan kapan saja.</p>
+          <p class="text-xs text-slate-400">Simpan data kasus, catatan scan lokal dan paket manual kustom ke file JSON cadangan, atau pulihkan kapan saja.</p>
           <div class="grid grid-cols-2 gap-2 pt-1">
             <button type="button" onclick="downloadWorkshopBackup()" class="py-2 px-3 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
               <i class="fa-solid fa-download"></i> Unduh Backup
@@ -2532,6 +2541,8 @@
   <script src="js/embedded-data.js"></script>
   <script src="js/scope.js"></script>
   <script src="js/jb420-reference.js"></script>
+  <script src="js/jb420-scan.js"></script>
+  <script src="js/jb420-scan-ui.js"></script>
   <script src="js/jb420-wiring-atlas.js"></script>
   <script src="js/jb420-cockpit-ui.js"></script>
     <!-- AGOS Offline Local Engine Bundle (100% Tanpa Server) -->
@@ -2570,6 +2581,8 @@
     // Normalisasi & pertahankan SELURUH kode DTC (mendukung format UDS 6-digit mis. P003700, P013600 -> P0037, P0136)
     function formatMultiDtcClient(raw) {
       if (!raw) return '';
+      const dtcs = AgosScope.extractCodes(raw);
+      if (dtcs.length) return dtcs.join(', ');
       const tokens = String(raw).toUpperCase().split(/[,;\s/]+/).map(s => s.trim()).filter(Boolean);
       const out = [];
       for (let t of tokens) {
@@ -2683,7 +2696,7 @@
       const kmFormatted = kmVal ? `${Number(kmVal).toLocaleString('id-ID')} km` : 'Belum diisi';
       const complaint = document.getElementById('input-complaint').value.trim() || '-';
       const symptom = document.getElementById('input-symptom').value.trim() || '-';
-      const dtc = document.getElementById('input-dtc').value.trim() || 'Tidak ada DTC tersimpan';
+      const dtc = JB420ScanUI.forPrint() || document.getElementById('input-dtc').value.trim() || 'Tidak ada DTC tersimpan';
 
       const cause = document.getElementById('manual-cause-summary')?.textContent.trim() || '-';
       const custSummary = document.getElementById('res-customer-summary-text')?.textContent.trim() || 'Menunggu pemeriksaan.';
@@ -2808,6 +2821,7 @@
 
   ${specsRows ? `
   <div class="section-title">3. STANDAR PENGUKURAN MULTIMETER (VOLT &amp; OHM)</div>
+  ${document.getElementById('scan-tp-note').hidden ? '' : '<p>'+esc(document.getElementById('scan-tp-note').textContent)+'</p>'}
   <table>
     <thead>
       <tr>
@@ -4319,7 +4333,7 @@
       document.getElementById('input-symptom').value = parsed.dtcJoined ? `Kode scanner ${parsed.dtcJoined}` : complaint;
       scheduleVehicleResolution();
       if (runSearch) {
-        await executeSearch();
+        await executeSearch(raw);
         if (targetSubTab && typeof selectDiagResultTab === 'function') {
           selectDiagResultTab(targetSubTab);
         }
@@ -5265,7 +5279,7 @@
           alert('File JSON bukan format backup AGOS Smart Diagnostik yang valid.');
           return;
         }
-        if (!confirm(`Pulihkan backup berisi ${(parsed.historical_cases || []).length} kasus & ${(parsed.custom_manual_packs || []).length} paket manual?`)) return;
+        if (!confirm(`Pulihkan backup berisi ${(parsed.historical_cases || []).length} kasus, ${(parsed.scan_journals || []).length} catatan scan & ${(parsed.custom_manual_packs || []).length} paket manual?`)) return;
         const resp = await fetch(`${API_BASE}/admin/restore`, {
           method: 'POST',
           headers: getAdminHeaders({ 'Content-Type': 'application/json' }),
@@ -5498,6 +5512,7 @@
     let diagnosisRevision = 0;
     function invalidateDiagnosis() {
       diagnosisRevision++;
+      JB420ScanUI.clear();
       if (!lastDiagnosticData) return;
       clearReviews();
       activeResultDtcCode = '';
@@ -5510,6 +5525,7 @@
     document.getElementById('form-diagnostic').addEventListener('input', invalidateDiagnosis);
 
     function resetForm() {
+      if (JB420ScanUI.dirty() && !confirm('Kosongkan formulir dan catatan scan yang belum disimpan? Rekaman tersimpan tetap ada.')) return;
       invalidateDiagnosis();
       clearReviews();
       lastDiagnosticData = null;
@@ -5568,7 +5584,7 @@
       box.innerHTML = `<div class="flex items-center gap-2.5 min-w-0">${iconHtml}<span>${esc(message)}</span></div>${retryHtml}`;
     }
 
-    async function executeSearch() {
+    async function executeSearch(scanText) {
       invalidateDiagnosis();
       const revision = diagnosisRevision;
       const yearInput = document.getElementById('input-year');
@@ -5626,7 +5642,10 @@
         if (!response.ok) throw new Error('Gagal melakukan pencarian diagnosa.');
         const data = await response.json();
         setDiagStatusBanner(null, '');
-        if (revision === diagnosisRevision) renderResults(data);
+        if (revision === diagnosisRevision) {
+          renderResults(data);
+          JB420ScanUI.start(payload, data, typeof scanText === 'string' ? scanText : payload.dtc);
+        }
       } catch (err) {
         setDiagStatusBanner('error', 'Terjadi kesalahan saat menganalisa: ' + err.message, true);
       } finally {
@@ -5638,6 +5657,10 @@
     let currentRepairOptions = [];
     // Data sesi saja. Tidak ditulis ke penyimpanan kasus maupun riwayat pencarian.
     const reviewsByDtc = new Map();
+    function invalidateScanReview() {
+      for (const review of reviewsByDtc.values()) review.confirmed = false;
+      refreshReview();
+    }
     let activeReview = null;
     let selectedRepairOptionIndices = new Set();
 
@@ -6011,9 +6034,9 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="text-xs font-bold text-cyan-300 flex items-center gap-1.5">
             <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
-            <span>Pemilih Multi-DTC (${codes.length} Kode Aktif) - status centang SOP tersimpan per kode:</span>
+            <span>Kode didukung (${codes.length}) · centang SOP terpisah per kode</span>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Pilih kode DTC aktif">
+          <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Pilih kode didukung">
             ${codes.map(code => {
               const isAct = code === activeResultDtcCode;
               const checkedMap = sopCheckedByDtc[code] || {};
@@ -6039,6 +6062,15 @@
     function renderSingleAdviceIntoUi(advice, data) {
       if (!advice) return;
       activeResultDtcCode = String(advice.primary_dtc_code || activeResultDtcCode || '').toUpperCase();
+      if (String(data.top_case_code || '').startsWith('MANUAL-') && activeResultDtcCode) {
+        document.getElementById('res-case-id').textContent = 'Ref MANUAL-' + activeResultDtcCode;
+        document.getElementById('res-system-tag').textContent = advice.system_category || 'JB420';
+        if (!data.from_symptom) {
+          document.getElementById('res-diagnosis-title').textContent =
+            JB420Ref.label(activeResultDtcCode) + ' (DTC ' + activeResultDtcCode + ')';
+        }
+      }
+      document.getElementById('scan-tp-note').hidden = !/^P0[12]2[23]$/.test(activeResultDtcCode);
       const manualBtnLbl = document.getElementById('btn-cari-manual-dtc-lbl');
       if (manualBtnLbl) {
         manualBtnLbl.textContent = activeResultDtcCode ? `Cari ${activeResultDtcCode} di Manual` : 'Cari di Manual';
@@ -9701,6 +9733,7 @@
             <td class="py-2 px-2.5 text-slate-300 text-xs align-top">${esc(c.repair_action)}</td>
             <td class="py-2 px-2.5 align-top"><span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700 text-xs">${esc(c.system_category)}</span></td>
             <td class="py-2 px-2.5 text-right whitespace-nowrap align-top space-x-1 space-y-1">
+              ${JB420ScanUI.linkButton(c)}
               ${verifyBtn}
               <button type="button" onclick="testCaseFromTable(${c.id})" title="Uji kasus ini di halaman Diagnosa" class="px-2 py-1 rounded bg-brand-600/80 hover:bg-brand-700 text-white text-xs"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Uji</button>
               ${deleteBtn}
@@ -9757,7 +9790,8 @@
                   <div class="text-xs font-bold text-white">${esc(c.final_diagnosis)}</div>
                   <div class="text-xs text-emerald-300">→ ${esc(c.repair_action)}</div>
                 </div>
-                <div class="flex items-center justify-end gap-2 pt-1">
+                <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+                  ${JB420ScanUI.linkButton(c)}
                   ${verifyMobBtn}
                   <button type="button" onclick="testCaseFromTable(${c.id})" class="px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold flex items-center gap-1"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Uji Diagnosa</button>
                   ${deleteMobBtn}
@@ -10080,6 +10114,11 @@
     }
 
     function applyCaseAutofill(sourceVal) {
+      const journal = sourceVal === 'diag' ? JB420ScanUI.saved() : null;
+      document.getElementById('sc-link-case').checked = false;
+      document.getElementById('sc-link-box').hidden = !journal;
+      document.getElementById('sc-link-label').textContent = journal
+        ? 'Hubungkan riwayat scan ' + journal.vehicleId + ' ke kasus kendaraan ini' : '';
       if (!sourceVal || sourceVal === 'manual') return;
 
       const diagBrand = document.getElementById('input-brand').value.trim();
@@ -10152,6 +10191,14 @@
         repair_action: document.getElementById('save-action').value.trim()
       };
 
+      if (document.getElementById('sc-link-case').checked) {
+        const journal = JB420ScanUI.saved();
+        if (!JB420Scan.matchesCase(journal,payload)) {
+          showAgosToast('Data kendaraan atau DTC berbeda. Periksa kembali tautan scan.',true);
+          return;
+        }
+        payload.scan_case_id = journal.caseId;
+      }
       try {
         const res = await fetch(`${API_BASE}/diagnostics/cases`, {
           method: 'POST',

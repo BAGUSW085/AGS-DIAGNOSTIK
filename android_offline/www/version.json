@@ -1,6 +1,6 @@
 {
-  "version": "4.0.0-m1.2.2",
+  "version": "4.0.0-m1.3",
   "build": "2026-12-26",
-  "cache_name": "agos-pwa-v4.0.0-m1.2.2",
-  "notes": "Ringkasan awal tanpa saran otomatis, konfirmasi temuan per DTC, kasus lokal terpisah dari latihan dan penyaringan kode JB420."
+  "cache_name": "agos-pwa-v4.0.0-m1.3",
+  "notes": "Uji lokal Multi-DTC dengan status scanner per kode, prioritas ECM, empat pola uji, perbandingan scan dan perbaikan rujukan per DTC."
 }

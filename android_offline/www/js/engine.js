@@ -1251,7 +1251,7 @@
           manualDtcEntries.push({
             code: r.code,
             system: r.system,
-            description_id: r.description_id,
+            description_id: global.JB420Ref?.label(r.code) || r.description_id,
             possible_causes: r.possible_causes,
             recommended_fix: r.recommended_fix || '',
             severity_level: r.severity_level

@@ -44,7 +44,7 @@
         return makeJsonResponse({
           status: 'healthy',
           service: 'Siap Offline · JB420 Engine (94 DTC)',
-          version: '4.0.0-m1.2.2',
+          version: '4.0.0-m1.3',
           active_manuals_count: 1,
           jb420_catalog_loaded: true
         });
@@ -224,11 +224,14 @@
           total_cases: cases.length,
           total_custom_packs: packs.length,
           historical_cases: cases,
+          scan_journals: global.JB420Scan?.records() || [],
           custom_manual_packs: packs
         }, 200);
       }
       if (path.endsWith('/admin/restore') && method === 'POST' && mm) {
         if (!mm.verifyPin(readHeaderPin(options))) return makeJsonResponse({ detail: 'PIN Kepala Bengkel diperlukan.' }, 401);
+        const journals = global.JB420Scan?.restore(bodyObj.scan_journals ?? []) || 0;
+        global.JB420ScanUI?.refreshLog();
         let addedCases = 0;
         const existing = await global.AgosDataStore.getAllCases({includePractice:false});
         const existingCodes = new Set(existing.map((c) => c.case_code));
@@ -246,7 +249,7 @@
             restoredPacks++;
           }
         }
-        return makeJsonResponse({ status: 'success', added_cases: addedCases, restored_packs: restoredPacks, message: `Restore offline selesai: ${addedCases} kasus & ${restoredPacks} paket manual.` }, 200);
+        return makeJsonResponse({ status: 'success', added_scans: journals, added_cases: addedCases, restored_packs: restoredPacks, message: `Restore offline selesai: ${addedCases} kasus, ${journals} rekaman scan & ${restoredPacks} paket manual.` }, 200);
       }
 
       return makeJsonResponse({ detail: 'Endpoint offline tidak dikenali: ' + path }, 404);

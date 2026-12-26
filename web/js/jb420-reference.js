@@ -45,15 +45,22 @@
   }
   // Ringkasan awal hanya memuat arti kode. Tidak boleh menarik tindakan
   // pertama atau hasil perbaikan kendaraan yang berbeda ke teks pelanggan.
+  function label(code) {
+    const d = entry(code);
+    if (!d) return '';
+    if (d.code === 'P0300') return 'Gangguan pembakaran (misfire) acak atau pada beberapa silinder';
+    if (/^P030[1-4]$/.test(d.code)) return 'Gangguan pembakaran (misfire) pada silinder ' + d.code.slice(-1);
+    return d.description_id;
+  }
   function summary(code, fromSymptom=false) {
     const d=entry(code);
     if (!d || fromSymptom) {
       return 'Keluhan sudah dicatat. Kami perlu memeriksa kendaraan dan membaca kode gangguan untuk mengetahui penyebabnya.';
     }
-    const label = ['P0037','P0038'].includes(d.code)
+    const subject = ['P0037','P0038'].includes(d.code)
       ? 'rangkaian pemanas sensor oksigen belakang'
-      : String(d.description_id).replace(/[.\s]+$/, '');
-    return `Kode ${d.code} berkaitan dengan ${label}. Kami perlu memeriksa kendaraan untuk memastikan penyebab dan menentukan tindakan yang sesuai.`;
+      : String(label(d.code)).replace(/^Gangguan pembakaran/, 'gangguan pembakaran').replace(/[.\s]+$/, '');
+    return `Kode ${d.code} berkaitan dengan ${subject}. Kami perlu memeriksa kendaraan untuk memastikan penyebab dan menentukan tindakan yang sesuai.`;
   }
 
   function advise(a,code,fromSymptom=false) {
@@ -148,5 +155,5 @@
       manualSourceVerified:false, needsPhysicalConfirm:true, isCoilCircuit:isCoil,
       coilArchKey:isCoil?'suzuki_jb420_builtin':null,coilCyl:cyl,wires,steps};
   }
-  global.JB420Ref={entry,summary,atlasCodes,atlasTarget,valid,paths,pinRows,reference,advise,apply,requiresReference:key=>groups.has(key)};
+  global.JB420Ref={entry,label,summary,atlasCodes,atlasTarget,valid,paths,pinRows,reference,advise,apply,requiresReference:key=>groups.has(key)};
 })(window);

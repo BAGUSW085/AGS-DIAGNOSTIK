@@ -9,7 +9,7 @@
   'use strict';
 
   const DEFAULT_CONFIG = {
-    version: '4.0.0-m1.2.2',
+    version: '4.0.0-m1.3',
     scope_label: 'JB420 Engine + Immobilizer',
     vehicle: {
       brand: 'Suzuki',
@@ -146,12 +146,14 @@
   // Satu pembaca kode untuk pencarian, Atlas, skor kasus dan Pustaka.
   // Normalisasi sufiks dua digit scanner tanpa mengubah urutan input.
   const DTC_PATTERN = /\b(?:([PCBU][0-9A-F]{4})(?:-?[0-9A-F]{2})?|(?:KLS-|DTC\s*NO\.?\s*)(\d{1,2}))\b/gi;
+  function matchCodes(input) {
+    return Array.from(String(input || '').matchAll(DTC_PATTERN), m => ({
+      baseCode: m[1] ? m[1].toUpperCase() : 'KLS-' + m[2],
+      rawCode: m[0], index: m.index
+    }));
+  }
   function extractCodes(input) {
-    const found = new Set();
-    for (const m of String(input || '').matchAll(DTC_PATTERN)) {
-      found.add(m[1] ? m[1].toUpperCase() : 'KLS-' + m[2]);
-    }
-    return [...found];
+    return [...new Set(matchCodes(input).map(m => m.baseCode))];
   }
 
   function removeUnlisted(input, allowed) {
@@ -321,7 +323,7 @@
     extractChapter,
     isChapterActive,
     isDtcInScope,
-    extractCodes, removeUnlisted, checkQueryScope,
+    matchCodes, extractCodes, removeUnlisted, checkQueryScope,
     isAtlasModuleActive,
     isCaseInScope,
     getIcmG24Pinouts,

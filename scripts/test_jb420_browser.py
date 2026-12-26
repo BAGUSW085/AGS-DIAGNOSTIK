@@ -15,6 +15,7 @@ PARTIAL = {"P0500", "P0601", "P0602", "P0607", "P1510", "P1603"}
 
 class LocalServer(ThreadingHTTPServer):
     request_queue_size = 128
+    daemon_threads = True
 
 
 class Preview(SimpleHTTPRequestHandler):
@@ -50,7 +51,7 @@ def preview():
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
             page.on("response", lambda r: errors.append([r.status, r.url]) if r.status >= 400 else None)
-            page.goto(f"http://127.0.0.1:{server.server_port}/")
+            page.goto(f"http://127.0.0.1:{server.server_port}/", timeout=30000)
             page.wait_for_function("!!navigator.serviceWorker.controller", timeout=30000)
             page.wait_for_function("window.AgosUpdater?.getStatus().offlineReady", timeout=60000)
             cached = page.evaluate("""async () => {

@@ -1307,7 +1307,7 @@
               <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 font-mono text-xs font-extrabold">${_esc(activeDtc?.section_code || mod.badge)}</span>
               ${dtcBadges}
             </div>
-            <h3 class="text-base sm:text-lg font-extrabold text-white leading-snug">${_esc(primaryPhoto ? activeDtc.description_id : mod.title)}</h3>
+            <h3 class="text-base sm:text-lg font-extrabold text-white leading-snug">${_esc(primaryPhoto ? (window.JB420Ref.label(activeDtc.code) || activeDtc.description_id) : mod.title)}</h3>
             <p class="text-xs text-slate-400">${_esc(primaryPhoto ? activeDtc.connector?.connector_code || mod.title : mod.subtitle)}</p>
           </div>
           <!-- SAKELAR 2-MODE UTAMA -->
