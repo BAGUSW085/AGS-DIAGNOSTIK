@@ -27,6 +27,13 @@
     return p === 'https:' || (p === 'http:' && (h === 'localhost' || h === '127.0.0.1'));
   }
 
+  function isCapacitorNative() {
+    return Boolean(
+      global.AgosNative ||
+      (global.Capacitor && typeof global.Capacitor.isNativePlatform === 'function' && global.Capacitor.isNativePlatform())
+    );
+  }
+
   function updateStatusBadge(text) {
     const el = document.getElementById('server-status-text');
     if (el && text) {
@@ -202,6 +209,12 @@
   }
 
   async function checkVersionJson(manualTrigger) {
+    if (isCapacitorNative()) {
+      if (manualTrigger && typeof global.showAgosToast === 'function') {
+        global.showAgosToast(`AGS DIAGNOSTIK APK Offline v${APP_VERSION} aktif.`);
+      }
+      return { updated: false, version: APP_VERSION };
+    }
     if (global.location.protocol === 'file:') {
       if (manualTrigger && typeof global.showAgosToast === 'function') {
         global.showAgosToast('Mode berkas lokal. Pembaruan otomatis aktif saat terhubung web Vercel.');
@@ -244,6 +257,14 @@
   }
 
   async function registerServiceWorker() {
+    if (isCapacitorNative()) {
+      _offlineReady = true;
+      try {
+        global.localStorage.setItem(STORAGE_VERSION_KEY, APP_VERSION);
+      } catch (_) {}
+      updateStatusBadge(`Siap Offline · APK v${APP_VERSION}`);
+      return;
+    }
     if (!('serviceWorker' in global.navigator) || !isSecureOrLocalHttp()) {
       updateStatusBadge(`Mode Lokal · v${APP_VERSION}`);
       return;
@@ -311,6 +332,12 @@
 
   function init() {
     registerServiceWorker();
+    if (isCapacitorNative()) {
+      const keepApkBadge = () => updateStatusBadge(`Siap Offline · APK v${APP_VERSION}`);
+      global.addEventListener('online', keepApkBadge);
+      global.addEventListener('offline', keepApkBadge);
+      return;
+    }
     // Cek version.json setelah UI selesai dimuat agar tidak menahan render awal
     setTimeout(() => { checkVersionJson(false); }, 2500);
 

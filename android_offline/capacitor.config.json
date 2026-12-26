@@ -1,6 +1,6 @@
 {
-  "appId": "com.agos.smartdiagnostik",
-  "appName": "AGOS Diagnostik",
+  "appId": "com.agos.agsdiagnostik.temp",
+  "appName": "AGS DIAGNOSTIK",
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {

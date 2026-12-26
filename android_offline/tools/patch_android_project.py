@@ -113,10 +113,16 @@ def patch_version_gradle() -> None:
     if not BUILD_GRADLE_PATH.exists():
         return
     txt = BUILD_GRADLE_PATH.read_text(encoding="utf-8")
-    txt = re.sub(r"versionCode\s+\d+", "versionCode 230", txt, count=1)
-    txt = re.sub(r'versionName\s+"[^"]+"', 'versionName "2.3.0"', txt, count=1)
+    txt = re.sub(r"versionCode\s+\d+", "versionCode 40015", txt, count=1)
+    txt = re.sub(r'versionName\s+"[^"]+"', 'versionName "4.0.0-m1.5-temp"', txt, count=1)
     BUILD_GRADLE_PATH.write_text(txt, encoding="utf-8")
-    print("[SUKSES] build.gradle diperbarui ke versionCode 230 / versionName 2.3.0")
+    print("[SUKSES] build.gradle diperbarui ke versionCode 40015 / versionName 4.0.0-m1.5-temp")
+
+    strings_path = RES_DIR / "values" / "strings.xml"
+    if strings_path.exists():
+        stxt = strings_path.read_text(encoding="utf-8")
+        m_name = re.search(r'<string\s+name="app_name">([^<]+)</string>', stxt)
+        print(f"[INFO] strings.xml app_name: {m_name.group(1) if m_name else '(tidak ditemukan)'}")
 
 
 def patch_launcher_icons_and_splash() -> None:
