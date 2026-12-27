@@ -178,7 +178,6 @@
     output.innerHTML=meterResult(result);
     card.closest('.sc-measure').querySelector('[data-count]').textContent=meterSummary(s,plan);
     if (s===scan) {
-      global.JB420ManualUI?.refresh();
       for (const rule of plan.matched.filter(r=>r.allOf.includes(code))) {
         el('signal-'+rule.id).textContent=M.group(s,plan,rule);
         rule.hypotheses.forEach((_,i)=>{
@@ -186,6 +185,7 @@
           if (s.reviewed[id]) {delete s.reviewed[id];syncFinding(rule,i);}
         });
       }
+      global.JB420ManualUI?.refresh(scan);
     }
   }
   function meterLog(s,plan) {
@@ -288,6 +288,7 @@
       else scan.findingNotes[key]=t.value;
     }
     syncFinding(rule,index);
+    global.JB420ManualUI?.refresh(scan);
   }
   // Catatan yang tidak lagi memenuhi syarat tetap dapat dibaca dalam draf.
   function pendingNotes(s,plan) {

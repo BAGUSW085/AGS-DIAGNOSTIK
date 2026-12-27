@@ -1,6 +1,6 @@
 {
-  "version": "4.0.0-m1.6",
+  "version": "4.0.0-m1.7",
   "build": "2026-12-27",
-  "cache_name": "agos-pwa-v4.0.0-m1.6",
-  "notes": "Tanya Manual lokal, rujukan 94 DTC, prioritas Multi-DTC, penelusuran jalur dan hasil scanner dari scan aktif."
+  "cache_name": "agos-pwa-v4.0.0-m1.7",
+  "notes": "Panduan diagnosis empat tahap dan tanya lanjutan dalam satu scan lokal. Pemilihan kanal, perubahan status dan bukti ditinjau bersama."
 }

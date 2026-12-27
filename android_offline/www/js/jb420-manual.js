@@ -45,7 +45,7 @@
     if(/\b(?:TEGANGAN|VOLT|NILAI NORMAL|BESAR ARUS|RESISTANSI)\b/.test(words) && !/SCANNER|LIVE DATA|ALAT SCAN/.test(words))
       return {blocked:denied('Tentukan jenis pengukuran','Bedakan nilai scanner dari pengukuran pada soket. Pilih Data scanner untuk melihat parameter atau Sumber SOP untuk prosedur terkait.')};
     let intent=I.classify(words);
-    if(wire.length || pins.length || connectors.length || /\b(?:PINOUT|WIRING|SOKET|KABEL|KONEKTOR)\b/.test(words)) intent='wiring';
+    if(/\b(?:SINYAL|SIGNAL)(?:NYA)?\b/.test(words) || wire.length || pins.length || connectors.length || /\b(?:PINOUT|WIRING|SOKET|KABEL|KONEKTOR)(?:NYA)?\b|\b(?:JALUR|PIN)NYA\b/.test(words)) intent='wiring';
     else if(/\b(?:DULU(?:AN)?|DAHULU|PRIORITAS\w*|URUTAN)\b/.test(words)) intent='priority';
     else if(/HUBUNGAN|BERKAIT|KAITAN|BERSAMA|BARENG|TERPISAH|BERHUBUNG|TERKAIT|AKAR MASALAH/.test(words)) intent='relation';
     else if(/\b(?:HISTORY|PENDING|CURRENT|STORED|PERMANENT|CONFIRMED|STATUS)\b/.test(words)) intent='status';
@@ -150,7 +150,8 @@
       return denied('Perjelas jalur','Pilih satu warna lengkap, nomor pin atau konektor untuk setiap pertanyaan.');
     const wire=p.wire[0], pin=p.pins[0], target=p.connectors[0];
     const [connector,num]=target?.split('-')||[];
-    const filter=wire||pin!=null||target;
+    const signalOnly=/\b(?:SINYAL|SIGNAL)(?:NYA)?\b/.test(p.words);
+    const filter=wire||pin!=null||target||signalOnly;
     a.intro='Cocokkan varian, sisi konektor dan langkah uji di manual. Warna yang sama bisa muncul di beberapa rangkaian.';
     const seen=new Set();
     for(const c of codes){
@@ -166,6 +167,7 @@
           const ecm=/^C\d+-\d+$/.test(z.ecm_pin);
           const [plug,n]=ecm?z.ecm_pin.split('-'):[null,null];
           if(wire && z.wire_color!==wire) continue;
+          if(signalOnly && !/SIG|TPS MAIN|TPS SUB/.test(z.terminal))continue;
           const atECM=connector?connector===plug:/\b(?:ECM|ECU)\b/.test(p.words) && pin!=null;
           if(connector && connector!==key && connector!==plug) continue;
           const number=atECM?Number(n):z.pin;
@@ -269,7 +271,7 @@
     a.codes=codes;
     return a;
   }
-  g.JB420Manual=Object.freeze({topics,names,parse,answer:async(...args)=>{
+  g.JB420Manual=Object.freeze({topics,names,parse,ref,answer:async(...args)=>{
     try{return await answer(...args);}catch{return missing();}
   }});
 })(window);
