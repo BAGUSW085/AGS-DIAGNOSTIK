@@ -54,7 +54,7 @@
       if(/^(?:dan|kalau|lalu|bagaimana|bagaimana dengan|terus|untuk|yang|kalau gimana|kalau bagaimana)$/.test(rest))
         return {query:(last.signal?signalQuestion:topics[last.intent])+' '+q};
     }
-    if(quick || named.length || !all.length || /\b(?:19|20)\d\d\b/.test(q)) return {query:q};
+    if(quick || named.length || p.pids?.length || !all.length || /\b(?:19|20)\d\d\b/.test(q)) return {query:q};
     const repeat=/^(?:bagaimana |kalau |lalu )?(?:hasilnya|hasil ukurnya|hasil scannernya|kondisinya|pembacaannya)(?: bagaimana| gimana)?$/.test(text);
     const purpose=repeat?'scanner':p.intent;
     const query=repeat?topics.scanner:q;
@@ -74,11 +74,12 @@
     return {query};
   }
   function remember(result,query=''){
-    const signal=result.kind==='ok' && result.intent==='wiring' && /\b(?:sinyal|signal)(?:nya)?\b/.test(short(query));
+    const signal=!!result.signal || result.kind==='ok' && result.intent==='wiring' && /\b(?:sinyal|signal)(?:nya)?\b/.test(short(query));
     return {kind:result.kind,intent:result.intent||'',signal,codes:[...(result.codes||[])]};
   }
   function target(result,question,focus){
     if(result.kind!=='ok') return focus;
+    if(result.parameter && result.codes?.length===1)return result.codes[0];
     const codes=g.AgosScope.extractCodes(question);
     return codes.length===1 && result.codes?.includes(codes[0])?codes[0]:focus;
   }

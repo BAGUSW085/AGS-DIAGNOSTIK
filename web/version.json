@@ -1,6 +1,6 @@
 {
-  "version": "4.0.0-m1.7",
+  "version": "4.0.0-m1.7.1",
   "build": "2026-12-27",
-  "cache_name": "agos-pwa-v4.0.0-m1.7",
-  "notes": "Panduan diagnosis empat tahap dan tanya lanjutan dalam satu scan lokal. Pemilihan kanal, perubahan status dan bukti ditinjau bersama."
+  "cache_name": "agos-pwa-v4.0.0-m1.7.1",
+  "notes": "Tanya Manual mengenali nama parameter pada scanner dan kanal TPS. Pertanyaan dengan beberapa kecocokan meminta pilihan, dan kode yang bertentangan dengan nama kanal ditahan."
 }

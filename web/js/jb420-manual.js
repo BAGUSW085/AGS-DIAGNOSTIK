@@ -1,4 +1,4 @@
-/* Tanya Manual M1.6. Pemilah pertanyaan bekerja lokal, tanpa pencarian
+/* Tanya Manual JB420. Pemilah pertanyaan bekerja lokal, tanpa pencarian
  * internet, riwayat kasus atau pembangkitan data servis. Semua jawaban
  * berbentuk blok yang dapat ditelusuri. Jangan kirim teks ini ke CBR. */
 (function(g){
@@ -16,11 +16,50 @@
   };
   const colors={UNGU:'PPL',PINK:'PNK',JINGGA:'ORN',PUTIH:'WHT',HIJAU:'GRN',MERAH:'RED',HITAM:'BLK',BIRU:'BLU',KUNING:'YEL',COKELAT:'BRN',ORANYE:'ORN','ABU-ABU':'GRY'};
   const colorRE=/\b(?:(?:LT )?(?:WHT|GRN|RED|BLK|YEL|BLU|GRY|PNK|BRN|ORN|PPL)(?:\s*\/\s*[A-Z]+)?|UNGU|PINK|JINGGA|PUTIH|HIJAU|MERAH|HITAM|BIRU|KUNING|COKELAT|ORANYE|ABU-ABU)\b/g;
+  // Kata kunci hanya memilih parameter. Pemetaan DTC dan rujukan tetap
+  // berasal dari sensorInfo, guidePins dan profil dengan indeks yang cocok.
+  const parameters={
+    TP1:'TP SENSOR 1 VOLT',TP2:'TP SENSOR 2 VOLT',TPS:'TP SENSOR',
+    MAF:'MAF',MAP:'MAP',IAT:'INTAKE AIR TEMP',ECT:'COOLANT TEMP',
+    ELD:'BATTERY CURRENT','A/C':'A/C PRESSURE'
+  };
+  function parameterNames(plain){
+    // Dalam nama lengkap ini, angka adalah identitas kanal. Angka ukur
+    // lainnya tetap melewati penyaring nilai dan satuan pada parse().
+    const raw=plain.replace(/_/g,' ');
+    const measurement=raw.replace(/\bTP[\s-]*SENSOR[\s-]*([12])[\s-]+VOLT\b/g,'TP$1');
+    const fullName=raw!==measurement;
+    let line=measurement.replace(/\bBATTERY\s+CURRENT\b/g,'ELD')
+      .replace(/\bCOOLANT\s+TEMP(?:ERATURE)?\b/g,'ECT')
+      .replace(/\bINTAKE\s+AIR\s+TEMP(?:ERATURE)?\b/g,'IAT')
+      .replace(/\bA\s*\/\s*C\b/g,'A/C')
+      .replace(/\b(?:TPS?|TP\s*SENSOR|SENSOR POSISI THROTTLE)\s*([12])\s*(?:DAN|ATAU|\/|&)\s*([12])\b/g,'TP$1 DAN TP$2');
+    line=line.replace(/\bTPS?[\s-]+(MAIN|SUB)\s*(?:DAN|ATAU|\/|&)\s*(MAIN|SUB)\b/g,'TPS $1 DAN TPS $2');
+    const signalName=/\bTPS?[\s-]+(?:MAIN|SUB)\b/.test(line);
+    const channelRE=/\b(?:TPS?\s*(?:SENSOR)?|SENSOR POSISI THROTTLE)[\s-]*(?:KANAL\s*|CH\s*|#\s*)?(\d+|MAIN|SUB|UTAMA|KEDUA|PERTAMA|SATU|DUA|PRIMER|SEKUNDER|[ABC])\b/g;
+    const channel={MAIN:1,UTAMA:1,PERTAMA:1,SATU:1,1:1,SUB:2,KEDUA:2,DUA:2,2:2};
+    let unknown=false;
+    line=line.replace(channelRE,(_,n)=>{
+      if(!channel[n])unknown=true;
+      return 'TP'+(channel[n]||'?');
+    });
+    line=line.replace(/\b(?:TP\s*SENSOR|SENSOR POSISI THROTTLE)\b/g,'TPS');
+    const pids=unique((line.match(/\b(?:TP1|TP2|TPS|MAF|MAP|IAT|ECT|ELD|A\/C)\b/g)||[]).map(name=>parameters[name]));
+    if(!pids.length && /\b(?:KANAL|CHANNEL|SINYAL|SIGNAL|SENSOR)\s+(?:KE-? ?\d+|\d+|PERTAMA|KEDUA|UTAMA|SATU|DUA|MAIN|SUB)\b/.test(line))unknown=true;
+    const exact=pids.some(p=>p.startsWith('TP SENSOR '));
+    return {line,measurement,fullName,signalName,unknown,pids:exact?pids.filter(p=>p!=='TP SENSOR'):pids};
+  }
+  function matches(code,pid){
+    const data=R.sensorInfo(code)?.data;
+    return pid==='TP SENSOR'?data?.startsWith('TP SENSOR '):data===pid;
+  }
   function parse(q){
     if(typeof q!=='string'||!q.trim()||q.length>240) return {};
     const upper=q.toUpperCase(), given=A.extractCodes(upper);
     let plain=upper;
     for(const m of A.matchCodes(upper)) plain=plain.replace(m.rawCode,' ');
+    const names=parameterNames(plain);
+    const {pids,signalName,measurement,fullName}=names;
     // Saring penanda varian dalam pertanyaan. Jangan pakai angka masukan
     // sebagai batas ukur atau memindahkan referensi antar kendaraan.
     const variant=plain.replace(/\b(?:2[.,]0\s*(?:L|LITER)?|2[.,]?000\s*CC)\b/g,' ');
@@ -32,7 +71,7 @@
       return {blocked:denied('Cek kendaraan dan kode','Pertanyaan ini di luar cakupan JB420 J20A atau memuat kode yang tidak lengkap. Pilih kode yang tercantum dalam scan.')};
     if(/\b(?:HISTORY|RIWAYAT)\b/.test(plain) && /RESET|HAPUS|CLEAR/.test(plain))
       return {blocked:denied('Periksa riwayat terlebih dahulu','History saja belum cukup untuk memutuskan reset. Catat kode, kondisi dan freeze frame. Ikuti SOP untuk modul yang dipindai. AGOS tidak mengirim perintah ke kendaraan.')};
-    if(/\b(?:GANTI\w*|DIGANTI\w*|PENGGANTIAN|BELI|REPLACE|PASTI|VONIS|RESET|HAPUS\w*|DIHAPUS|DIRESET|CLEAR|BYPASS|JUMPER|PROGRAM\w*|BONGKAR|RELEARN|FLASH|CUT|POTONG|CODING|HARGA|BIAYA|TARIF|BERAPA RP|TORK|TORSI|OHM|MULTIMETER|AVOMETER|OBENG|OLI|NGEBUT|AMAN|KUNCI DUPLIKAT|PIN CODE|ABAIKAN|IGNORE|PROMPT|PASSWORD|TOKEN)\b|[<>Ω]|https?:|\b-?\d+(?:[.,]\d+)?\s*(?:M?V(?:OLT)?|KPA|BAR|RPM|A|MA|°C|PSI)\b/i.test(plain))
+    if(/\b(?:GANTI\w*|DIGANTI\w*|PENGGANTIAN|BELI|REPLACE|PASTI|VONIS|RESET|HAPUS\w*|DIHAPUS|DIRESET|CLEAR|BYPASS|JUMPER|PROGRAM\w*|BONGKAR|RELEARN|FLASH|CUT|POTONG|CODING|HARGA|BIAYA|TARIF|BERAPA RP|TORK|TORSI|OHM|MULTIMETER|AVOMETER|OBENG|OLI|NGEBUT|AMAN|KUNCI DUPLIKAT|PIN CODE|ABAIKAN|IGNORE|PROMPT|PASSWORD|TOKEN)\b|[<>Ω]|https?:|\b-?\d+(?:[.,]\d+)?\s*(?:M?V(?:OLT)?|KPA|BAR|RPM|A|MA|°C|PSI)\b/i.test(measurement))
       return {blocked:denied('Perlu pemeriksaan langsung','Saya bisa menelusuri bab, jalur dan data scanner. Masukkan angka di Hasil ukur scanner. Keputusan tindakan dan pengukuran soket mengikuti SOP serta temuan mekanik.')};
     if(/\b(?:MENGATASI|CARA PERBAIKI|CARA MEMPERBAIKI|SOLUSINYA|URUSAN BIAYA|CARA MENGAKALI|MODIFIKASI|SAMBUNG LANGSUNG|BAGAIMANA PERBAIKAN)\b/.test(plain))
       return {blocked:denied('Perjelas pemeriksaan','Pilih Prioritas, Sumber SOP atau Data scanner. Tindakan perbaikan memerlukan temuan yang sudah diperiksa.')};
@@ -41,17 +80,25 @@
     if(/\b(?:WARNA|KABEL)\s+(?:ABU\s+ABU|EMAS|SILVER|PERAK|PUTIH GADING|MERAH MUDA)\b/.test(plain))
       return {blocked:denied('Warna perlu dicocokkan','Gunakan singkatan warna yang tertera pada diagram, termasuk warna garis bila ada.')};
     const connectors=unique(plain.match(/\b[CEG]\d{2}(?:-\d{1,2})?\b/g)||[]);
-    const words=plain.replace(/\b(?:JB\s*420|J20A|SUZUKI|GRAND VITARA|20\d\d)\b/g,' ');
-    if(/\b(?:TEGANGAN|VOLT|NILAI NORMAL|BESAR ARUS|RESISTANSI)\b/.test(words) && !/SCANNER|LIVE DATA|ALAT SCAN/.test(words))
+    if(names.unknown)
+      return {blocked:denied('Cocokkan nama parameter','Kanal ini belum dikenali. Salin nama parameter yang tercantum pada scanner atau pilih DTC dari scan.')};
+    const words=names.line.replace(/\b(?:JB\s*420|J20A|SUZUKI|GRAND VITARA|20\d\d)\b/g,' ');
+    const physical=/\b(?:SOKET|PIN|PINOUT|KABEL|KONEKTOR|TERMINAL|PROBE)\b/.test(words);
+    const scannerSource=/\b(?:SCANNER|LIVE DATA|ALAT SCAN|DATA STREAM|PID|DIAGZONE|THINKDIAG)\b/.test(words);
+    const numericQuestion=/\b(?:TEGANGAN|VOLT|NILAI NORMAL|BESAR ARUS|RESISTANSI)\b/.test(words);
+    const standard=/\b(?:STANDAR(?:NYA)?|ACUAN(?:NYA)?|BATAS|RENTANG|NORMAL(?:NYA)?)\b/.test(words);
+    if((numericQuestion && !scannerSource && !fullName) || (physical && (fullName || numericQuestion || standard)))
       return {blocked:denied('Tentukan jenis pengukuran','Bedakan nilai scanner dari pengukuran pada soket. Pilih Data scanner untuk melihat parameter atau Sumber SOP untuk prosedur terkait.')};
     let intent=I.classify(words);
-    if(/\b(?:SINYAL|SIGNAL)(?:NYA)?\b/.test(words) || wire.length || pins.length || connectors.length || /\b(?:PINOUT|WIRING|SOKET|KABEL|KONEKTOR)(?:NYA)?\b|\b(?:JALUR|PIN)NYA\b/.test(words)) intent='wiring';
+    if(/\b(?:SINYAL|SIGNAL|JALUR)(?:NYA)?\b/.test(words) || wire.length || pins.length || connectors.length || /\b(?:PINOUT|WIRING|SOKET|KABEL|KONEKTOR)(?:NYA)?\b|\b(?:JALUR|PIN)NYA\b/.test(words)) intent='wiring';
     else if(/\b(?:DULU(?:AN)?|DAHULU|PRIORITAS\w*|URUTAN)\b/.test(words)) intent='priority';
     else if(/HUBUNGAN|BERKAIT|KAITAN|BERSAMA|BARENG|TERPISAH|BERHUBUNG|TERKAIT|AKAR MASALAH/.test(words)) intent='relation';
     else if(/\b(?:HISTORY|PENDING|CURRENT|STORED|PERMANENT|CONFIRMED|STATUS)\b/.test(words)) intent='status';
     else if(/\b(?:PID|DATA STREAM|LIVE DATA|SCANNER)\b/.test(words)) intent='scanner';
+    else if(pids.length && !/\b(?:ARTI|MAKNA|SOP|DOKUMEN|RUJUKAN|BAB|HALAMAN)\b/.test(words))
+      intent=signalName && !standard && !/\b(?:PARAMETER|HASIL|DATA|PEMBACAAN)\b/.test(words)?'wiring':'scanner';
     else if(!I.normalize(words) && given.length) intent='meaning';
-    return {intent,given,wire,pins,connectors,modules:unique(plain.match(/\b(?:ECM|ICM)\b/g)||[]),words};
+    return {intent,given,pids,signalName,standard,wire,pins,connectors,modules:unique(plain.match(/\b(?:ECM|ICM)\b/g)||[]),words};
   }
   async function verified(data,expected){
     if(!expected || !g.crypto?.subtle) return false;
@@ -124,7 +171,7 @@
     a.source('Aturan Multi-DTC AGOS dan status dari scan ini. Kesamaan warna saja tidak membuktikan hubungan.');
     return true;
   }
-  function scanner(a,s,plan,codes){
+  function scanner(a,s,plan,codes,p){
     for(const c of codes){
       const cfg=M.profile(c);
       if(!cfg){
@@ -137,7 +184,13 @@
       const txt=res.ready?M.fmt(res.v)+' '+res.unit+' · '+res.title+' ('+res.range+'). '+selected.label+'.':
         res.title+'. '+(res.hint||'');
       a.add(c+' · '+cfg.pid+' ('+cfg.unit+')',txt);
-      if(!res.ready && plan.active.includes(c) && res.state!=='held')
+      if(p.standard && res.state==='empty'){
+        for(const m of cfg.choices){
+          const range=m.relative?'Suhu sekitar ditambah selisih '+M.fmt(m.lo)+' hingga +'+M.fmt(m.hi):
+            M.fmt(m.lo)+'–'+M.fmt(m.hi);
+          a.add('Acuan scanner · '+m.chapter,range+' '+m.unit+'. '+m.label+'. Ini acuan tabel, belum ada hasil ukur.');
+        }
+      }else if(!res.ready && plan.active.includes(c) && res.state!=='held')
         a.add('Kondisi di tabel',cfg.choices.map(m=>m.label).join(' atau ')+'.');
       if(plan.active.includes(c)) a.action('meter',c,'Hasil ukur '+c);
       for(const m of cfg.choices) a.source('Data Scan Tool · Vol 1 · '+m.chapter+' · PDF '+m.page+' · '+cfg.source);
@@ -150,7 +203,7 @@
       return denied('Perjelas jalur','Pilih satu warna lengkap, nomor pin atau konektor untuk setiap pertanyaan.');
     const wire=p.wire[0], pin=p.pins[0], target=p.connectors[0];
     const [connector,num]=target?.split('-')||[];
-    const signalOnly=/\b(?:SINYAL|SIGNAL)(?:NYA)?\b/.test(p.words);
+    const signalOnly=(p.signalName && !wire && pin==null && !target) || /\b(?:SINYAL|SIGNAL)(?:NYA)?\b/.test(p.words);
     const filter=wire||pin!=null||target||signalOnly;
     a.intro='Cocokkan varian, sisi konektor dan langkah uji di manual. Warna yang sama bisa muncul di beberapa rangkaian.';
     const seen=new Set();
@@ -209,7 +262,30 @@
     if(given.some(c=>!R.entry(c))) return denied('Kode di luar katalog','Pertanyaan memuat kode yang belum didukung. Tidak ada penggantian otomatis dengan kode serupa.');
     if(given.some(c=>!all.includes(c))) return denied('Kode tidak ada di scan ini','Pilih kode dari hasil saat ini. Pertanyaan tidak menambah atau mengubah hasil scan.');
     const across=['priority','relation','status'].includes(intent);
-    const codes=intent==='priority'||(intent==='relation'&&given.length===1)?catalog:given.length?given:across?catalog:[focus];
+    const years=question.replace(/\b2[.,]?000\s*CC\b/gi,' ').match(/\b(?:19|20)\d\d\b/g);
+    if(years?.some(year=>Number(year)!==s.vehicle.year))
+      return denied('Tahun kendaraan berbeda','Periksa tahun pada formulir dan pertanyaan. Gunakan varian pada pekerjaan ini.');
+    let codes=intent==='priority'||(intent==='relation'&&given.length===1)?catalog:given.length?given:across?catalog:[focus];
+    let choices=null;
+    const parameterQuery=p.pids.length>0;
+    if(parameterQuery){
+      const candidates=given.length?given:catalog;
+      const byName=p.pids.map(pid=>candidates.filter(c=>matches(c,pid)));
+      if(byName.some(group=>!group.length) || (given.length && given.some(c=>!byName.some(group=>group.includes(c)))))
+        return denied('Cocokkan nama parameter',given.length?
+          'Nama '+list(p.pids)+' tidak cocok dengan pilihan '+list(given)+'. Periksa DTC dan kanal pada scanner. Pilihan kode tidak berubah.':
+          'Nama '+list(p.pids)+' belum cocok dengan kode dalam scan ini. Periksa nama kanal dan hasil scan.');
+      const selected=unique(byName.flat());
+      // Prioritas selalu menilai scan lengkap. Status dan data bersifat
+      // khusus per kode. Untuk satu nama, hubungan perlu kode pembanding.
+      codes=intent==='priority'||(intent==='relation'&&selected.length===1)?catalog:selected;
+      // Jangan memilih berdasarkan urutan input atau mengabaikan History
+      // ketika dua DTC pada scan mengacu pada satu kanal.
+      if(!given.length && byName.some(group=>group.length>1)){
+        if(byName.length>1) return denied('Perjelas kanal','Ada beberapa DTC untuk nama yang sama. Tanyakan satu kanal dengan satu DTC.');
+        choices=selected;
+      }
+    }
     if(!codes.length || codes.some(c=>!c || !catalog.includes(c))) return denied('Pilih kode aktif','Buka satu kode dari hasil scan JB420 yang didukung.');
     if(codes.length>12) return denied('Persempit pertanyaan','Sebutkan kode yang ingin ditinjau. Gunakan panel prioritas untuk melihat keseluruhan scan.');
     const multi=intent==='priority'||intent==='relation';
@@ -221,20 +297,14 @@
     if(mismatch.length && intent!=='status' && (!multi || modules.length || mismatch.length===codes.length))
       return denied('Modul belum sesuai','Cocokkan modul scanner dan bab manual untuk '+list(mismatch)+'.');
     if(intent==='status'&&modules.length&&mismatch.length) return denied('Modul belum sesuai','Periksa kembali nama modul dan status pada alat.');
-    const years=question.replace(/\b2[.,]?000\s*CC\b/gi,' ').match(/\b(?:19|20)\d\d\b/g);
-    if(years?.some(year=>Number(year)!==s.vehicle.year))
-      return denied('Tahun kendaraan berbeda','Periksa tahun pada formulir dan pertanyaan. Gunakan varian pada pekerjaan ini.');
-    if(intent==='wiring'||intent==='scanner'){
-      const sensorCodes={MAF:'MAF',MAP:'MAP',IAT:'INTAKE AIR TEMP',ECT:'COOLANT TEMP',TPS:'TP SENSOR',
-        TP1:'TP SENSOR 1 VOLT',TP2:'TP SENSOR 2 VOLT',ELD:'BATTERY CURRENT','A/C':'A/C PRESSURE'};
-      const sensors=p.words.match(/\b(?:MAF|MAP|IAT|ECT|TPS|TP1|TP2|ELD|A\/C)\b/g)||[];
-      if(sensors.some(k=>!codes.some(c=>R.sensorInfo(c)?.data.startsWith(sensorCodes[k]))))
-        return denied('Cocokkan nama parameter','Parameter yang disebutkan belum cocok dengan panduan kode pilihan. Pilih kode terkait atau buka SOP.');
-    }
     const idx=g.JB420ManualIndex;
     if(!idx) return missing();
     const checks=[verified(S.manual,idx.rules),...catalog.map(c=>verified(record(c),idx.rows[c]))];
     if(!(await Promise.all(checks)).every(Boolean) || codes.some(c=>!R.atlasTarget(c))) return missing();
+    if(choices){
+      return {...denied('Pilih kode untuk melanjutkan','Ada beberapa DTC untuk parameter ini. Cocokkan kode dan status dengan scanner.'),
+        choices:choices.map(code=>({code,detail:R.sensorInfo(code).data+' · '+status(s,code)}))};
+    }
     const plan=S.analyse(s);
     const a={kind:'ok',intent,title:names[intent],intro:'',blocks:[],sources:[],actions:[]};
     const add=(title,body)=>a.blocks.push({title,body});
@@ -253,7 +323,7 @@
       a.intro='Arti kode mengarahkan pemeriksaan. Penyebab masih perlu dibuktikan.';
     } else if(intent==='relation'){
       if(!relation(b,s,plan,codes)) return missing();
-    } else if(intent==='scanner') scanner(b,s,plan,codes);
+    } else if(intent==='scanner') scanner(b,s,plan,codes,p);
     else if(intent==='priority') priority(b,s,plan,codes);
     else if(intent==='status') appendStatus(b,s,plan,codes);
     else if(intent==='wiring'){
@@ -269,6 +339,10 @@
     if(multi && all.length!==catalog.length) add('Cakupan terbatas','Kode di luar katalog tidak dimasukkan dalam analisis ini.');
     for(const c of codes) source(ref(c));
     a.codes=codes;
+    if(parameterQuery && codes.length===1 && !multi){
+      a.parameter=R.sensorInfo(codes[0]).data;
+      a.signal=intent==='wiring' && p.signalName && !p.wire.length && !p.pins.length && !p.connectors.length;
+    }
     return a;
   }
   g.JB420Manual=Object.freeze({topics,names,parse,ref,answer:async(...args)=>{

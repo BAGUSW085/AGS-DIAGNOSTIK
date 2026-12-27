@@ -23,11 +23,18 @@
     const frag=document.createDocumentFragment();
     if(a.warning)frag.append(node('p',a.warning,'sc-danger'));
     frag.append(node('h3',a.title));
-    if(a.codes?.length && a.codes.length<=6) frag.append(node('small','Acuan jawaban · '+a.codes.join(' · '),'mq-target'));
+    if(a.codes?.length && a.codes.length<=6) frag.append(node('small','Acuan jawaban · '+a.codes.join(' · ')+(a.parameter?' · '+a.parameter:''),'mq-target'));
     if(a.intro)frag.append(node('p',a.intro,'mq-intro'));
     for(const row of a.blocks){
       const block=node('div','','mq-block');
       block.append(node('b',row.title),node('p',row.body));frag.append(block);
+    }
+    if(a.choices?.length){
+      const list=node('div','','mq-list');
+      const query=submitted;
+      for(const {code,detail} of a.choices)
+        list.append(button(code+' · '+detail,()=>run(query+' '+code,true)));
+      frag.append(list);
     }
     if(actions.length){
       const list=node('div','','mq-actions');

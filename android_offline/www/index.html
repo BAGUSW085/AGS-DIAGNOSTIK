@@ -106,7 +106,7 @@
       <div class="agos-v3-rail-footer">
         <div class="agos-v3-status-box" role="status" aria-live="polite">
           <div class="font-bold" style="color:var(--agos-text);" id="server-status-text">Memeriksa penyimpanan lokal…</div>
-          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);">v4.0.0-m1.7 · JB420 Engine</div>
+          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);">v4.0.0-m1.7.1 · JB420 Engine</div>
         </div>
       </div>
     </nav>
@@ -463,10 +463,10 @@
               <div id="mq-steps" hidden role="group" aria-label="Tahap pemeriksaan"></div>
               <form id="mq-form" autocomplete="off">
                 <div class="mq-grid">
-                  <label>Pertanyaan mekanik<input type="text" id="mq-question" maxlength="240" enterkeyhint="search" aria-describedby="mq-hint" spellcheck="false" placeholder="Misal, apa sinyal P0223?" required></label>
+                  <label>Pertanyaan mekanik<input type="text" id="mq-question" maxlength="240" enterkeyhint="search" aria-describedby="mq-hint" spellcheck="false" placeholder="Misal, jalur sinyal TPS SUB?" required></label>
                   <button type="submit" class="sc-main">Cari jawaban</button>
                 </div>
-                <small id="mq-hint">Sebutkan kode untuk berpindah, lalu tanyakan detailnya. Ketik “lanjut” untuk membuka panduan.</small>
+                <small id="mq-hint">Ketik DTC atau nama parameter, misalnya TP SENSOR 2 VOLT. Masukkan angka di Hasil ukur scanner. Ketik “lanjut” untuk panduan.</small>
                 <div id="mq-topics" role="group" aria-label="Pertanyaan cepat"></div>
               </form>
               <div id="mq-history" hidden></div>
@@ -1941,7 +1941,7 @@
   <footer class="border-t border-slate-700 bg-[#111827] text-slate-400 text-xs py-3 px-4 mb-16 lg:mb-0">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
       <div>
-        <strong class="text-slate-100">AGOS Smart Diagnostik v4.0.0-m1.7</strong> · Instrumen 3 Pilar: Diagnosa Cepat, Kasus Mirip (CBR), dan Wiring Asli OEM (50 Foto HD)
+        <strong class="text-slate-100">AGOS Smart Diagnostik v4.0.0-m1.7.1</strong> · Instrumen 3 Pilar: Diagnosa Cepat, Kasus Mirip (CBR), dan Wiring Asli OEM (50 Foto HD)
       </div>
       <div class="flex items-center gap-3">
         <button type="button" onclick="switchTab('manuals')" class="text-amber-300 hover:text-amber-200 font-semibold py-1">Wiring &amp; DTC OEM</button>
@@ -2165,7 +2165,7 @@
       <div class="flex items-center justify-between gap-2 pb-2.5" style="border-bottom:1px solid var(--agos-border);">
         <div>
           <h2 id="settings-modal-title" class="text-base font-extrabold m-0" style="color:var(--agos-text);">Pengaturan AGOS</h2>
-          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);" id="settings-status-text">v4.0.0-m1.7 · JB420 Engine · Memeriksa penyimpanan…</div>
+          <div class="font-mono text-xs mt-0.5" style="color:var(--agos-muted);" id="settings-status-text">v4.0.0-m1.7.1 · JB420 Engine · Memeriksa penyimpanan…</div>
         </div>
         <button type="button" onclick="closeSettingsModal()" class="agos-v3-opt-btn" aria-label="Tutup Pengaturan">Tutup</button>
       </div>
@@ -2202,7 +2202,7 @@
       <div class="p-3 rounded space-y-2" style="background:var(--agos-inset);border:1px solid var(--agos-border);">
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-bold" style="color:var(--agos-text);">Pembaruan Web &amp; APK</span>
-          <span class="font-mono text-xs font-bold" style="color:var(--agos-accent-text);">v4.0.0-m1.7</span>
+          <span class="font-mono text-xs font-bold" style="color:var(--agos-accent-text);">v4.0.0-m1.7.1</span>
         </div>
         <p class="text-xs m-0 leading-relaxed" style="color:var(--agos-muted);">
           Pembaruan ditarik otomatis dari web online lalu disimpan untuk kerja offline. Data kasus lokal bengkel tidak ikut terhapus.
